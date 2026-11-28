@@ -12,15 +12,11 @@ Each review response includes `timing.raster_generation_ms` for composing stage 
 
 `GET /examples/audio-analysis` serves one self-contained report generated from a real recorded 2 mm frame test. It is an interpretation example, not a benchmark, statistical baseline or proof that audible activity is machine motion. Its embedded sample is loaded only when the user expands the example in the UI.
 
-When `DEBUG=true`, each Real attempt streams its trace to a per-attempt file. The run outcome stores a compact trace summary. Use the bounded head/tail API or MCP tools to read events. The default protocol trace includes RX bytes, command boundaries, non-raster TX bytes, ACK/status/error events, job spans and timing. Out-of-band STOP and direct-write paths are not included. In-memory fallback capture remains bounded at 1,024 RX bytes and 2,048 events; the service path streams to disk up to `RUN_TRACE_MAX_BYTES` and marks a capped trace incomplete. Raster bytes are omitted unless the operator opts in before that run.
-
 Audio reports use a shared clock for the signed waveform and separate Laser RX, Host TX, Jobs / bands and Run / sync lanes. The full recording fits at 1x; up to 128x redraws a continuous min/max envelope from 2 ms signed 16-bit bins of the decoded mono 8 kHz signal. At high zoom, minor ruler ticks are 200 ms apart; fractional labels appear where pixel spacing permits. These display intervals are not a claim of sync accuracy. A draggable overview window, its resize edges, horizontal scrolling and keyboard panning replace the timeline-position slider. Amplitude accepts 0.25x through 32x with peak-relative or full-scale reference. Selecting a packet or table row retains its decoded/raw details without seeking; a separate action seeks playback. The red cursor spans every lane and reports its time and difference from the selected event. Template/review/stage and band metadata identify jobs without retaining private card content. Truncation and unavailable historical traces are explicit; missing packets or job boundaries are not reconstructed from sound. A software finish marker remains duration-aligned to the nominal request, not an observation of stopped motion.
-
-When the file trace budget fills, capture stops. Earlier events stay in the file and the summary marks it incomplete. It does not replace earlier events with later ones. This preserves a truthful record for long runs.
 
 == Run Analysis With Optional Audio
 
-`DEBUG` defaults to `true`. In this mode, every Real run streams a protocol trace to `/data/jobs/{attempt_id}/trace.jsonl`; it records received bytes, command boundaries, acknowledgements, status frames, errors and timing. It omits raster `DATA` payloads. The UI offers a per-run opt-in to capture those bytes. The UI asks for confirmation because a raster trace can reveal the burned image or QR data. `DEBUG=false` disables serial tracing and hides the raster option. `RUN_TRACE_MAX_BYTES` defaults to 4 MiB. Reaching the limit stops capture and marks the trace incomplete; it does not discard earlier events. Before a Real run, the service checks free space for the configured trace limit plus 1 MiB.
+`DEBUG` defaults to `true`. In this mode, every Real run streams a protocol trace to `/data/jobs/{attempt_id}/trace.jsonl` (received bytes, command boundaries, non-raster TX bytes, acknowledgements, status frames, job spans, errors, and timing; out-of-band STOP and direct-write paths are omitted) while the run outcome stores a compact trace summary. In-memory fallback capture remains bounded at 1,024 RX bytes and 2,048 events. Default traces omit raster `DATA` payloads; the UI offers an explicit per-run opt-in with confirmation because raster bytes can reveal the burned image or QR data. `DEBUG=false` disables serial tracing and hides the raster option. `RUN_TRACE_MAX_BYTES` defaults to 4 MiB; reaching the limit stops capture, keeps earlier events intact, and marks the trace incomplete. Before a Real run, the service checks free space for `RUN_TRACE_MAX_BYTES` plus 1 MiB. Use the bounded head/tail API or MCP tools to read trace windows.
 
 When an analysis URL and token are configured, every completed run is delivered in the background, including simulator runs. Delivery uses one attempt bundle, not the full audit history. The Pi keeps the latest ten successfully delivered job folders and all pending deliveries. Retries resume from the local run log and delivery state. Device completion and later operator actions do not wait for analyzer delivery.
 
@@ -49,18 +45,20 @@ This inventory is extracted from the current `docker/docker-wainlux-rs/docker/ap
 | GET | `/docs`, `/docs/` | Bundled Swagger UI
 | GET | `/docs/swagger-ui.css`, `/docs/swagger-ui-bundle.js` | Swagger UI assets
 | GET | `/docs/favicon-16x16.png`, `/docs/favicon-32x32.png` | Swagger UI icons
-| GET | `/assets/vsr-logo.png` | Operator UI logo
+| GET | `/assets/vsr-logo.png`, `/manifest.webmanifest` | Operator UI logo and standalone web-app manifest
 | GET | `/api/machine`, `/api/mode`, `/api/materials`, `/api/health` | Machine profile, mode, material settings, and service health
 | GET | `/api/config` | Runtime debug capture setting
 | GET | `/api/jobs/toc?limit=N` | Compact recent job summaries
 | GET | `/api/jobs/{attempt_id}/trace/head?count=N`, `/tail?count=N` | Bounded trace window and capture metadata
-| GET | `/api/log?cursor=N&limit=N` | Paged audit events
+| GET | `/api/log`, `/api/log?cursor=N&limit=N` | Redacted audit events (full array, or paged with `cursor` and `limit`)
+| GET | `/api/pending-verdicts` | Completed attempts awaiting an operator verdict
+| GET | `/api/audio-analyses/availability` | Optional analyzer reachability check
+| GET | `/api/audio-analyses/{attempt_id}/metadata` | Latest audio-analysis timing/report metadata for an attempt
 | GET | `/api/audio-analyses/retention` | Analyzer managed, pinned, rolling and oldest-attempt totals
 | GET | `/api/templates`, `/api/assets`, `/api/assets/tiger.png` | Templates and prepared assets
 | GET | `/api/steps` | Supported test-ladder steps
 | GET, DELETE | `/api/state` | Read state; DELETE clears idle RAM state but retains the run log
 | GET | `/api/attempt/preview` | Exact active-stage preview
-| GET | `/api/log`, `/api/pending-verdicts` | Redacted audit events (including timing-only `audio_analysis` events) and outstanding verdicts
 | POST | `/api/jobs/preview`, `/api/tests/preview` | Preview a card job or test pattern; no run
 | GET, POST, DELETE | `/api/jobs/review` | Read, submit, or discard a review
 | POST | `/api/jobs/form` | Edit a template review

@@ -1042,3 +1042,27 @@ fn removed_client_request_shapes_are_rejected() {
     assert_eq!(call(addr, "POST", "/api/plan", Some(json!({"job":wifi_job()}))).0, 400);
     assert_eq!(call(addr, "POST", "/api/verdict", Some(json!({"ok":true}))).0, 400);
 }
+
+#[test]
+fn job_toc_verdict_ok_trace_duration_and_body_cap_work() {
+    let (addr, log_path) = start();
+    let (a, _, _) = attempt(addr, json!({"step": "talk"}));
+    let id = a["id"].as_str().unwrap();
+    let job_dir = std::path::Path::new(&log_path).parent().unwrap().join("jobs").join(id);
+    std::fs::create_dir_all(&job_dir).unwrap();
+    std::fs::write(job_dir.join("trace.jsonl"), "{\"at_ms\":10,\"kind\":\"rx_byte\",\"byte\":\"09\"}\n").unwrap();
+    std::fs::write(job_dir.join("trace-summary.json"), "{\"events\":1,\"bytes\":42,\"bytes_captured\":1,\"truncated\":false,\"complete\":true,\"duration_ms\":1234}").unwrap();
+
+    let (code, toc) = call(addr, "GET", "/api/jobs/toc?limit=5", None);
+    assert_eq!(code, 200);
+    assert_eq!(toc["jobs"][0]["verdict"]["status"], "ok");
+    assert_eq!(toc["jobs"][0]["verdict"]["ok"], true);
+
+    let (code, trace) = call(addr, "GET", &format!("/api/jobs/{id}/trace/head?count=10"), None);
+    assert_eq!(code, 200);
+    assert_eq!(trace["duration_ms"], 1234);
+
+    let huge = "x".repeat(1024 * 1024 + 64);
+    let response = ureq::post(&format!("http://{addr}/api/plan")).send_string(&huge);
+    assert!(matches!(response, Err(ureq::Error::Status(413, _))));
+}

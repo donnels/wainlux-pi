@@ -34,7 +34,7 @@ These tools inspect recorded data only. They do not run jobs, contact the laser,
 === Negative
 
 * `get_job_toc` still reads the API's full local run log before summarizing it.
-* Trace inspection is limited by the Rust service's existing receive-trace cap and event-retention policy.
+* Trace inspection is limited by each run's streamed trace file (`DATA_DIR/jobs/<attempt_id>/trace.jsonl`, capped by `RUN_TRACE_MAX_BYTES` per <<adr-032-run-artifact-retention,ADR-032>> and marked incomplete when capped).
 * The completion classification is derived from the recorded outcome text; it is not a new protocol interpretation.
 
 MCP tool usage is documented in `docker/docker-mcp/README.adoc`. The end-marker evidence and test plan are maintained in `documentation/doing-debugging.adoc`.

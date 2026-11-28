@@ -22,7 +22,7 @@ Files are organized by TOGAF phase using the following prefix scheme:
 | `hw-` | Technology | Hardware | Physical component photos
 | `capt-` | Capture | Capture | Screenshots and photo evidence
 | `style-` | N/A | Style | Configuration files (e.g., PlantUML styles)
-| `doc-` | N/A | documentation | Images about repo or dcumentation (meta images)
+| `doc-` | N/A | Documentation | Images about the repo or documentation (meta images)
 |===
 
 == Diagram Generation

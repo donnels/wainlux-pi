@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, "/usr/local/bin")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from audio_api import AnalyzerHandler, MAX_AUDIO_BYTES, analyze_submission, parse_multipart, persist_submission, validate_submission
 
 
@@ -151,6 +151,16 @@ class AudioApiTests(unittest.TestCase):
             handler.send_error = lambda status, message: setattr(handler, "error", (status, message))
             handler.do_POST()
             self.assertEqual(handler.error[0], 401)
+
+    def test_pin_rejects_oversized_or_negative_content_length(self):
+        with patch.dict(os.environ, {"AUDIO_ANALYZER_TOKEN": "secret"}):
+            for length in ("-1", "0", "99999"):
+                handler = object.__new__(AnalyzerHandler)
+                handler.path = "/api/pin/123456-square"
+                handler.headers = {"Authorization": "Bearer secret", "Content-Length": length}
+                handler.send_error = lambda status, message: setattr(handler, "error", (status, message))
+                handler.do_POST()
+                self.assertEqual(handler.error[0], 413)
 
 
 if __name__ == "__main__":

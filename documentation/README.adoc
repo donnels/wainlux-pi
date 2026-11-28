@@ -6,25 +6,14 @@ ifdef::flag-book[]
 :localdir: ./documentation
 endif::flag-book[]
 ifndef::flag-book[]
-:toc: right
-:toclevels: 5
-:sectnums:
-:sectnumlevels: 5
-ifdef::github-env[]
-:icons: font
-:tip-caption: :bulb:
-:note-caption: :information_source:
-:important-caption: :heavy_exclamation_mark:
-:caution-caption: :fire:
-:warning-caption: :warning:
-endif::github-env[]
+include::includes/include-standalone-header.adoc[]
 :imagesdir: images
 :localdir: .
 endif::flag-book[]
 
 Current documentation for the Rust K6 service on Pi Zero W. Protocol observations are evidence, not descriptions of vendor code.
 
-The service README documents the HTTP API, served at `GET /api`. OpenAPI 3.1 is at `GET /openapi.yaml`; Swagger UI is at `GET /docs`.
+The HTTP API contract lives in `docker/docker-wainlux-rs/docker/app/api.adoc` and is served at `GET /api`. OpenAPI 3.1 is at `GET /openapi.yaml`; Swagger UI is at `GET /docs`.
 
 The canonical build and test command is `./scripts/build_laser.sh` from the repository root.
 

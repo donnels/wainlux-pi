@@ -50,5 +50,5 @@ ifdef::single-page[]
 NFC writing/read-back, recovery and custody: <<nfc-cards>>. API: <<api-contract>>. The same <<project-license>> covers the CLI and main project.
 endif::single-page[]
 ifndef::single-page[]
-NFC writing/read-back and custody: link:../documentation/nfc-cards.adoc[NFC Cards]. API: link:../docker/docker-wainlux-rs/README.adoc[service contract]. License: link:../LICENSE[the one root project license].
+NFC writing/read-back and custody: link:../documentation/nfc-cards.adoc[NFC Cards]. API: link:../docker/docker-wainlux-rs/docker/app/api.adoc[service contract]. License: link:../LICENSE[the one root project license].
 endif::single-page[]

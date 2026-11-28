@@ -1,74 +1,69 @@
 @startuml
 !include style-plantuml.puml
-title Phone-driven audio test through the Pi UI (implemented upload path)
+title Phone-driven audio recording and upload (implemented path)
 
 |User|
 start
 :Start Voice Memos recording;
-:Open the Pi UI on the iPhone;
-:Select the separate audio 10-line + box test;
+:Open the Pi UI (desktop or phone);
+:Select a Real card stage or test step\n(e.g. audio compare low/full power);
 
 |Pi operator UI|
 :POST /api/plan;
 
 |Pi Rust service|
 :Require Real mode and idle device;
-:Create attempt ID and recording ID;
+:Create attempt ID and 6-digit recording ID;
 :Return expected goal and pattern;
 
 |Pi operator UI|
-:Show pattern and sacrificial-stock warning;
+:Show pattern and confirmation;
 
 |User|
 :Confirm Voice Memos is recording;
-:Tap Start test;
+:Tap Start;
 
 |Pi operator UI|
-:Play 3-tone preamble + 6-digit recording ID;
-:POST /api/run;
+:Play 3-tone preamble + 6-digit DTMF recording ID;
+:POST /api/run (with sync_marker);
 
 |Pi Rust service|
 :Validate planned attempt;
-:Append sync marker to run log;
+:Append sync_marker to runs.jsonl;
 
 |Laser driver + K6|
-:Run full-power box + nine lines;
-:Wait for run outcome;
+:Run prepared operations;
+:Stream protocol trace to jobs/<id>/trace.jsonl;
 
 |Pi Rust service|
-:Append outcome and receive trace;
-:Expose completed attempt to UI;
-
-|Pi operator UI|
-:Show upload control only after run ends;
+:Append ran outcome + trace summary;
+:Deliver timing-only bundle in background (if configured);
+:Expose upload control and phone upload QR;
 
 |User|
-:Choose exported Voice Memo (.m4a);
-:Upload recording;
+:Export Voice Memo (.m4a/.wav) and upload;
 
-|Pi operator UI|
-:POST audio to same-origin Pi endpoint;
-
-|Pi Rust service|
-:Require matching completed audio-test attempt;
-:Select only its sync marker + run outcome;
-:Pass audio and filtered events to analyzer;
-
-|External audio container (analysis only; no laser control)|
-:Validate shared bearer token and attempt/event match;
-:Decode recording ID and analyze audio;
-:Generate playable, annotated HTML;
-:Return report;
+|Pi operator UI / Phone upload page|
+:POST /api/audio-analyses\n(raw audio + X-Attempt-ID);
 
 |Pi Rust service|
-:Pass report back to the Pi UI;
+:Require matching completed Real attempt + sync_marker;
+:Forward audio and filtered events to analyzer (:8090);
+
+|External audio container (:8090; no laser control)|
+:Validate Bearer token and attempt/event match;
+:Decode DTMF ID, encode playback MP3, render timeline HTML;
+:Persist artifacts under rolling/pinned budget;
+
+|Pi Rust service|
+:Log audio_analysis event (report_url + timings);
+:Return report_url to UI;
 
 |Pi operator UI|
-:Display report with waveform, playhead and run markers;
-:Keep report available for physical verdict;
+:Load GET /api/audio-analyses/<id>/report\n(waveform, RX/TX/job lanes, packet table);
 
 |User|
-:Listen, inspect and record OK or deviation;
+:Listen, inspect, and record OK or deviation;
 
 stop
 

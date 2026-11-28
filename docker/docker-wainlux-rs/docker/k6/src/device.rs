@@ -154,7 +154,7 @@ impl<P: Port> Device<P> {
     }
 
     fn send(&mut self, packet: &[u8]) -> Result<()> {
-        let _guard = self.write_gate.lock().unwrap();
+        let _guard = self.write_gate.lock().unwrap_or_else(|e| e.into_inner());
         self.check_cancelled()?;
         Ok(self.port.send(packet)?)
     }
@@ -400,7 +400,7 @@ struct Stopper {
 impl laser::Stop for Stopper {
     fn stop(&mut self) -> laser::Result<()> {
         self.cancelled.store(true, Ordering::SeqCst);
-        let _guard = self.write_gate.lock().unwrap();
+        let _guard = self.write_gate.lock().unwrap_or_else(|e| e.into_inner());
         self.writer.write_all(&p::STOP).and_then(|_| self.writer.flush()).map_err(|e| laser::Error::Device(e.to_string()))
     }
 }

@@ -5,10 +5,12 @@ left to right direction
 
 actor Operator
 
-package "Rust workspace: docker/docker-wainlux-rs" {
+package "Rust workspace: docker/docker-wainlux-rs/docker" {
   package "app" {
     component "main.rs\nprocess entry" as Main
-    component "lib.rs\nHTTP adapter + coordination\nbounded device worker" as App
+    component "lib.rs\nHTTP router + coordination\nbounded workers" as App
+    component "audio.rs\nanalyzer proxy + phone upload" as AudioClient
+    component "trace.rs\nstreamed traces + log + TOC" as Trace
     component "workflow.rs\ntyped lifecycle + safe records" as Workflow
     component "prepared.rs\nretained operations + raster merge\none runner" as Prepared
     component "ui.html\nembedded browser client" as UI
@@ -41,22 +43,25 @@ package "Rust workspace: docker/docker-wainlux-rs" {
 }
 
 component "Browser" as Browser
-component "docker-mcp/app/\nmcp_server.py\npreview-only client" as MCP
-package "docker-audio-analysis" {
-  component "audio_api.py\nauth, persistence, report API" as AudioAPI
-  component "analyze_laser_audio.py\nDTMF and activity report" as Analyzer
+component "docker-mcp/docker/app/\nmcp_server.py\nread-only MCP client" as MCP
+package "docker-audio-analysis/docker" {
+  component "audio_api.py\nauth, retention, report API" as AudioAPI
+  component "analyze_laser_audio.py\nDTMF sync + timeline HTML" as Analyzer
+  component "timeline.js\ncanvas waveform + lanes" as TimelineJS
 }
 package "cli: wainlux-client" {
   component "src/main.rs\narguments and entry point" as CardCLI
   component "submit.rs\nJSON job + text-file input" as Submit
 }
-folder "scripts/\nbuild, deploy, docs, audio" as Scripts
+folder "scripts/\nbuild, deploy, scan, docs, audio" as Scripts
 node "Wainlux K6" as Device
-database "DATA_DIR/runs.jsonl" as Log
+database "DATA_DIR/runs.jsonl\nDATA_DIR/jobs/<id>/" as Log
 
 Operator --> Browser
 Main --> App : Config::from_env / serve
 App --> UI : embeds
+App --> AudioClient : upload / report / retention
+App --> Trace : log, TOC, trace windows, retry
 Browser --> App : review, plan, run, verdict
 App --> Job : producer review and card stages
 App --> Templates : load/edit form definitions
@@ -70,7 +75,7 @@ Prepared --> Machine : explicit operations
 App --> K6Lib : select/open real driver
 App --> ComposeLib : review layout preview
 App --> Config : startup load
-App --> Log : append redacted events
+Trace --> Log : append log & stream traces
 
 Templates --> Job : JobReq / items
 Catalog --> Ladder : Step identifiers
@@ -88,11 +93,12 @@ K6Lib --> K6Device
 K6Device --> Protocol
 K6Device --> Device : serial protocol
 
-MCP --> App : machine, materials, templates, preview only
-App --> AudioAPI : authenticated recording + matching log
+MCP --> App : read-only discovery, preview,\nlog/TOC/trace & audio metadata
+AudioClient --> AudioAPI : authenticated log/trace/audio upload
 AudioAPI --> Analyzer : subprocess / report
-AudioAPI --> App : report bytes
-App --> Browser : same-origin report
+Analyzer --> TimelineJS : embeds in HTML
+AudioAPI --> AudioClient : report bytes & timing
+AudioClient --> Browser : same-origin report
 CardCLI --> Submit
 Submit --> App : HTTP review only
 Submit ..> App : local API tests only (dev dependency)

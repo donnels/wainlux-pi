@@ -5,14 +5,12 @@ import argparse
 import array
 import base64
 import datetime
-import io
 import json
 import math
 import shutil
 import subprocess
 import sys
 import time
-import wave
 from pathlib import Path
 
 SAMPLE_RATE = 8000
@@ -61,19 +59,6 @@ def decode(path):
     if sys.byteorder != "little":
         samples.byteswap()
     return samples
-
-
-def wav_bytes(samples):
-    pcm = array.array("h", samples)
-    if sys.byteorder != "little":
-        pcm.byteswap()
-    output = io.BytesIO()
-    with wave.open(output, "wb") as audio:
-        audio.setnchannels(1)
-        audio.setsampwidth(2)
-        audio.setframerate(SAMPLE_RATE)
-        audio.writeframes(pcm.tobytes())
-    return output.getvalue()
 
 
 def encode_playback_mp3(path):
@@ -183,6 +168,31 @@ def load_run_log(path):
     return []
 
 
+def _attempt_context(attempt):
+    return " / ".join(str(attempt[key]) for key in ("template", "step", "goal", "review_id", "stage_name") if attempt.get(key) is not None)
+
+
+def _normalize_trace_event(event, context, audio_time_s):
+    byte = event.get("byte")
+    raw = event.get("frame_bytes")
+    if isinstance(byte, str):
+        byte = int(byte, 16)
+    if isinstance(raw, str):
+        raw = [int(value, 16) for value in raw.split()]
+    return {
+        "audio_time_s": audio_time_s,
+        "job_index": event.get("job_index"),
+        "phase": event.get("phase"),
+        "kind": event.get("kind"),
+        "byte": byte,
+        "frame": event.get("frame"),
+        "frame_bytes": raw,
+        "quiet_ms": event.get("quiet_ms"),
+        "percent": event.get("percent"),
+        "metadata": " / ".join(value for value in (context, event.get("metadata")) if value),
+    }
+
+
 def align_run_log(events, attempt_id, recording_id, cue_start_s, cue_to_request_ms):
     marker = next((event for event in events if event.get("event") == "sync_marker" and ((attempt_id and event.get("attempt_id") == attempt_id) or (recording_id and event.get("recording_id") == recording_id))), None)
     if marker is None:
@@ -199,30 +209,13 @@ def align_run_log(events, attempt_id, recording_id, cue_start_s, cue_to_request_
         if run_started is not None:
             aligned.append({"audio_time_s": round(marker_audio_s, 3), "job_index": None, "kind": "nominal_request"})
         trace_start = trace.get("started_at_unix_ms")
-        attempt = (run or {}).get("attempt") or {}
-        context = " / ".join(str(attempt[key]) for key in ("template", "step", "goal", "review_id", "stage_name") if attempt.get(key) is not None)
+        context = _attempt_context((run or {}).get("attempt") or {})
         if trace_start is not None:
             for event in trace.get("events", []):
                 if event.get("at_ms") is None:
                     continue
-                byte = event.get("byte")
-                raw = event.get("frame_bytes")
-                if isinstance(byte, str):
-                    byte = int(byte, 16)
-                if isinstance(raw, str):
-                    raw = [int(value, 16) for value in raw.split()]
-                aligned.append({
-                    "audio_time_s": round(marker_audio_s + (trace_start - marker.get("at_ms", 0)) / 1000.0 + event.get("at_ms", 0) / 1000.0, 3),
-                    "job_index": event.get("job_index"),
-                    "phase": event.get("phase"),
-                    "kind": event.get("kind"),
-                    "byte": byte,
-                    "frame": event.get("frame"),
-                    "frame_bytes": raw,
-                    "quiet_ms": event.get("quiet_ms"),
-                    "percent": event.get("percent"),
-                    "metadata": " / ".join(value for value in (context, event.get("metadata")) if value),
-                })
+                audio_time_s = round(marker_audio_s + (trace_start - marker.get("at_ms", 0)) / 1000.0 + event.get("at_ms", 0) / 1000.0, 3)
+                aligned.append(_normalize_trace_event(event, context, audio_time_s))
         if run_ended is not None:
             if outcome.get("elapsed_ms") is not None:
                 elapsed_s = outcome["elapsed_ms"] / 1000.0
@@ -244,60 +237,6 @@ def align_run_log(events, attempt_id, recording_id, cue_start_s, cue_to_request_
         "events": aligned,
         "software_outcome": outcome.get("saw"),
     }
-
-
-def waveform_svg(samples, duration_s, segments, aligned_log):
-    import html
-
-    left, top, bottom = 52, 48, 150
-    duration_s = max(float(duration_s), 0.001)
-    target_points = min(24000, max(1200, int(duration_s * 8)))
-    chunk_size = max(1, math.ceil(len(samples) / target_points))
-    envelope = []
-    for start in range(0, len(samples), chunk_size):
-        chunk = samples[start:start + chunk_size]
-        if chunk:
-            envelope.append((min(chunk) / 32768.0, max(chunk) / 32768.0))
-    peaks = sorted(max(abs(low),abs(high)) for low,high in envelope)
-    reference = peaks[min(len(peaks)-1, int((len(peaks)-1)*0.95))] if peaks else 1.0
-    base_gain = min(100.0, 0.85 / max(reference, 0.0001))
-    plot_width = max(1000, min(1520, len(envelope) - 1))
-    width, height = left + plot_width + 24, 218
-    y = lambda amplitude: top + (1.0 - max(-1.0, min(1.0, amplitude))) * (bottom - top) / 2
-    path = "".join(f"M{left + index * plot_width / max(1, len(envelope) - 1):.1f} {y(high * base_gain):.1f}V{y(low * base_gain):.1f}" for index,(low,high) in enumerate(envelope))
-    lines = [
-        f'<defs><clipPath id="wave-clip"><rect x="{left}" y="{top}" width="{plot_width}" height="{bottom-top}"/></clipPath></defs>',
-        f'<line x1="{left}" y1="{(top + bottom) / 2}" x2="{width - 20}" y2="{(top + bottom) / 2}" stroke="#b8c2c9" stroke-width="1"/>',
-        f'<g id="envelope-scale" clip-path="url(#wave-clip)" transform="translate(0 {(top+bottom)/2}) scale(1 1) translate(0 {-((top+bottom)/2)})"><path d="{path}" fill="none" stroke="#18232b" stroke-width="1"/></g>',
-    ]
-    tick_step = max(5, math.ceil(duration_s / 12 / 5) * 5)
-    for second in range(0, int(duration_s) + 1, tick_step):
-        x = left + second / duration_s * plot_width
-        lines.append(f'<line x1="{x:.1f}" y1="{top - 8}" x2="{x:.1f}" y2="{bottom + 8}" stroke="#d7dee3" stroke-width="1"/>')
-        lines.append(f'<text x="{x:.1f}" y="{bottom + 25}" text-anchor="middle" font-size="11" fill="#40515c">{second}s</text>')
-    cue_start = find_cue_start(segments)
-    if cue_start is not None:
-        x = left + cue_start / duration_s * plot_width
-        lines.append(f'<line x1="{x:.1f}" y1="{top - 16}" x2="{x:.1f}" y2="{bottom + 8}" stroke="#6e45a8" stroke-width="2"><title>Decoded sync cue at {cue_start:.2f} seconds</title></line>')
-    event_names = {"nominal_request":"Nominal request", "estimated_run_end":"Run-end estimate", "job_start":"Job start", "rx_byte":"Received byte", "status_frame":"Status frame", "heartbeat_frame":"Heartbeat frame", "quiet_timeout":"90-second quiet timeout", "silence_assumed":"Silence-assumed completion", "reported_complete":"Device-reported completion", "receive_error":"Receive error", "stalled":"Stalled"}
-    event_colors = {"nominal_request":"#167d89", "estimated_run_end":"#a33f5b", "job_start":"#514578", "rx_byte":"#667985", "status_frame":"#137b63", "heartbeat_frame":"#1764a0", "quiet_timeout":"#bd3039", "silence_assumed":"#bd3039", "reported_complete":"#23834a", "receive_error":"#bd3039", "stalled":"#d58b39"}
-    for event in aligned_log.get("events", []):
-        second = float(event.get("audio_time_s", 0))
-        if not 0 <= second <= duration_s:
-            continue
-        kind = event.get("kind", "")
-        x = left + second / duration_s * plot_width
-        label = event_names.get(kind, kind.replace("_", " "))
-        color = event_colors.get(kind, "#514578")
-        raw = event.get("frame_bytes")
-        packet = " ".join(f"{int(value) & 255:02X}" for value in raw) if isinstance(raw, list) else (f"RX {int(event['byte']) & 255:02X}" if event.get("byte") is not None else str(event.get("frame") or ""))
-        detail = f"{label} {packet}".strip()
-        opacity = "0.35" if kind == "rx_byte" else "0.82"
-        stroke_width = "1" if kind == "rx_byte" else "2"
-        lines.append(f'<line x1="{x:.1f}" y1="{top - 8}" x2="{x:.1f}" y2="{bottom + 8}" stroke="{color}" stroke-width="{stroke_width}" opacity="{opacity}" stroke-dasharray="4 3"><title>{html.escape(detail)} at {second:.2f} seconds</title></line>')
-    lines.append(f'<rect x="{left}" y="{top}" width="{plot_width}" height="{bottom - top}" fill="none" stroke="#667985"/>')
-    lines.append(f'<line id="playhead" x1="{left}" y1="{top - 8}" x2="{left}" y2="{bottom + 8}" stroke="#d22f56" stroke-width="3" visibility="hidden" pointer-events="none"><title>Audio playback position</title></line>')
-    return f'<svg id="timeline" xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" preserveAspectRatio="none" data-base-width="{width}" data-plot-left="{left}" data-plot-width="{plot_width}" role="slider" tabindex="0" aria-label="Auto-normalized min/max audio amplitude waveform aligned with run log; click to seek" aria-valuemin="0" aria-valuemax="{duration_s:.3f}" aria-valuenow="0">{"".join(lines)}</svg>'
 
 
 def waveform_data(samples):
@@ -363,19 +302,12 @@ def write_run_log_report(path, events, attempt_id):
     trace = outcome.get("receive_trace") or {}
     traced = trace.get("started_at_unix_ms") is not None
     basis = "Time since trace start" if traced else "Time since run start; no packet trace available"
-    context = " / ".join(str(attempt[key]) for key in ("template", "step", "goal", "review_id", "stage_name") if attempt.get(key) is not None)
-    aligned = []
-    for event in trace.get("events", []) if traced else []:
-        if event.get("at_ms") is None:
-            continue
-        item = dict(event)
-        item["audio_time_s"] = event["at_ms"] / 1000.0
-        if isinstance(item.get("byte"), str):
-            item["byte"] = int(item["byte"], 16)
-        if isinstance(item.get("frame_bytes"), str):
-            item["frame_bytes"] = [int(value, 16) for value in item["frame_bytes"].split()]
-        item["metadata"] = " / ".join(value for value in (context, event.get("metadata")) if value)
-        aligned.append(item)
+    context = _attempt_context(attempt)
+    aligned = [
+        _normalize_trace_event(event, context, event["at_ms"] / 1000.0)
+        for event in (trace.get("events", []) if traced else [])
+        if event.get("at_ms") is not None
+    ]
     elapsed_ms = outcome.get("elapsed_ms", max(0, outcome.get("ended", 0) - outcome.get("started", 0)) * 1000)
     duration = max(0.001, (trace.get("duration_ms", 0) if traced else elapsed_ms) / 1000.0, max((event["audio_time_s"] for event in aligned), default=0))
     aligned.extend([

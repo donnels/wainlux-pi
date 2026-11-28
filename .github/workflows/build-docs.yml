@@ -5,14 +5,16 @@ on:
     branches: [main]
     paths:
       - 'documentation/**'
-      - 'documentation/includes/**'
       - 'README.asciidoc'
-      - 'CLEAN_ROOM.md'
+      - 'CLEAN_ROOM.adoc'
+      - 'DEVELOPMENT.adoc'
       - 'LICENSE*'
       - 'robots.txt'
       - 'docinfo.html'
       - 'cli/README.adoc'
+      - 'scripts/README.adoc'
       - 'scripts/generate_diagrams.sh'
+      - 'scripts/generate_image_index.sh'
       - 'scripts/test_docs.sh'
       - 'scripts/build_docs.sh'
       - 'scripts/build_support_containers.sh'
@@ -21,14 +23,15 @@ on:
       - 'scripts/update_container_images.sh'
       - 'scripts/lib/container.sh'
       - 'docker/README.adoc'
+      - 'docker/IMAGES.adoc'
+      - 'docker/IMAGES.map'
+      - 'docker/docker-*/README.adoc'
       - 'docker/docker-bytefield/**'
       - 'docker/docker-ghidra-mcp/**'
       - 'docker/docker-plantuml/**'
       - 'docker/docker-asciidoctor/**'
       - 'docker/docker-trivy/**'
-      - 'docker/IMAGES.adoc'
-      - 'docker/IMAGES.map'
-      - 'docker/docker-wainlux-rs/README.adoc'
+      - 'docker/docker-wainlux-rs/docker/app/api.adoc'
       - 'docker/docker-wainlux-rs/docker/app/openapi.yaml'
       - '.github/workflows/build-docs.yml'
   pull_request:
@@ -41,23 +44,20 @@ permissions:
 jobs:
   build-docs:
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Build, scan, and promote documentation tools
         run: ./scripts/update_container_images.sh --allow-findings asciidoctor bytefield plantuml
-      
+
       - name: Generate diagrams in pinned local containers
         run: ./scripts/generate_diagrams.sh
 
-      - name: Prepare output directory
-        run: mkdir -p docs && cp robots.txt docs/robots.txt
-      
       - name: Build AsciiDoc with pinned local container
         run: ./scripts/build_docs.sh
-      
+
       - name: Deploy to GitHub Pages
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         uses: peaceiris/actions-gh-pages@v4

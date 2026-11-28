@@ -20,7 +20,6 @@ wbsDiagram {
 ++ includes/include-formatting-content-html-pdf.adoc <<include>>
 ++ documentation/README.adoc <<main>>
 +++ GETTING_STARTED.adoc <<main>>
-++++ includes/include-steamdeck-flatpack-warning.adoc <<include>>
 +++ software-design.adoc <<main>>
 +++ reference-k6_protocol.adoc <<main>>
 +++ unverified-protocol-experiments.adoc <<main>>
@@ -63,10 +62,10 @@ wbsDiagram {
 +++ images/README.adoc <<main>>
 ++++ images/README-include.adoc <<main>>
 ++ docker/README.adoc <<main>>
-+++ docker-wainlux-rs/README.adoc <<main>>
-+++ docker-mcp/README.adoc <<main>>
-+++ docker-bytefield/README.adoc <<main>>
++++ docker-*/README.adoc (9 containers) <<main>>
+++++ docker-wainlux-rs/docker/app/api.adoc <<main>>
 ++ scripts/README.adoc <<main>>
++++ includes/include-steamdeck-flatpack-warning.adoc <<include>>
 ++ cli/README.adoc <<main>>
 ++ DEVELOPMENT.adoc <<main>>
 ++ CLEAN_ROOM.adoc <<main>>

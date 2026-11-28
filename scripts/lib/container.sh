@@ -101,7 +101,7 @@ container_build_local() {
     echo "Dockerfile not found for '$name': $context/Dockerfile" >&2
     return 2
   fi
-  if [[ -n "$CONTAINER_IMAGE_PLATFORM" && "$CONTAINER_IMAGE_PLATFORM" != "-" ]]; then
+  if [[ -n "$CONTAINER_IMAGE_PLATFORM" ]]; then
     build_args+=(--platform "$CONTAINER_IMAGE_PLATFORM")
   fi
   echo "Building $name as selected local image $CONTAINER_IMAGE_REF (no scan or promotion)."
@@ -154,7 +154,7 @@ container_update_image() {
   fi
   repo="${CONTAINER_IMAGE_REF%:*}"
   candidate="$repo:candidate-$(date -u +%Y%m%dT%H%M%SZ)-$$-$RANDOM"
-  if [[ -n "$CONTAINER_IMAGE_PLATFORM" && "$CONTAINER_IMAGE_PLATFORM" != "-" ]]; then
+  if [[ -n "$CONTAINER_IMAGE_PLATFORM" ]]; then
     build_args+=(--platform "$CONTAINER_IMAGE_PLATFORM")
   fi
 
@@ -178,7 +178,7 @@ container_update_image() {
   else
     echo "Scanning candidate image ID $image_id..."
     report_file="$context/trivy-report.csv"
-    if [[ -n "$CONTAINER_IMAGE_IGNORE" && "$CONTAINER_IMAGE_IGNORE" != "-" ]]; then
+    if [[ -n "$CONTAINER_IMAGE_IGNORE" ]]; then
       container_scan_image "$image_id" "$CONTAINER_REPO_ROOT/$CONTAINER_IMAGE_IGNORE" "$report_file" || scan_status=$?
     else
       container_scan_image "$image_id" "" "$report_file" || scan_status=$?
@@ -274,53 +274,46 @@ container_scan_image() {
     ignore_args+=(--ignorefile /ignore/.trivyignore --show-suppressed)
   fi
   scanner_dir="$(mktemp -d "$CONTAINER_REPO_ROOT/.container-scan-tmp.XXXXXX")"
-  image_id="$(container_host image inspect "$image" --format '{{.Id}}')" || {
-    rm -rf "$scanner_dir"
-    return 1
-  }
-  echo "Scanning image ID $image_id (HIGH/CRITICAL; compact CSV summary)..."
-  if ! container_host save --output "$scanner_dir/image.tar" "$image_id"; then
-    rm -rf "$scanner_dir"
-    return 1
-  fi
-  local -a scan_mounts=(-v "$scanner_dir:/scan:ro")
-  scan_json="$scanner_dir/trivy-report.json"
-  scan_errors="$scanner_dir/trivy-errors.txt"
-  scan_output="$scanner_dir/trivy-report.csv"
-  if [[ -n "$ignore_file" ]]; then
-    scan_mounts+=(-v "$ignore_file:/ignore/.trivyignore:ro")
-  fi
-  container_host run --rm \
-    "${scan_mounts[@]}" \
-    -v wainlux-trivy-cache:/root/.cache \
-    "$scanner_image" image --input /scan/image.tar \
-    --severity HIGH,CRITICAL --exit-code 1 --no-progress --quiet --format json "${ignore_args[@]}" >"$scan_json" 2>"$scan_errors" || scan_status=$?
-  if ! host_command jq -e '.Results | type == "array"' "$scan_json" >/dev/null 2>&1; then
-    echo "Trivy did not produce a complete JSON report (exit $scan_status)." >&2
-    tail -n 20 "$scan_errors" >&2
-    rm -rf "$scanner_dir"
-    return 2
-  fi
-  if grep -Eiq '(^|[[:space:]])(FATAL|ERROR)([[:space:]:]|$)' "$scan_errors"; then
-    echo "Trivy reported an operational error; this scan cannot be overridden." >&2
-    tail -n 20 "$scan_errors" >&2
-    rm -rf "$scanner_dir"
-    return 2
-  fi
-  local scanned_utc
-  scanned_utc="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  if ! host_command jq -r --arg image_id "$image_id" --arg scanned_utc "$scanned_utc" \
-      -f "$CONTAINER_REPO_ROOT/scripts/trivy-summary.jq" "$scan_json" > "$scan_output"; then
-    echo "Could not convert the Trivy JSON report to the compact CSV summary." >&2
-    rm -rf "$scanner_dir"
-    return 2
-  fi
-  if [[ -n "$report_file" ]]; then
-    cat "$scan_output" > "$report_file"
-  fi
-  cat "$scan_output"
-  rm -rf "$scanner_dir"
-  return "$scan_status"
+  (
+    trap 'rm -rf "$scanner_dir"' EXIT
+    image_id="$(container_host image inspect "$image" --format '{{.Id}}')" || exit 1
+    echo "Scanning image ID $image_id (HIGH/CRITICAL; compact CSV summary)..."
+    container_host save "$image_id" | gzip -1 > "$scanner_dir/image.tar.gz" || exit 1
+    local -a scan_mounts=(-v "$scanner_dir:/scan:ro")
+    scan_json="$scanner_dir/trivy-report.json"
+    scan_errors="$scanner_dir/trivy-errors.txt"
+    scan_output="$scanner_dir/trivy-report.csv"
+    if [[ -n "$ignore_file" ]]; then
+      scan_mounts+=(-v "$ignore_file:/ignore/.trivyignore:ro")
+    fi
+    container_host run --rm \
+      "${scan_mounts[@]}" \
+      -v wainlux-trivy-cache:/root/.cache \
+      "$scanner_image" image --input /scan/image.tar.gz \
+      --severity HIGH,CRITICAL --exit-code 1 --no-progress --quiet --format json "${ignore_args[@]}" >"$scan_json" 2>"$scan_errors" || scan_status=$?
+    if ! host_command jq -e '.Results | type == "array"' "$scan_json" >/dev/null 2>&1; then
+      echo "Trivy did not produce a complete JSON report (exit $scan_status)." >&2
+      tail -n 20 "$scan_errors" >&2
+      exit 2
+    fi
+    if grep -Eiq '(^|[[:space:]])(FATAL|ERROR)([[:space:]:]|$)' "$scan_errors"; then
+      echo "Trivy reported an operational error; this scan cannot be overridden." >&2
+      tail -n 20 "$scan_errors" >&2
+      exit 2
+    fi
+    local scanned_utc
+    scanned_utc="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    if ! host_command jq -r --arg image_id "$image_id" --arg scanned_utc "$scanned_utc" \
+        -f "$CONTAINER_REPO_ROOT/scripts/trivy-summary.jq" "$scan_json" > "$scan_output"; then
+      echo "Could not convert the Trivy JSON report to the compact CSV summary." >&2
+      exit 2
+    fi
+    if [[ -n "$report_file" ]]; then
+      cat "$scan_output" > "$report_file"
+    fi
+    cat "$scan_output"
+    exit "$scan_status"
+  )
 }
 
 ssh_host() { host_command ssh "$@"; }

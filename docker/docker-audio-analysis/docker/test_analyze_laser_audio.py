@@ -1,13 +1,29 @@
+import array
 import base64
+import io
 import math
 import sys
 import tempfile
 import unittest
+import wave
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, "/usr/local/bin")
-from analyze_laser_audio import SAMPLE_RATE, align_run_log, classify_audio, find_cue_preamble, sync_timeline_events, wav_bytes, waveform_data, write_html
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from analyze_laser_audio import SAMPLE_RATE, align_run_log, classify_audio, find_cue_preamble, sync_timeline_events, waveform_data, write_html
+
+
+def wav_bytes(samples):
+    pcm = array.array("h", samples)
+    if sys.byteorder != "little":
+        pcm.byteswap()
+    output = io.BytesIO()
+    with wave.open(output, "wb") as audio:
+        audio.setnchannels(1)
+        audio.setsampwidth(2)
+        audio.setframerate(SAMPLE_RATE)
+        audio.writeframes(pcm.tobytes())
+    return output.getvalue()
 
 
 def tone(frequencies, duration_s, amplitude=0.075):

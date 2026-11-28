@@ -1,75 +1,89 @@
 import unittest
+from unittest.mock import patch
 
-from mcp_server import (
-    audio_analysis_for_attempt,
-    find_job,
-    job_entries,
-    trace_window,
-    updates_since,
-)
+import mcp_server
 
 
 class McpReadOnlyTests(unittest.TestCase):
-    def test_updates_returns_only_the_requested_cursor_page(self):
-        events = [{"event": "mode"}, {"event": "ran"}, {"event": "verdict"}]
-        first = updates_since(events, 0, 2)
-        self.assertEqual(first, {"events": events[:2], "next_cursor": 2, "has_more": True})
-        second = updates_since(events, first["next_cursor"], 2)
-        self.assertEqual(second, {"events": events[2:], "next_cursor": 3, "has_more": False})
-
-    def test_audio_summary_selects_only_the_requested_attempt(self):
-        events = [
-            {"event": "audio_analysis", "attempt_id": "attempt-a", "timing": {"pi_total_ms": 4}},
-            {"event": "audio_analysis", "attempt_id": "attempt-b", "timing": {"pi_total_ms": 9}, "report_url": "/report"},
-        ]
-        self.assertEqual(audio_analysis_for_attempt(events, "attempt-b"), events[1])
-        self.assertIsNone(audio_analysis_for_attempt(events, "attempt-c"))
-
-    def test_updates_rejects_invalid_paging(self):
+    def test_get_updates_validates_bounds_and_attaches_state(self):
         with self.assertRaises(ValueError):
-            updates_since([], -1, 10)
+            mcp_server.get_updates(cursor=-1)
         with self.assertRaises(ValueError):
-            updates_since([], 0, 501)
+            mcp_server.get_updates(limit=0)
+        with self.assertRaises(ValueError):
+            mcp_server.get_updates(limit=501)
 
-    def test_job_toc_summarizes_ran_events_without_copying_trace(self):
-        events = [
-            {
-                "event": "ran",
-                "attempt": {"id": "job-1", "step": "square", "goal": "test"},
-                "outcome": {
-                    "ok": True,
-                    "saw": "assumed complete after 90 seconds",
-                    "started": 10,
-                    "ended": 20,
-                    "receive_trace": {
-                        "bytes_captured": 1024,
-                        "truncated": True,
-                        "events": [{"kind": "status_frame", "percent": 99}, {"kind": "rx_byte", "byte": "FF"}],
-                    },
-                },
-            },
-            {"event": "verdict", "id": "job-1", "ok": True, "comment": "stopped"},
-        ]
-        result = job_entries(events)
-        self.assertEqual(len(result), 1)
-        self.assertEqual(result[0]["attempt_id"], "job-1")
-        self.assertEqual(result[0]["completion"], "silence_assumed")
-        self.assertEqual(result[0]["last_progress"], 99)
-        self.assertTrue(result[0]["trace_truncated"])
-        self.assertNotIn("events", result[0])
-        self.assertEqual(result[0]["verdict"]["comment"], "stopped")
+        responses = {
+            "/api/log?cursor=2&limit=5": {"events": [{"event": "ran"}], "next_cursor": 3, "has_more": False},
+            "/api/state": {"phase": "idle", "running": False},
+        }
+        with patch.object(mcp_server, "api_request", side_effect=lambda path, payload=None: dict(responses[path])):
+            result = mcp_server.get_updates(cursor=2, limit=5)
+        self.assertEqual(result["next_cursor"], 3)
+        self.assertEqual(result["state"]["phase"], "idle")
 
-    def test_trace_window_returns_bounded_head_and_tail(self):
-        events = [{"event": "ran", "attempt": {"id": "job-1"}, "outcome": {
-            "receive_trace": {"bytes_captured": 4, "truncated": False, "duration_ms": 50,
-                              "events": [{"n": 1}, {"n": 2}, {"n": 3}, {"n": 4}]}
-        }}]
-        self.assertEqual([item["n"] for item in trace_window(events, "job-1", 2, "head")["events"]], [1, 2])
-        self.assertEqual([item["n"] for item in trace_window(events, "job-1", 2, "tail")["events"]], [3, 4])
+    def test_get_job_toc_bounds_limit_and_delegates(self):
         with self.assertRaises(ValueError):
-            trace_window(events, "job-1", 101, "tail")
+            mcp_server.get_job_toc(0)
         with self.assertRaises(ValueError):
-            find_job(events, "missing")
+            mcp_server.get_job_toc(51)
+
+        with patch.object(mcp_server, "api_request", return_value={"jobs": [{"attempt_id": "job-1"}]}) as mock:
+            result = mcp_server.get_job_toc(15)
+        mock.assert_called_once_with("/api/jobs/toc?limit=15")
+        self.assertEqual(result["jobs"][0]["attempt_id"], "job-1")
+
+    def test_trace_head_and_tail_validate_attempt_id_and_count(self):
+        for fn in (mcp_server.get_job_trace_head, mcp_server.get_job_trace_tail):
+            with self.assertRaises(ValueError):
+                fn("../escape", 10)
+            with self.assertRaises(ValueError):
+                fn("job-1", 0)
+            with self.assertRaises(ValueError):
+                fn("job-1", 101)
+
+        with patch.object(mcp_server, "api_request", return_value={"events": []}) as mock:
+            mcp_server.get_job_trace_head("123-square", 20)
+            mcp_server.get_job_trace_tail("123-square", 15)
+        self.assertEqual(mock.call_args_list[0].args, ("/api/jobs/123-square/trace/head?count=20",))
+        self.assertEqual(mock.call_args_list[1].args, ("/api/jobs/123-square/trace/tail?count=15",))
+
+    def test_get_audio_analysis_validates_id_and_returns_metadata_only(self):
+        with self.assertRaises(ValueError):
+            mcp_server.get_audio_analysis("bad/id")
+
+        responses = {
+            "/api/audio-analyses/availability": {"available": True},
+            "/api/audio-analyses/job-1/metadata": {"attempt_id": "job-1", "analysis": {"report_url": "/api/audio-analyses/job-1/report"}},
+        }
+        with patch.object(mcp_server, "api_request", side_effect=lambda path, payload=None: responses[path]):
+            result = mcp_server.get_audio_analysis("job-1")
+        self.assertEqual(result, {
+            "attempt_id": "job-1",
+            "analyzer_available": True,
+            "analysis": {"report_url": "/api/audio-analyses/job-1/report"},
+        })
+
+    def test_preview_job_strips_pixels_and_enforces_size_limit(self):
+        with self.assertRaises(ValueError):
+            mcp_server.preview_job({"blob": "x" * (mcp_server.MAX_REQUEST_BYTES + 1)})
+
+        fake_preview = {
+            "layout": {"reach_mm": [80, 75]},
+            "stages": [{
+                "name": "front",
+                "side": "front",
+                "burns": [{"x_mm": 1, "y_mm": 2, "w_mm": 10, "h_mm": 10, "width_px": 200, "height_px": 200, "png": "data:secret", "svg": "<svg/>"}],
+            }],
+        }
+        with patch.object(mcp_server, "api_request", return_value=fake_preview) as mock:
+            result = mcp_server.preview_job({"piece": "bamboo"})
+        mock.assert_called_once_with("/api/jobs/preview", {"job": {"piece": "bamboo"}})
+        self.assertTrue(result["preview_only"])
+        burn = result["stages"][0]["burns"][0]
+        self.assertNotIn("png", burn)
+        self.assertNotIn("svg", burn)
+        self.assertEqual(burn["width_px"], 200)
 
 
 if __name__ == "__main__":

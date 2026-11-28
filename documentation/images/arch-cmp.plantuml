@@ -2,41 +2,56 @@
 !include style-plantuml.puml
 title Component: Rust Laser Service
 
-package "Rust Service" {
-  [HTTP Server] as http
-  [Workflow Engine] as workflow
-  [K6 Driver] as k6driver
-  [Template Engine] as templates
-  [Raster Generator] as raster
-  [Asset Store] as assets
-  [State Manager] as state
-  [Audit Logger] as audit
+package "Rust Service (app)" {
+  [HTTP Server & Router] as http
+  [Workflow State Machine\n(pure; no I/O)] as workflow
+  [Template & Job Composer] as templates
+  [Test Ladder & Catalog] as ladder
+  [Prepared Program Runner] as prepared
+  [Device Worker\n(one machine owner)] as worker
+  [Audio Analyzer Proxy] as audio
+  [Trace & Audit Store] as audit
 }
 
-package "Data" {
-  folder "Data Files" as data {
-    [Jobs] as jobs
-    [Materials] as materials
-    [Templates] as templates_data
-    [Logs] as logs
-  }
+package "Crates" {
+  [compose\n(QR, text, placement, raster)] as compose
+  [laser\n(Machine contract + Sim)] as laser
+  [k6 Driver + Stopper] as k6driver
 }
 
-package "Hardware" {
+package "Config & Data" {
+  [materials.toml / tests.toml\nuse-cases/*.toml] as config
+  [DATA_DIR/runs.jsonl\nDATA_DIR/jobs/*] as logs
+}
+
+package "External" {
   [K6 Laser] as k6
+  [Audio Analyzer (:8090)] as analyzer
 }
 
-http --> workflow : "Routes /api/*"
-workflow --> k6driver : "Execute commands"
-workflow --> templates : "Render templates"
-workflow --> raster : "Generate raster"
-workflow --> state : "Manage state"
-workflow --> audit : "Log events"
+http --> workflow : "Guarded transitions"
+http --> templates : "Review / form"
+http --> ladder : "Test previews / plan"
+http --> worker : "Bounded channel"
+http --> k6driver : "Independent STOP handle"
+http --> audio : "Upload / reports / retention"
+http --> audit : "Log / job TOC / trace windows"
 
+templates --> compose : "Generate rasters"
+templates --> config : "Load at startup"
+ladder --> compose : "Generate patterns"
+ladder --> config : "Load at startup"
+templates --> prepared : "Build operations"
+ladder --> prepared : "Build operations"
+workflow ..> prepared : "Retain reviewed work"
+
+worker --> prepared : "Execute operations"
+worker --> audit : "Stream trace & outcome"
+prepared --> laser : "Machine trait"
+k6driver ..|> laser
 k6driver --> k6 : "USB Serial\n115200 baud"
 
-raster --> assets : "Load images"
-templates --> templates_data : "Read templates"
-audit --> logs : "Write logs"
+audit --> logs : "Append log & job traces"
+audio --> analyzer : "HTTP + Bearer token"
 
 @enduml

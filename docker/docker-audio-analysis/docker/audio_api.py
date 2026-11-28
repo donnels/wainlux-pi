@@ -5,10 +5,11 @@ import argparse
 import hmac
 import json
 import os
+import shutil
 import subprocess
 import sys
-import time
 import threading
+import time
 from email import policy
 from email.parser import BytesParser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -16,12 +17,31 @@ from pathlib import Path
 
 MAX_AUDIO_BYTES = 64 * 1024 * 1024
 MAX_LOG_BYTES = 6 * 1024 * 1024
+MAX_JSON_REQUEST_BYTES = MAX_LOG_BYTES * 2 + 64 * 1024
 MAX_REQUEST_BYTES = MAX_AUDIO_BYTES + MAX_LOG_BYTES + 64 * 1024
+MAX_PIN_BODY_BYTES = 1024
 ANALYSIS_TIMEOUT_SECONDS = 900
 STORE_LOCK = threading.Lock()
 ANALYSIS_LOCK = threading.Lock()
 REPORT_RESERVATION_BYTES = 56 * 1024 * 1024
 TIMELINE_RESERVATION_BYTES = 16 * 1024 * 1024
+ALLOWED_ID_CHARS = frozenset("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_")
+
+
+def valid_attempt_id(attempt_id):
+    return isinstance(attempt_id, str) and bool(attempt_id) and all(ch in ALLOWED_ID_CHARS for ch in attempt_id)
+
+
+def data_root():
+    return Path(os.environ.get("AUDIO_DATA_DIR", "/data"))
+
+
+def retention_limits():
+    return (
+        int(os.environ.get("ANALYSIS_ROLLING_MAX_BYTES", "1073741824")),
+        int(os.environ.get("ANALYSIS_PINNED_MAX_BYTES", "3221225472")),
+        int(os.environ.get("ANALYSIS_DATA_MAX_BYTES", "4294967296")),
+    )
 
 
 def parse_multipart(content_type, body):
@@ -51,8 +71,7 @@ def validate_submission(parts):
         raise ValueError("audio exceeds the 64 MiB upload limit")
     attempt_id = parts["attempt_id"][0].decode("utf-8").strip()
     expected_id = parts["expected_id"][0].decode("ascii").strip()
-    allowed = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_"
-    if not attempt_id or any(character not in allowed for character in attempt_id):
+    if not valid_attempt_id(attempt_id):
         raise ValueError("invalid attempt ID")
     if len(expected_id) != 6 or not expected_id.isdigit() or not attempt_id.split("-", 1)[0].endswith(expected_id):
         raise ValueError("expected ID does not match the attempt ID")
@@ -84,7 +103,7 @@ def persist_submission(parts, data_dir):
     ran["outcome"]["receive_trace"]["events"] = trace
     log_text = json.dumps(run_log)
     with STORE_LOCK:
-        reserve_files(Path(data_dir), attempt_id, {audio_path.name:len(audio),log_path.name:len(log_text.encode()),".reservation":REPORT_RESERVATION_BYTES})
+        reserve_files(Path(data_dir), attempt_id, {audio_path.name: len(audio), log_path.name: len(log_text.encode()), ".reservation": REPORT_RESERVATION_BYTES})
         attempt_dir.mkdir(parents=True, exist_ok=True)
         audio_path.write_bytes(audio)
         log_path.write_text(log_text, encoding="utf-8")
@@ -138,7 +157,7 @@ def analyze_run_log(payload, data_dir):
     if not isinstance(payload, dict) or not {"attempt_id", "run_log"}.issubset(payload) or set(payload) - {"attempt_id", "run_log", "trace_jsonl", "trace_summary"}:
         raise ValueError("required fields: attempt_id, run_log")
     attempt_id = payload["attempt_id"]
-    if not isinstance(attempt_id, str) or not attempt_id or any(character not in "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_" for character in attempt_id):
+    if not valid_attempt_id(attempt_id):
         raise ValueError("invalid attempt ID")
     events = payload["run_log"]
     if not isinstance(events, list) or not all(isinstance(event, dict) for event in events):
@@ -175,10 +194,12 @@ def analyze_run_log(payload, data_dir):
     directory = Path(data_dir) / attempt_id
     report_path = directory / "report.analysis.html"
     has_audio = any(directory.glob("audio.*"))
-    files = {"run-log.json":len(encoded.encode()),"trace-summary.json":len(json.dumps(trace_summary).encode())}
-    if trace: files["trace.jsonl"] = len(trace.encode())
+    files = {"run-log.json": len(encoded.encode()), "trace-summary.json": len(json.dumps(trace_summary).encode())}
+    if trace:
+        files["trace.jsonl"] = len(trace.encode())
     reserve_bytes = 0 if report_path.is_file() and has_audio else TIMELINE_RESERVATION_BYTES
-    files[".reservation"] = reserve_bytes
+    if reserve_bytes:
+        files[".reservation"] = reserve_bytes
     with STORE_LOCK:
         reserve_files(Path(data_dir), attempt_id, files)
         directory.mkdir(parents=True, exist_ok=True)
@@ -187,7 +208,8 @@ def analyze_run_log(payload, data_dir):
         if trace:
             (directory / "trace.jsonl").write_text(trace, encoding="utf-8")
         (directory / "trace-summary.json").write_text(json.dumps(trace_summary), encoding="utf-8")
-        (directory / ".reservation").write_text(str(reserve_bytes), encoding="ascii")
+        if reserve_bytes:
+            (directory / ".reservation").write_text(str(reserve_bytes), encoding="ascii")
     try:
         if reserve_bytes:
             write_run_log_report(report_path, [run_for_report], attempt_id)
@@ -195,8 +217,9 @@ def analyze_run_log(payload, data_dir):
                 report_path.unlink(missing_ok=True)
                 raise OSError("timeline report exceeded its reserved size")
     finally:
-        (directory / ".reservation").unlink(missing_ok=True)
-    return report_path.read_bytes(), {"analyzer_total_ms":(time.perf_counter_ns() - started) // 1_000_000}
+        if reserve_bytes:
+            (directory / ".reservation").unlink(missing_ok=True)
+    return report_path.read_bytes(), {"analyzer_total_ms": (time.perf_counter_ns() - started) // 1_000_000}
 
 
 def _directory_bytes(path):
@@ -212,29 +235,28 @@ def _managed_file_size(path):
     return path.stat().st_size
 
 
+def _read_trace_summary(directory):
+    try:
+        return json.loads((directory / "trace-summary.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
 def load_trace(attempt_dir):
-    events = []
     try:
         events = [json.loads(line) for line in (attempt_dir / "trace.jsonl").read_text(encoding="utf-8").splitlines()]
     except (OSError, json.JSONDecodeError):
         events = []
-    try:
-        summary = json.loads((attempt_dir / "trace-summary.json").read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        summary = {}
-    return events, summary
+    return events, _read_trace_summary(attempt_dir)
 
 
 def reserve_files(data_dir, attempt_id, incoming_files):
     data_dir.mkdir(parents=True, exist_ok=True)
-    rolling_limit = int(os.environ.get("ANALYSIS_ROLLING_MAX_BYTES", "1073741824"))
-    pinned_limit = int(os.environ.get("ANALYSIS_PINNED_MAX_BYTES", "3221225472"))
-    total_limit = int(os.environ.get("ANALYSIS_DATA_MAX_BYTES", "4294967296"))
+    rolling_limit, pinned_limit, total_limit = retention_limits()
     target = data_dir / attempt_id
-    existing = _directory_bytes(target) if target.exists() else 0
     pinned = (target / ".pinned").exists()
     target_replaced = sum(_managed_file_size(target / name) for name in incoming_files if (target / name).is_file()) if target.exists() else 0
-    incoming_bytes = max(0,sum(incoming_files.values()) - target_replaced)
+    incoming_bytes = max(0, sum(incoming_files.values()) - target_replaced)
     pinned_bytes = sum(_directory_bytes(item) for item in data_dir.iterdir() if item.is_dir() and (item / ".pinned").exists())
     if pinned and pinned_bytes + incoming_bytes > pinned_limit:
         raise OSError("pinned analyzer capacity exceeded")
@@ -244,7 +266,6 @@ def reserve_files(data_dir, attempt_id, incoming_files):
         while rolling > rolling_limit and unpinned:
             old = unpinned.pop(0)
             size = _directory_bytes(old)
-            import shutil
             shutil.rmtree(old)
             rolling -= size
         if rolling > rolling_limit:
@@ -262,16 +283,46 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
         supplied = self.headers.get("Authorization", "")
         return bool(expected) and hmac.compare_digest(supplied, f"Bearer {expected}")
 
+    def send_json(self, payload, status=200):
+        encoded = json.dumps(payload).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(encoded)))
+        self.end_headers()
+        self.wfile.write(encoded)
+
+    def send_html(self, report, extra_headers=None):
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(report)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        for name, value in (extra_headers or {}).items():
+            self.send_header(name, value)
+        self.end_headers()
+        self.wfile.write(report)
+
+    def read_bounded_body(self, max_bytes):
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            self.send_error(400, "invalid Content-Length")
+            return None
+        if length <= 0 or length > max_bytes:
+            self.send_error(413, "request exceeds upload limit")
+            return None
+        return self.rfile.read(length)
+
     def do_POST(self):
         if self.path.startswith("/api/delete/"):
             if not self.authorized():
                 self.send_error(401, "invalid bearer token")
                 return
             attempt_id = self.path.removeprefix("/api/delete/")
-            if not attempt_id or any(character not in "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_" for character in attempt_id):
+            if not valid_attempt_id(attempt_id):
                 self.send_error(400, "invalid attempt ID")
                 return
-            directory = Path(os.environ.get("AUDIO_DATA_DIR", "/data")) / attempt_id
+            directory = data_root() / attempt_id
             with ANALYSIS_LOCK, STORE_LOCK:
                 if not directory.is_dir():
                     self.send_error(404, "attempt not found")
@@ -279,56 +330,46 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
                 if (directory / ".reservation").exists():
                     self.send_error(409, "attempt analysis is in progress")
                     return
-                summary = {}
-                try:
-                    summary = json.loads((directory / "trace-summary.json").read_text(encoding="utf-8"))
-                except (OSError, json.JSONDecodeError):
-                    pass
-                import shutil
+                summary = _read_trace_summary(directory)
                 shutil.rmtree(directory)
-            response = json.dumps({"attempt_id":attempt_id,"deleted":True,"raster_payload_included":bool(summary.get("raster_payload_included"))}).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(response)))
-            self.end_headers()
-            self.wfile.write(response)
+            self.send_json({"attempt_id": attempt_id, "deleted": True, "raster_payload_included": bool(summary.get("raster_payload_included"))})
             return
+
         if self.path.startswith("/api/pin/"):
             if not self.authorized():
                 self.send_error(401, "invalid bearer token")
                 return
             attempt_id = self.path.removeprefix("/api/pin/")
-            if not attempt_id or any(character not in "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_" for character in attempt_id):
+            if not valid_attempt_id(attempt_id):
                 self.send_error(400, "invalid attempt ID")
                 return
+            body = self.read_bounded_body(MAX_PIN_BODY_BYTES)
+            if body is None:
+                return
             try:
-                length = int(self.headers.get("Content-Length", "0"))
-                payload = json.loads(self.rfile.read(length))
+                payload = json.loads(body)
                 if not isinstance(payload, dict) or set(payload) != {"pinned"} or not isinstance(payload["pinned"], bool):
                     raise ValueError("pinned must be a boolean")
-                directory = Path(os.environ.get("AUDIO_DATA_DIR", "/data")) / attempt_id
-                if not directory.is_dir():
-                    self.send_error(404, "attempt not found")
-                    return
+                directory = data_root() / attempt_id
                 with STORE_LOCK:
+                    if not directory.is_dir():
+                        self.send_error(404, "attempt not found")
+                        return
                     marker = directory / ".pinned"
                     if payload["pinned"]:
+                        _, pinned_limit, _ = retention_limits()
                         current = sum(_directory_bytes(item) for item in directory.parent.iterdir() if item.is_dir() and (item / ".pinned").exists())
-                        if not marker.exists() and current + _directory_bytes(directory) > int(os.environ.get("ANALYSIS_PINNED_MAX_BYTES", "3221225472")):
+                        if not marker.exists() and current + _directory_bytes(directory) > pinned_limit:
                             self.send_error(507, "pinned artifact capacity exceeded")
                             return
                         marker.touch(exist_ok=True)
                     else:
                         marker.unlink(missing_ok=True)
-                response = json.dumps({"attempt_id":attempt_id,"pinned":payload["pinned"]}).encode()
-                self.send_response(200)
-                self.send_header("Content-Type", "application/json")
-                self.send_header("Content-Length", str(len(response)))
-                self.end_headers()
-                self.wfile.write(response)
+                self.send_json({"attempt_id": attempt_id, "pinned": payload["pinned"]})
             except (ValueError, OSError) as error:
                 self.send_error(400, str(error))
             return
+
         if self.path != "/api/analyze":
             self.send_error(404)
             return
@@ -338,37 +379,28 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
         if not self.authorized():
             self.send_error(401, "invalid bearer token")
             return
-        try:
-            length = int(self.headers.get("Content-Length", "0"))
-        except ValueError:
-            self.send_error(400, "invalid Content-Length")
-            return
-        if length <= 0 or length > MAX_REQUEST_BYTES:
-            self.send_error(413, "request exceeds upload limit")
-            return
         content_type = self.headers.get("Content-Type", "")
         log_only = content_type.split(";", 1)[0].strip().lower() == "application/json"
         if not log_only and not content_type.lower().startswith("multipart/form-data;"):
             self.send_error(415, "expected multipart/form-data or application/json")
             return
-        if log_only and length > MAX_REQUEST_BYTES:
-            self.send_error(413, "run bundle exceeds the request limit")
-            return
         request_started = time.perf_counter_ns()
+        body = self.read_bounded_body(MAX_JSON_REQUEST_BYTES if log_only else MAX_REQUEST_BYTES)
+        if body is None:
+            return
         try:
-            body = self.rfile.read(length)
             request_receive_ms = (time.perf_counter_ns() - request_started) // 1_000_000
             phase_started = time.perf_counter_ns()
             if log_only:
                 payload = json.loads(body)
                 multipart_parse_ms = 0
                 with ANALYSIS_LOCK:
-                    report, timing = analyze_run_log(payload, Path(os.environ.get("AUDIO_DATA_DIR", "/data")))
+                    report, timing = analyze_run_log(payload, data_root())
             else:
                 parts = parse_multipart(content_type, body)
                 multipart_parse_ms = (time.perf_counter_ns() - phase_started) // 1_000_000
                 with ANALYSIS_LOCK:
-                    report, timing = analyze_submission(parts, Path(os.environ.get("AUDIO_DATA_DIR", "/data")))
+                    report, timing = analyze_submission(parts, data_root())
         except (ValueError, UnicodeError) as error:
             self.send_error(400, str(error))
             return
@@ -386,67 +418,64 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
             "multipart_parse_ms": multipart_parse_ms,
             "request_total_ms": (time.perf_counter_ns() - request_started) // 1_000_000,
         })
-        self.send_response(200)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
-        self.send_header("Content-Length", str(len(report)))
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("X-Audio-Timing", json.dumps(timing, separators=(",", ":")))
-        self.end_headers()
-        self.wfile.write(report)
+        self.send_html(report, {"X-Audio-Timing": json.dumps(timing, separators=(",", ":"))})
 
     def do_GET(self):
         if self.path == "/health":
             if not self.authorized():
                 self.send_error(401, "invalid bearer token")
                 return
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", "11")
-            self.end_headers()
-            self.wfile.write(b'{"ready":1}')
+            self.send_json({"ready": 1})
             return
+
         if self.path == "/api/retention":
             if not self.authorized():
                 self.send_error(401, "invalid bearer token")
                 return
-            data_dir = Path(os.environ.get("AUDIO_DATA_DIR", "/data"))
-            data_dir.mkdir(parents=True, exist_ok=True)
-            attempts = sorted((item for item in data_dir.iterdir() if item.is_dir()), key=lambda item:item.stat().st_mtime)
-            managed = sum(_directory_bytes(item) for item in attempts)
-            pinned = sum(_directory_bytes(item) for item in attempts if (item / ".pinned").exists())
-            unpinned = managed - pinned
-            payload = json.dumps({"managed_bytes":managed,"pinned_bytes":pinned,"rolling_bytes":unpinned,"total_limit_bytes":int(os.environ.get("ANALYSIS_DATA_MAX_BYTES","4294967296")),"rolling_limit_bytes":int(os.environ.get("ANALYSIS_ROLLING_MAX_BYTES","1073741824")),"pinned_limit_bytes":int(os.environ.get("ANALYSIS_PINNED_MAX_BYTES","3221225472")),"attempt_count":len(attempts),"oldest_attempt":attempts[0].name if attempts else None}).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(payload)))
-            self.end_headers()
-            self.wfile.write(payload)
+            root = data_root()
+            with STORE_LOCK:
+                root.mkdir(parents=True, exist_ok=True)
+                attempts = sorted((item for item in root.iterdir() if item.is_dir()), key=lambda item: item.stat().st_mtime)
+                managed = sum(_directory_bytes(item) for item in attempts)
+                pinned = sum(_directory_bytes(item) for item in attempts if (item / ".pinned").exists())
+                oldest = attempts[0].name if attempts else None
+                count = len(attempts)
+            rolling_limit, pinned_limit, total_limit = retention_limits()
+            self.send_json({
+                "managed_bytes": managed,
+                "pinned_bytes": pinned,
+                "rolling_bytes": managed - pinned,
+                "total_limit_bytes": total_limit,
+                "rolling_limit_bytes": rolling_limit,
+                "pinned_limit_bytes": pinned_limit,
+                "attempt_count": count,
+                "oldest_attempt": oldest,
+            })
             return
+
         retention_prefix = "/api/retention/"
         if self.path.startswith(retention_prefix):
             if not self.authorized():
                 self.send_error(401, "invalid bearer token")
                 return
             attempt_id = self.path[len(retention_prefix):]
-            allowed = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_"
-            directory = Path(os.environ.get("AUDIO_DATA_DIR", "/data")) / attempt_id
-            if not attempt_id or any(character not in allowed for character in attempt_id) or not directory.is_dir():
-                self.send_error(404, "attempt not found")
-                return
-            files = sorted(item.name for item in directory.iterdir() if item.is_file() and item.name != ".pinned")
-            summary = {}
-            try:
-                summary = json.loads((directory / "trace-summary.json").read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError):
-                pass
-            payload = json.dumps({"attempt_id":attempt_id,"pinned":(directory / ".pinned").exists(),"artifacts":files,"bytes":_directory_bytes(directory),"raster_payload_included":bool(summary.get("raster_payload_included"))}).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(payload)))
-            self.end_headers()
-            self.wfile.write(payload)
+            directory = data_root() / attempt_id
+            with STORE_LOCK:
+                if not valid_attempt_id(attempt_id) or not directory.is_dir():
+                    self.send_error(404, "attempt not found")
+                    return
+                files = sorted(item.name for item in directory.iterdir() if item.is_file() and item.name != ".pinned")
+                summary = _read_trace_summary(directory)
+                payload = {
+                    "attempt_id": attempt_id,
+                    "pinned": (directory / ".pinned").exists(),
+                    "artifacts": files,
+                    "bytes": _directory_bytes(directory),
+                    "raster_payload_included": bool(summary.get("raster_payload_included")),
+                }
+            self.send_json(payload)
             return
+
         prefix, suffix = "/api/reports/", "/report"
         if not self.path.startswith(prefix) or not self.path.endswith(suffix):
             self.send_error(404)
@@ -455,23 +484,15 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
             self.send_error(401, "invalid bearer token")
             return
         attempt_id = self.path[len(prefix):-len(suffix)]
-        allowed = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_"
-        if not attempt_id or any(character not in allowed for character in attempt_id):
+        if not valid_attempt_id(attempt_id):
             self.send_error(404)
             return
-        report_path = Path(os.environ.get("AUDIO_DATA_DIR", "/data")) / attempt_id / "report.analysis.html"
         try:
-            report = report_path.read_bytes()
+            report = (data_root() / attempt_id / "report.analysis.html").read_bytes()
         except OSError:
             self.send_error(404, "report not found")
             return
-        self.send_response(200)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
-        self.send_header("Content-Length", str(len(report)))
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("X-Content-Type-Options", "nosniff")
-        self.end_headers()
-        self.wfile.write(report)
+        self.send_html(report)
 
     def log_message(self, format, *args):
         print(f"{self.client_address[0]} {format % args}", file=sys.stderr)
@@ -482,7 +503,7 @@ def main():
     parser.add_argument("--listen", default="0.0.0.0")
     parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8090")))
     args = parser.parse_args()
-    for reservation in Path(os.environ.get("AUDIO_DATA_DIR", "/data")).glob("*/.reservation"):
+    for reservation in data_root().glob("*/.reservation"):
         reservation.unlink(missing_ok=True)
     server = ThreadingHTTPServer((args.listen, args.port), AnalyzerHandler)
     print(f"Audio analyzer listening on {args.listen}:{args.port}", flush=True)

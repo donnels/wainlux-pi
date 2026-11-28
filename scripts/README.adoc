@@ -6,13 +6,7 @@ ifdef::flag-book[]
 :localdir: ./scripts
 endif::flag-book[]
 ifndef::flag-book[]
-:toc: right
-:toclevels: 5
-:sectnums:
-:sectnumlevels: 5
-ifdef::github-env[]
-:icons: font
-endif::github-env[]
+include::../documentation/includes/include-standalone-header.adoc[]
 :imagesdir: ../documentation/images
 :localdir: .
 endif::flag-book[]

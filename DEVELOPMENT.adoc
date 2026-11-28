@@ -2,113 +2,42 @@
 :toc: right
 :toclevels: 3
 
-This document explains how to set up a development environment for the Wainlux K6 laser service.
+This document covers cross-compilation, rollback, and local container workflow for the Wainlux K6 laser service.
+ifdef::single-page[]
+For day-to-day build, audio analysis, and Pi deployment commands, see <<build-and-test-the-rust-service>>.
+endif::single-page[]
+ifndef::single-page[]
+For day-to-day build, audio analysis, and Pi deployment commands, see link:documentation/GETTING_STARTED.adoc[Getting Started].
+endif::single-page[]
 
-== Quick Start
+== Cross-Compilation Container
 
-This project uses **cross-compilation** on a workstation (Steam Deck, laptop) and runs the ARMv6 binary on the Pi Zero W. The Pi itself never compiles code.
+The Pi Zero W never compiles Rust. `docker/docker-wainlux-rs/Dockerfile` cross-compiles a static musl binary for `arm-unknown-linux-musleabihf` (`-C target-cpu=arm1176jzf-s`, Raspberry Pi Zero W Rev 1.1) and copies it into a digest-pinned multi-arch Alpine runtime image. Base-image pins are indexed in `docker/IMAGES.adoc`.
 
-== Container Build
-
-The Dockerfile at `docker/docker-wainlux-rs/Dockerfile` is a multi-stage build optimized for the Pi Zero W.
-
-=== Stage 1: Cross-Compilation
-
-.Cross-compilation Dockerfile
+.Laser service Dockerfile (`docker/docker-wainlux-rs/Dockerfile`)
 [source,dockerfile]
 ----
-FROM --platform=$BUILDPLATFORM ghcr.io/rust-cross/rust-musl-cross@sha256:90fc4876d17c21346e55dfd4a344924b72c3bb38380749647461cd9595174789 AS build
-WORKDIR /w
-COPY docker/ ./docker/
-WORKDIR /w/docker
-RUN RUSTFLAGS="-C target-cpu=arm1176jzf-s" \
-    cargo build --release --locked -p app --target arm-unknown-linux-musleabihf
+include::docker/docker-wainlux-rs/Dockerfile[]
 ----
 
-*Why this matters:*
-* `arm-unknown-linux-musleabihf`: Targets Pi Zero W's ARMv6 CPU
-* `-C target-cpu=arm1176jzf-s`: Optimizes for the exact CPU model (Raspberry Pi Zero W Rev 1.1)
-* `musl`: Static linking (no glibc dependency) produces smaller, self-contained binaries
+== Build, Test, and Rollback
 
-=== Stage 2: Runtime Image
+Run `./scripts/build_laser.sh` from the repository root to execute the locked CLI and Rust workspace simulator tests in `localhost/wainlux-rust-toolchain:locked` and build `localhost/laser-app:arm` for `linux/arm/v6` (no deployment).
 
-.Runtime Dockerfile
-[source,dockerfile]
-----
-FROM docker.io/library/alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
-COPY --from=build /w/docker/target/arm-unknown-linux-musleabihf/release/laser-app /usr/local/bin/laser-app
-COPY docker/materials.toml /etc/laser/materials.toml
-COPY docker/tests.toml /etc/laser/tests.toml
-COPY docker/use-cases /etc/laser/use-cases
-----
+On a fresh engine, build the Rust toolchain with `./scripts/build_local_container.sh rust-toolchain`. To scan and promote an image update, run `./scripts/update_container_image.sh NAME`; ordinary task scripts use the selected local tag without rescanning.
 
-*Why this matters:*
-* Alpine: Minimal base image (~5MB)
-* Multi-platform: Supports `linux/arm/v6`
-* Pinned SHA: Ensures reproducible builds; no surprise updates
-* Runtime only: Contains only the compiled binary and config, no build tools
-
-== Build Command
-
-From repository root:
-
-.Build script
-[source,bash]
-----
-./scripts/build_laser.sh
-----
-
-This script:
-. Runs `cargo test --workspace --locked` in the pinned Rust container
-. Builds the Dockerfile for `linux/arm/v6`
-. Tags the result as `localhost/laser-app:arm`
-. Automatically uses Flatpak-aware host commands (`flatpak-spawn --host` or `host-spawn`) when running in a Flatpak
-
-On a fresh engine, build the Rust toolchain with `./scripts/build_local_container.sh rust-toolchain`. To scan and promote an image update, run `./scripts/update_container_image.sh NAME`; ordinary task scripts use the selected local tag and do not rescan it.
-
-== Dev Workflow
-
-. Code on workstation (Steam Deck, laptop)
-. Test locally (simulator mode requires no K6 hardware)
-. Build: `./scripts/build_laser.sh`
-. Deploy: `./scripts/deploy_laser.sh --target sean@piz-k6.fritz.box --confirm`
-
-Deployment keeps the Pi's previous image under `localhost/laser-app:retained-sha-<image-id>`. To roll back, first select the same retained image locally, then deploy it through the normal idle-state checks:
+Deployment (`./scripts/deploy_laser.sh --target USER@PI-HOST --confirm`) retains the Pi's previous image on the Pi as `localhost/laser-app:retained-sha-<image-id>`, while local updates (`update_container_image.sh`) retain previous local builds as `localhost/laser-app:retained-<image-id>`. To roll back locally and redeploy through the idle Simulator checks:
 
 .Rollback commands
 [source,bash]
 ----
-./scripts/rollback_container_image.sh laser-app localhost/laser-app:retained-sha-<image-id>
+./scripts/rollback_container_image.sh laser-app localhost/laser-app:retained-<image-id>
 ./scripts/deploy_laser.sh --target USER@PI-HOST --confirm
-----
-
-== Local Testing (No Pi Required)
-
-Start in simulator mode:
-
-.Local simulator command
-[source,bash]
-----
-MACHINE=sim docker compose -f docker/docker-wainlux-rs/compose.yaml up -d
-----
-
-Or use the build script which handles environment setup:
-
-.Build and deploy in simulator mode
-[source,bash]
-----
-MACHINE=sim ./scripts/build_laser.sh
-# Then manually run the image, or:
-./scripts/deploy_laser.sh --target localhost:8081
 ----
 
 == Flatpak Development
 
-When running VS Code or another IDE in Flatpak:
-
-* Use `flatpak-spawn --host` for host commands (Docker, Podman, SSH)
-* The repository scripts automatically detect Flatpak and use the correct host command
-* No host Rust toolchain is needed; everything runs in containers
+When running an IDE inside Flatpak (such as VS Code on Steam Deck), repository scripts detect Flatpak automatically via `scripts/lib/container.sh` and bridge Docker, Podman, and SSH calls through `flatpak-spawn --host` (falling back to `host-spawn`). No host Rust toolchain is required.
 
 == See Also
 
@@ -118,7 +47,7 @@ ifndef::single-page[]
 * link:documentation/ADR/ADR-022-build-packaging.adoc[ARM Packaging Decision Record]
 endif::single-page[]
 ifdef::single-page[]
-* Service API and operator workflow (`docker/docker-wainlux-rs/docker/app/api.adoc`)
+* Service API and operator workflow (<<api-contract>>)
 * Repository scripts (`scripts/README.adoc`)
-* ARM Packaging Decision Record (`documentation/ADR/ADR-022-build-packaging.adoc`)
+* ARM Packaging Decision Record (<<adr-022-build-packaging>>)
 endif::single-page[]

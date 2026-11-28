@@ -23,10 +23,10 @@ image::arch-ctx.png[System Context: Wainlux K6 Laser Service,align=center,width=
 .Decision Tree
 image::arch-dec.png[Decision Tree,align=center,width=80%]
 [[image-arch-dep]]
-=== Deployment: Pi Zero W
+=== Deployment: Workstation & Pi Zero W
 
-.Deployment: Pi Zero W
-image::arch-dep.png[Deployment: Pi Zero W,align=center,width=80%]
+.Deployment: Workstation & Pi Zero W
+image::arch-dep.png[Deployment: Workstation & Pi Zero W,align=center,width=80%]
 == Application
 
 [[image-app-api]]
@@ -59,10 +59,10 @@ image::biz-wfl-job.png[Workflow: Card Job Lifecycle,align=center,width=80%]
 .Test analysis timeline
 image::test-analysis-timeline.png[Test analysis timeline,align=center,width=80%]
 [[image-test-audio]]
-=== Phone-driven audio test through the Pi UI (implemented upload path)
+=== Phone-driven audio recording and upload (implemented path)
 
-.Phone-driven audio test through the Pi UI (implemented upload path)
-image::test-audio.png[Phone-driven audio test through the Pi UI (implemented upload path),align=center,width=80%]
+.Phone-driven audio recording and upload (implemented path)
+image::test-audio.png[Phone-driven audio recording and upload (implemented path),align=center,width=80%]
 [[image-test-card-guide]]
 === Test card guide
 
@@ -114,10 +114,10 @@ image::test-power-sweep.png[Test power sweep,align=center,width=80%]
 .Pi-rendered recovery card and manual NFC read-back
 image::test-recovery.png[Pi-rendered recovery card and manual NFC read-back,align=center,width=80%]
 [[image-test-seq-audio]]
-=== Pi-coordinated capture with external analysis
+=== Target architecture (ADR-028): Pi-coordinated capture with external analysis
 
-.Pi-coordinated capture with external analysis
-image::test-seq-audio.png[Pi-coordinated capture with external analysis,align=center,width=80%]
+.Target architecture (ADR-028): Pi-coordinated capture with external analysis
+image::test-seq-audio.png[Target architecture (ADR-028): Pi-coordinated capture with external analysis,align=center,width=80%]
 [[image-test-seq-ghidra]]
 === Ghidra-assisted protocol analysis - separated Copilot roles
 

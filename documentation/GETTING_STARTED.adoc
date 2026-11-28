@@ -6,18 +6,7 @@ ifdef::flag-book[]
 :localdir: ./documentation
 endif::flag-book[]
 ifndef::flag-book[]
-:toc: right
-:toclevels: 5
-:sectnums:
-:sectnumlevels: 5
-ifdef::github-env[]
-:icons: font
-:tip-caption: :bulb:
-:note-caption: :information_source:
-:important-caption: :heavy_exclamation_mark:
-:caution-caption: :fire:
-:warning-caption: :warning:
-endif::github-env[]
+include::includes/include-standalone-header.adoc[]
 :imagesdir: images
 :localdir: .
 endif::flag-book[]
@@ -142,40 +131,42 @@ The Pi's configured hostname is `piz-k3`, but it is also reachable via `piz-k6.l
 
 === Generate Diagrams
 
-.Render the documentation diagrams
+.Render all PlantUML and Bytefield diagrams and refresh the image catalog
 [source,bash]
 ----
-plantuml documentation/images/*.plantuml
+./scripts/generate_diagrams.sh
 ----
 
-Output: `documentation/images/*.png`
+Outputs: `documentation/images/*.svg` and companion `documentation/images/*.png` files, rendered in the pinned local containers.
 
 == For Documentation Writers
 
 === Add Diagram
 
-Create `.plantuml` file in `documentation/images/`:
+Create a `.plantuml` file in `documentation/images/` that includes the shared style:
 
 .Minimal source for a PlantUML diagram
 [source,plantuml]
 ----
 @startuml
+!include style-plantuml.puml
 
 actor User
 User --> System
 @enduml
 ----
 
-.Render a new PlantUML diagram
+.Render the diagram and update the catalog
 [source,bash]
 ----
-plantuml images/new-diagram.plantuml
+./scripts/generate_diagrams.sh
 ----
 
-.Reference the rendered diagram from AsciiDoc
+.Reference the rendered diagram from AsciiDoc (relative to `:imagesdir:`)
 [source,asciidoc]
 ----
-\image::documentation/images/new-diagram.png[Description]
+.Diagram caption
+image::new-diagram.png[Description]
 ----
 
 == For Contributors

@@ -6,18 +6,7 @@ ifdef::flag-book[]
 :localdir: ./docker
 endif::flag-book[]
 ifndef::flag-book[]
-:toc: right
-:toclevels: 5
-:sectnums:
-:sectnumlevels: 5
-ifdef::github-env[]
-:icons: font
-:tip-caption: :bulb:
-:note-caption: :information_source:
-:important-caption: :heavy_exclamation_mark:
-:caution-caption: :fire:
-:warning-caption: :warning:
-endif::github-env[]
+include::../documentation/includes/include-standalone-header.adoc[]
 :imagesdir: ../documentation/images
 :localdir: .
 endif::flag-book[]

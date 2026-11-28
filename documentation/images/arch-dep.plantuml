@@ -1,27 +1,35 @@
 @startuml
 !include style-plantuml.puml
 
-title Deployment: Pi Zero W
+title Deployment: Workstation & Pi Zero W
 
-node "Steam Deck / Workstation" as deck {
-  artifact "Docker" as docker_deck
+node "Steam Deck / Workstation (amd64)" as deck {
   artifact "Source Code" as source
+  artifact "Podman / Docker" as engine
+  artifact "Trivy Scanner\n(ADR-029)" as trivy
+  artifact "wainlux-mcp (:8082)" as mcp
+  artifact "wainlux-audio-analysis (:8090)" as audio
 }
 
-node "Pi Zero W" as pi {
+node "Pi Zero W (armv6l)" as pi {
   artifact "Docker" as docker_pi
-  artifact "laser-app" as service
+  artifact "laser-app (:8081)" as service
 }
 
 cloud "GitHub" as github {
   artifact "Repository" as repo
 }
 
-deck --> github : clone/pull
-deck --> docker_deck : build
-docker_deck --> service : produce image
-service --> pi : deploy
-pi --> docker_pi : load
-docker_pi --> service : run
+deck --> github : clone / pull
+source --> engine : cross-build & test
+engine --> trivy : scan candidate tar.gz
+engine --> mcp : run locally (loopback)
+engine --> audio : run locally
+engine --> service : build linux/arm/v6 image
+service --> pi : deploy_laser.sh\n(idle Simulator checks)
+pi --> docker_pi : docker load
+docker_pi --> service : docker compose up
+mcp ..> service : HTTP :8081 (read-only)
+service ..> audio : HTTP :8090 (traces/audio)
 
 @enduml

@@ -2,6 +2,10 @@
 
 Provides the ARMv6 laser service for the Raspberry Pi Zero W. The HTTP API contract is in `docker/app/api.adoc` and is served at `GET /api`.
 
+ifdef::single-page[]
+include::docker/app/api.adoc[lines=2..-1]
+endif::single-page[]
+
 ifndef::single-page[]
 == Build and Scan Evidence
 

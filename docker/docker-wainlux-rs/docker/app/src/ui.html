@@ -934,7 +934,8 @@ async function uploadAudio() {
       throw new Error("Audio analysis container is unavailable. The recording remains in Voice Memos.");
     }
     uploadStarted = performance.now();
-    const response = await fetch("/api/audio-analyses", {method:"POST",headers:{"Content-Type":file.type || "application/octet-stream","X-Attempt-ID":state.attempt.id},body:file});
+    const audioType = file.type || (file.name.toLowerCase().endsWith(".wav") ? "audio/wav" : "audio/mp4");
+    const response = await fetch("/api/audio-analyses", {method:"POST",headers:{"Content-Type":audioType,"X-Attempt-ID":state.attempt.id},body:file});
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
     const timing = result.timing || {};

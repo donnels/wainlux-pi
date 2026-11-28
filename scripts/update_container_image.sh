@@ -20,7 +20,7 @@ while [[ "${1:-}" == --* ]]; do
   shift
 done
 if [[ $# -ne 1 ]]; then
-  printf 'Usage: %s [--rescan] IMAGE-NAME\n' "${BASH_SOURCE[0]##*/}" >&2
+  printf 'Usage: %s [--rescan] [--allow-findings] IMAGE-NAME\n' "${BASH_SOURCE[0]##*/}" >&2
   exit 2
 fi
 

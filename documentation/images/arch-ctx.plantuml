@@ -3,7 +3,7 @@
 title System Context: Wainlux K6 Laser Service
 !$port8081="\n<color #blue>8081"
 !$port8082="\n<color #blue>8082"
-!$port8083="\n<color #blue>8083"
+!$port8090="\n<color #blue>8090"
 
 rectangle "Pi Zero W" as pi {
   card "Docker Containers" as pi.docker {
@@ -35,12 +35,12 @@ user .-> external.application
 
 browser --> service <<system>> : HTTP $port8081
 cli --> service <<system>> : HTTP API $port8081
-vscode --> mcp <<system>> : MCP Protocol $port8083
+vscode --> mcp <<system>> : MCP Protocol $port8082
 mcp --> service <<system>> : HTTP API $port8081
 external.application --> service <<system>> : HTTP API $port8081
 
 service --> laser <<system>> : USB Serial
-audio <-- service <<system>> : HTTP API $port8082
+audio <-- service <<system>> : HTTP API $port8090
 
 legend
     Ports are noted overlap free here to allow co-location

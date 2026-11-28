@@ -1,52 +1,47 @@
 @startuml
 !include style-plantuml.puml
-title Pi-coordinated capture with external analysis
+title Target architecture (ADR-028): Pi-coordinated capture with external analysis
 hide footbox
 autonumber
 
 actor Operator
 participant Browser
-participant "Pi Rust API\nRun coordinator" as Pi
-participant "Pi camera/microphone\nCapture" as Capture
+participant "Pi Rust API\nRun coordinator (:8081)" as Pi
+participant "Pi microphone HAT\nCapture (planned)" as Capture
 participant "Wainlux K6" as Device
-database "runs.jsonl" as Log
-participant "External audio\nanalysis API" as Analyzer
+database "DATA_DIR/runs.jsonl\nDATA_DIR/jobs/<id>/" as Log
+participant "External audio\nanalyzer (:8090)" as Analyzer
 
 Operator -> Browser: Review attempt and confirm run
-Browser -> Pi: POST /api/run-check
+Browser -> Pi: POST /api/run
 Pi -> Capture: Start recording with pre-roll
 Capture --> Pi: Ready + monotonic capture origin
-Pi -> Log: Bind capture ID and attempt ID
+Pi -> Log: Bind capture metadata and attempt ID
 Pi -> Device: Execute approved run
-Device --> Pi: Status and receive events
+Device --> Pi: Status frames and streamed trace
 Pi -> Capture: Stop after bounded post-run tail
 Capture --> Pi: Recording + capture timing
-Pi -> Log: Append outcome and capture metadata
-Pi -> Analyzer: POST /analyses (audio + filtered events)
-Analyzer --> Pi: analysis_id accepted
+Pi -> Log: Append outcome and trace summary
+Pi -> Analyzer: POST /api/analyze (Bearer token;\naudio + filtered run log + trace)
+Analyzer --> Pi: Annotated HTML report + timings
+Pi -> Log: Append audio_analysis event (report_url)
 
-loop Until report is ready
-  Pi -> Analyzer: GET /analyses/{analysis_id}
-  Analyzer --> Pi: status + report reference
-end
+Browser -> Pi: GET /api/state and /api/audio-analyses/{attempt_id}/metadata
+Pi --> Browser: Run outcome + trace summary + report_url
+Browser -> Pi: GET /api/audio-analyses/{attempt_id}/report
+Pi -> Analyzer: GET /api/reports/{attempt_id}/report
+Analyzer --> Pi: Self-contained HTML report
+Pi --> Browser: Same-origin report response (CSP-restricted)
 
-Browser -> Pi: GET /api/run-check/{attempt_id}
-Pi --> Browser: Run outcome + logs + analysis status
-Browser -> Pi: GET /api/analysis/{analysis_id}/report
-Pi -> Analyzer: Fetch report and media
-Analyzer --> Pi: Annotated HTML report
-Pi --> Browser: Same-origin report response
-
-alt Phone or independent capture source
-  Browser -> Pi: Enable optional sync cue
-  Pi --> Browser: Cue metadata + six-digit ID
+alt Phone or independent capture source (implemented today)
+  Browser -> Pi: Play DTMF cue + POST /api/run (sync_marker=true)
+  Browser -> Pi: POST /api/audio-analyses (uploaded .m4a/.wav)
 end
 
 note over Pi,Analyzer
-  The analyzer has no laser-control credentials
-  and cannot trigger a run.
-  Upload failure leaves the recording pending
-  for bounded retry on the Pi.
+  Target Pi-local capture design (ADR-028; not yet implemented).
+  The analyzer has no laser-control credentials and cannot start a run.
+  Delivery failure leaves the job bundle pending in jobs/<id>/delivery.json.
 end note
 
 @enduml

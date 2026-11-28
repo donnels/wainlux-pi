@@ -6,14 +6,18 @@ left to right direction
 
 actor "Sean Donnellan\n(operator)" as Sean
 component "Browser UI" as Browser
-component "HTTP producer\n(optional)" as Producer
+component "HTTP producer\n(CLI / external app)" as Producer
 
-package "Pi Zero W host" {
+package "Trusted Operator Host (amd64)" {
+  component "MCP preview service\nStreamable HTTP :8082\n(separate container)" as MCP
+  component "Audio analyzer\nHTTP :8090\n(separate container)" as Analyzer
+}
+
+package "Pi Zero W host (armv6)" {
   component "app\nHTTP API + review/run/verdict" as App
   component "workflow\ntyped attempt lifecycle" as Workflow
   component "prepared program\nshared raster artifacts" as Prepared
   component "device worker\none machine owner" as Worker
-  component "MCP preview service\nStreamable HTTP\n(separate container)" as MCP
   component "compose\nQR, text, placement, raster" as Compose
   package "laser crate" {
     interface "Machine contract" as Machine
@@ -21,8 +25,8 @@ package "Pi Zero W host" {
     Sim ..|> Machine
   }
   component "k6\nserial protocol driver" as K6
-  folder "materials.toml\nuse-cases/*.toml\npublic assets" as Config
-  database "DATA_DIR/runs.jsonl\nredacted events" as Log
+  folder "materials.toml\ntests.toml\nuse-cases/*.toml" as Config
+  database "DATA_DIR/runs.jsonl\nDATA_DIR/jobs/<id>/" as Log
 }
 
 node "Wainlux K6" as Device #fff/red
@@ -30,7 +34,8 @@ node "Wainlux K6" as Device #fff/red
 Sean --> Browser : review and decide
 Browser --> App : HTTP :8081
 Producer --> App : HTTP API
-MCP --> App : Streamable HTTP\npreview only
+MCP --> App : HTTP API\nread-only / preview
+App --> Analyzer : HTTP :8090\nlog/trace/audio upload
 App --> Compose : compose stages
 App --> Workflow : guarded transitions
 App --> Prepared : prepare once
@@ -42,17 +47,17 @@ App ..> Machine : independent STOP handle
 K6 ..|> Machine
 K6 --> Device : /dev/ttyUSB0\n115200 baud
 App --> Config : load at startup
-App --> Log : append outcome/verdict
+App --> Log : append log & stream traces
 
 note bottom of App
   Review and raster payloads stay in RAM.
-  The event log omits submitted content.
+  Default traces omit DATA raster bytes.
   One worker owns the device.
   STOP does not wait in its command queue.
 end note
 note bottom of MCP
-  Assumed placement on this Pi host for now.
-  It can move to another hub later.
+  Read-only Streamable HTTP service.
+  Bound to loopback on workstation.
   No plan, run, stop or verdict tools.
 end note
 note bottom of Device

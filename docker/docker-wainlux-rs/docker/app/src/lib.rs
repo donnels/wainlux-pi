@@ -10,20 +10,22 @@ pub mod ladder;
 pub mod materials;
 pub mod test_catalog;
 pub mod templates;
+mod audio;
+mod trace;
 mod workflow;
 mod prepared;
 
 use job::JobReq;
 use base64::Engine;
 use ladder::{Params, Step};
-use laser::{Info, Machine, Progress, ProgressPhase, ReceiveTraceEvent, Stop, TraceSink};
+use laser::{Info, Machine, Progress, ProgressPhase, Stop, TraceSink};
 use materials::Material;
+use trace::{create_trace_file, finalize_delivery, finalize_trace_file, job_toc, log, pending_deliveries, pending_verdicts, read_log, record_delivery_error, trace_window_file, write_trace_event, TraceFileState};
 use workflow::{Attempt, AttemptRecord, Outcome, Target, VerdictStatus, Work, Workflow};
 use serde::Deserialize;
 use serde_json::{json, Value};
-use std::fs::{File, OpenOptions};
 use std::fmt::Write as FmtWrite;
-use std::io::{Read, Write};
+use std::io::Read;
 use std::net::SocketAddr;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -31,6 +33,9 @@ use std::sync::mpsc::{sync_channel, SyncSender};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 use tiny_http::{Header, Method, Request, Response, Server};
+
+const MAX_JSON_BODY_BYTES: usize = 1024 * 1024;
+const HTTP_WORKERS: usize = 8;
 
 pub struct Config {
     pub listen: String,
@@ -67,48 +72,45 @@ impl Config {
 }
 
 #[derive(Default)]
-struct State {
-    workflow: Workflow,
-    progress: Option<Progress>,
-    band_timings: Vec<Progress>,
-    receive_trace: Option<Value>,
-    review: Option<Review>,
+pub(crate) struct State {
+    pub workflow: Workflow,
+    pub progress: Option<Progress>,
+    pub band_timings: Vec<Progress>,
+    pub receive_trace: Option<Value>,
+    pub review: Option<Review>,
 }
 
 #[derive(Clone)]
-struct Review {
-    id: String,
-    job: JobReq,
-    stages: Vec<Arc<job::Stage>>,
-    accepted: Vec<usize>,
-    raster_generation_ms: u64,
+pub(crate) struct Review {
+    pub id: String,
+    pub job: JobReq,
+    pub stages: Vec<Arc<job::Stage>>,
+    pub accepted: Vec<usize>,
+    pub raster_generation_ms: u64,
 }
 
-struct App {
-    driver: String,
-    port_path: String,
-    info: Info,
-    simulated: AtomicBool,
-    cancel_requested: AtomicBool,
-    materials: Vec<Material>,
-    templates: Vec<templates::Template>,
-    test_catalog: Vec<test_catalog::TestDefinition>,
-    log_path: String,
-    jobs_dir: String,
-    debug: bool,
-    run_trace_max_bytes: usize,
-    audio_analyzer_url: Option<String>,
-    audio_analyzer_token: Option<String>,
-    state: Mutex<State>,
-    analysis_locks: Mutex<HashMap<String, Arc<Mutex<()>>>>,
-    executor: SyncSender<DeviceCommand>,
-    stopper: Mutex<Option<Box<dyn Stop>>>,
+pub(crate) struct App {
+    pub driver: String,
+    pub port_path: String,
+    pub info: Info,
+    pub simulated: AtomicBool,
+    pub cancel_requested: AtomicBool,
+    pub materials: Vec<Material>,
+    pub templates: Vec<templates::Template>,
+    pub test_catalog: Vec<test_catalog::TestDefinition>,
+    pub log_path: String,
+    pub jobs_dir: String,
+    pub debug: bool,
+    pub run_trace_max_bytes: usize,
+    pub audio_analyzer_url: Option<String>,
+    pub audio_analyzer_token: Option<String>,
+    pub state: Mutex<State>,
+    pub analysis_locks: Mutex<HashMap<String, Arc<Mutex<()>>>>,
+    pub executor: SyncSender<DeviceCommand>,
+    pub stopper: Mutex<Option<Box<dyn Stop>>>,
 }
 
-enum DeviceCommand { Run(Attempt, Option<Arc<Mutex<TraceFileState>>>, bool), Reset(SyncSender<()>) }
-
-#[derive(Default)]
-struct TraceFileState { file: Option<std::io::BufWriter<File>>, bytes: usize, received_bytes: usize, events: usize, last_progress: Option<u8>, truncated: bool, max_bytes: usize }
+pub(crate) enum DeviceCommand { Run(Attempt, Option<Arc<Mutex<TraceFileState>>>, bool), Reset(SyncSender<()>) }
 
 /// The only place that names a driver.
 fn driver_info(driver: &str) -> Result<Info, String> {
@@ -129,7 +131,7 @@ fn open(app: &App) -> laser::Result<Box<dyn Machine>> {
     }
 }
 
-fn now() -> u64 {
+pub(crate) fn now() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
 
@@ -192,17 +194,9 @@ pub fn serve(cfg: Config) -> Result<SocketAddr, String> {
                         (state.band_timings.iter().copied().map(progress_json).collect(), state.receive_trace.clone())
                     };
                     if let Some(writer) = &trace_sink {
-                        let mut trace = writer.lock().unwrap();
-                        let flush_ok = trace.file.as_mut().is_some_and(|file| file.flush().and_then(|_| file.get_ref().sync_all()).is_ok());
-                        if !flush_ok { trace.truncated = true; }
-                        let run_ok=result.is_ok();
-                        let trace_timing=receive_trace.clone().unwrap_or(Value::Null);
-                        let summary = json!({"path":format!("jobs/{}/trace.jsonl", attempt.record.id),"events":trace.events,"bytes":trace.bytes,"bytes_captured":trace.received_bytes,"last_progress":trace.last_progress,"truncated":trace.truncated,"complete":!trace.truncated,"duration_ms":trace_timing["duration_ms"],"started_at_unix_ms":trace_timing["started_at_unix_ms"],"run_completed":true,"run_ok":run_ok,"raster_payload_included":trace_raster});
-                        let _ = std::fs::write(format!("{}/{}/trace-summary.json", worker_app.jobs_dir, attempt.record.id), summary.to_string());
-                        receive_trace = Some(summary.clone());
-                        drop(trace);
-                        let mut state = worker_app.state.lock().unwrap();
-                        state.receive_trace = Some(summary);
+                        let summary = finalize_trace_file(&worker_app, &attempt.record.id, writer, receive_trace.unwrap_or(Value::Null), result.is_ok(), trace_raster);
+                        worker_app.state.lock().unwrap().receive_trace = Some(summary.clone());
+                        receive_trace = Some(summary);
                     }
                     let receive_trace = receive_trace;
                     let outcome = Outcome { ok:result.is_ok(), saw:match result { Ok(message) | Err(message) => message }, started, ended:now(), elapsed_ms:operation_started.elapsed().as_millis() as u64, band_timings:timings, receive_trace };
@@ -218,7 +212,10 @@ pub fn serve(cfg: Config) -> Result<SocketAddr, String> {
                         let analysis_app = worker_app.clone();
                         let attempt_id = attempt.record.id.clone();
                         std::thread::spawn(move || {
-                            match analyze_run_log(&analysis_app, &attempt_id) { Ok(_) => finalize_delivery(&analysis_app, &attempt_id), Err((_,error)) => record_delivery_error(&analysis_app,&attempt_id,error) }
+                            match audio::analyze_run_log(&analysis_app, &attempt_id) {
+                                Ok(_) => finalize_delivery(&analysis_app, &attempt_id),
+                                Err((_, error)) => record_delivery_error(&analysis_app, &attempt_id, error),
+                            }
                         });
                     }
                 }
@@ -228,119 +225,149 @@ pub fn serve(cfg: Config) -> Result<SocketAddr, String> {
     let retry_app = app.clone();
     std::thread::spawn(move || loop {
         std::thread::sleep(std::time::Duration::from_secs(30));
-        if retry_app.audio_analyzer_url.is_none() || retry_app.audio_analyzer_token.is_none() { continue; }
-        let pending = read_log(&retry_app).into_iter().filter(|entry| entry["event"] == "ran").filter_map(|entry| entry["attempt"]["id"].as_str().map(str::to_owned)).filter(|id| !std::path::Path::new(&format!("{}/{id}/delivery.json", retry_app.jobs_dir)).exists() || std::fs::read_to_string(format!("{}/{id}/delivery.json", retry_app.jobs_dir)).is_ok_and(|status| status.contains("pending") || status.contains("not_configured"))).collect::<Vec<_>>();
-        for attempt_id in pending {
-            match analyze_run_log(&retry_app, &attempt_id) { Ok(_) => finalize_delivery(&retry_app, &attempt_id), Err((_,error)) => record_delivery_error(&retry_app,&attempt_id,error) }
+        if retry_app.audio_analyzer_url.is_none() || retry_app.audio_analyzer_token.is_none() {
+            continue;
+        }
+        for attempt_id in pending_deliveries(&retry_app) {
+            match audio::analyze_run_log(&retry_app, &attempt_id) {
+                Ok(_) => finalize_delivery(&retry_app, &attempt_id),
+                Err((_, error)) => record_delivery_error(&retry_app, &attempt_id, error),
+            }
         }
     });
     eprintln!("{} on {}, http://{addr}, log {}", app.info.model, app.port_path, app.log_path);
-    std::thread::spawn(move || {
-        for req in server.incoming_requests() {
-            let app = app.clone();
-            std::thread::spawn(move || handle(&app, req));
-        }
-    });
+    let server = Arc::new(server);
+    for _ in 0..HTTP_WORKERS {
+        let server = server.clone();
+        let app = app.clone();
+        std::thread::spawn(move || {
+            while let Ok(req) = server.recv() {
+                handle(&app, req);
+            }
+        });
+    }
     Ok(addr)
+}
+
+fn read_body(req: &mut Request, max_bytes: usize) -> Result<String, (u16, &'static str)> {
+    let mut bytes = Vec::new();
+    req.as_reader()
+        .take((max_bytes + 1) as u64)
+        .read_to_end(&mut bytes)
+        .map_err(|_| (400, "could not read request body"))?;
+    if bytes.len() > max_bytes {
+        return Err((413, "request body too large"));
+    }
+    String::from_utf8(bytes).map_err(|_| (400, "request body must be valid UTF-8"))
 }
 
 fn handle(app: &Arc<App>, mut req: Request) {
     if req.method() == &Method::Post {
         if let Some(attempt_id) = req.url().strip_prefix("/api/audio-analyses/").and_then(|path| path.strip_suffix("/delete")).map(str::to_owned) {
-            match delete_analysis_artifacts(app, &attempt_id) {
+            match audio::delete_analysis_artifacts(app, &attempt_id) {
                 Ok(value) => respond_json(req, 200, value),
-                Err((status,error)) => respond_json(req,status,json!({"error":error})),
+                Err((status, error)) => respond_json(req, status, json!({"error": error})),
             }
             return;
         }
         if let Some(attempt_id) = req.url().strip_prefix("/api/audio-analyses/").and_then(|path| path.strip_suffix("/pin")).map(str::to_owned) {
-            let mut body = String::new();
-            let _ = req.as_reader().read_to_string(&mut body);
-            match set_analysis_pin(app, &attempt_id, &body) {
+            let body = match read_body(&mut req, MAX_JSON_BODY_BYTES) {
+                Ok(body) => body,
+                Err((status, error)) => { respond_json(req, status, json!({"error": error})); return; }
+            };
+            match audio::set_analysis_pin(app, &attempt_id, &body) {
                 Ok(value) => respond_json(req, 200, value),
-                Err((status, error)) => respond_json(req, status, json!({"error":error})),
+                Err((status, error)) => respond_json(req, status, json!({"error": error})),
             }
             return;
         }
         if let Some(attempt_id) = req.url().strip_prefix("/api/audio-analyses/").and_then(|path| path.strip_suffix("/report")).map(str::to_owned) {
-            match analyze_run_log(app, &attempt_id) {
+            match audio::analyze_run_log(app, &attempt_id) {
                 Ok(result) => respond_json(req, 200, result),
-                Err((status, error)) => respond_json(req, status, json!({"error":error})),
+                Err((status, error)) => respond_json(req, status, json!({"error": error})),
             }
             return;
         }
     }
     if req.method() == &Method::Get && req.url() == "/api/audio-analyses/availability" {
-        audio_analyzer_availability(app, req);
+        audio::audio_analyzer_availability(app, req);
         return;
     }
     if req.method() == &Method::Post && req.url() == "/api/audio-analyses" {
-        upload_audio(app, req);
+        audio::upload_audio(app, req);
         return;
     }
     if req.method() == &Method::Get {
         let url = req.url().to_string();
         if url == "/api/audio-analyses/retention" {
-            match analysis_storage_summary(app) {
+            match audio::analysis_storage_summary(app) {
                 Ok(value) => respond_json(req, 200, value),
-                Err((status,error)) => respond_json(req,status,json!({"error":error})),
+                Err((status, error)) => respond_json(req, status, json!({"error": error})),
             }
             return;
         }
         if let Some(query) = url.strip_prefix("/api/jobs/toc") {
-            let limit = query.strip_prefix("?limit=").and_then(|value| value.parse::<usize>().ok()).unwrap_or(10).clamp(1,50);
-            respond_json(req,200,json!({"jobs":job_toc(app,limit)}));
+            let limit = query.strip_prefix("?limit=").and_then(|value| value.parse::<usize>().ok()).unwrap_or(10).clamp(1, 50);
+            respond_json(req, 200, json!({"jobs": job_toc(app, limit)}));
             return;
         }
         if let Some(query) = url.strip_prefix("/api/log?") {
-            let cursor=query.split('&').find_map(|part|part.strip_prefix("cursor=").and_then(|value|value.parse::<usize>().ok())).unwrap_or(0);
-            let limit=query.split('&').find_map(|part|part.strip_prefix("limit=").and_then(|value|value.parse::<usize>().ok())).unwrap_or(100).clamp(1,500);
-            let entries=read_log(app); let start=cursor.min(entries.len()); let end=(start+limit).min(entries.len());
-            respond_json(req,200,json!({"events":&entries[start..end],"next_cursor":end,"has_more":end<entries.len()}));
+            let cursor = query.split('&').find_map(|part| part.strip_prefix("cursor=").and_then(|value| value.parse::<usize>().ok())).unwrap_or(0);
+            let limit = query.split('&').find_map(|part| part.strip_prefix("limit=").and_then(|value| value.parse::<usize>().ok())).unwrap_or(100).clamp(1, 500);
+            let entries = read_log(app);
+            let start = cursor.min(entries.len());
+            let end = (start + limit).min(entries.len());
+            respond_json(req, 200, json!({"events": &entries[start..end], "next_cursor": end, "has_more": end < entries.len()}));
             return;
         }
-        if let Some(attempt_id)=url.strip_prefix("/api/audio-analyses/").and_then(|path|path.strip_suffix("/metadata")) {
-            if !valid_attempt_id(attempt_id) { respond_json(req,400,json!({"error":"invalid attempt ID"})); return; }
-            let entries=read_log(app);
-            let start=entries.iter().rposition(|entry|entry["event"]=="artifact_deleted"&&entry["attempt_id"]==attempt_id).map_or(0,|index|index+1);
-            let result=entries.iter().skip(start).rev().find(|entry|entry["event"]=="audio_analysis"&&entry["attempt_id"]==attempt_id).cloned().unwrap_or(Value::Null);
-            respond_json(req,200,json!({"attempt_id":attempt_id,"analysis":result})); return;
+        if let Some(attempt_id) = url.strip_prefix("/api/audio-analyses/").and_then(|path| path.strip_suffix("/metadata")) {
+            if !valid_attempt_id(attempt_id) { respond_json(req, 400, json!({"error": "invalid attempt ID"})); return; }
+            let entries = read_log(app);
+            let start = entries.iter().rposition(|entry| entry["event"] == "artifact_deleted" && entry["attempt_id"] == attempt_id).map_or(0, |index| index + 1);
+            let result = entries.iter().skip(start).rev().find(|entry| entry["event"] == "audio_analysis" && entry["attempt_id"] == attempt_id).cloned().unwrap_or(Value::Null);
+            respond_json(req, 200, json!({"attempt_id": attempt_id, "analysis": result}));
+            return;
         }
         if let Some((attempt_id, suffix)) = url.strip_prefix("/api/jobs/").and_then(|path| path.split_once("/trace/")) {
-            let (side, query) = suffix.split_once('?').map_or((suffix,""),|(side,query)|(side,query));
+            let (side, query) = suffix.split_once('?').map_or((suffix, ""), |(side, query)| (side, query));
             if side == "head" || side == "tail" {
-                let count=query.strip_prefix("count=").and_then(|value|value.parse::<usize>().ok()).unwrap_or(30).clamp(1,100);
-                match trace_window_file(app,attempt_id,count,side) { Ok(value)=>respond_json(req,200,value),Err((status,error))=>respond_json(req,status,json!({"error":error})) }
+                let count = query.strip_prefix("count=").and_then(|value| value.parse::<usize>().ok()).unwrap_or(30).clamp(1, 100);
+                match trace_window_file(app, attempt_id, count, side) {
+                    Ok(value) => respond_json(req, 200, value),
+                    Err((status, error)) => respond_json(req, status, json!({"error": error})),
+                }
                 return;
             }
         }
         if let Some(attempt_id) = url.strip_prefix("/api/audio-analyses/").and_then(|path| path.strip_suffix("/retention")) {
-            match analysis_retention(app, attempt_id) {
+            match audio::analysis_retention(app, attempt_id) {
                 Ok(value) => respond_json(req, 200, value),
-                Err((status, error)) => respond_json(req, status, json!({"error":error})),
+                Err((status, error)) => respond_json(req, status, json!({"error": error})),
             }
             return;
         }
         if let Some(attempt_id) = url.strip_prefix("/audio-upload/") {
-            audio_upload_page(app, req, attempt_id.to_string());
+            audio::audio_upload_page(app, req, attempt_id.to_string());
             return;
         }
         if let Some(attempt_id) = url.strip_prefix("/api/audio-analyses/").and_then(|path| path.strip_suffix("/upload-qr.svg")) {
-            audio_upload_qr(app, req, attempt_id.to_string());
+            audio::audio_upload_qr(app, req, attempt_id.to_string());
             return;
         }
         if let Some(attempt_id) = url.strip_prefix("/api/audio-analyses/").and_then(|path| path.strip_suffix("/report")) {
-            get_audio_report(app, req, attempt_id.to_string());
+            audio::get_audio_report(app, req, attempt_id.to_string());
             return;
         }
     }
-    let mut body = String::new();
-    let _ = req.as_reader().read_to_string(&mut body);
+    let body = match read_body(&mut req, MAX_JSON_BODY_BYTES) {
+        Ok(body) => body,
+        Err((status, error)) => { respond_json(req, status, json!({"error": error})); return; }
+    };
     let (code, out) = match (req.method(), req.url()) {
         (Method::Get, "/examples/audio-analysis") => {
             let html = Header::from_bytes("Content-Type", "text/html; charset=utf-8").unwrap();
             let cache = Header::from_bytes("Cache-Control", "public, max-age=3600").unwrap();
-            let csp = Header::from_bytes("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src data: blob:; img-src data:").unwrap();
+            let csp = Header::from_bytes("Content-Security-Policy", audio::REPORT_CSP).unwrap();
             let _ = req.respond(Response::from_string(include_str!("../assets/audio-analysis-example.html")).with_header(html).with_header(cache).with_header(csp));
             return;
         }
@@ -430,377 +457,18 @@ fn handle(app: &Arc<App>, mut req: Request) {
     let _ = req.respond(Response::from_string(out.to_string()).with_status_code(code).with_header(ct).with_header(cache));
 }
 
-const MAX_AUDIO_UPLOAD_BYTES: usize = 64 * 1024 * 1024;
-const MAX_ANALYSIS_REPORT_BYTES: usize = 56 * 1024 * 1024;
-
-fn audio_analyzer_availability(app: &App, req: Request) {
-    let available = analyzer_is_available(app);
-    respond_json(req, 200, json!({"available":available}));
-}
-
-fn analyzer_is_available(app: &App) -> bool {
-    match (app.audio_analyzer_url.as_deref(), app.audio_analyzer_token.as_deref()) {
-        (Some(url), Some(token)) => url.strip_suffix("/api/analyze").is_some_and(|base| {
-            ureq::AgentBuilder::new()
-                .timeout_connect(std::time::Duration::from_secs(1))
-                .timeout_read(std::time::Duration::from_secs(1))
-                .build()
-                .get(&format!("{base}/health"))
-                .set("Authorization", &format!("Bearer {token}"))
-                .call()
-                .is_ok_and(|response| response.status() == 200)
-        }),
-        _ => false,
-    }
-}
-
-fn valid_attempt_id(attempt_id: &str) -> bool {
+pub(crate) fn valid_attempt_id(attempt_id: &str) -> bool {
     !attempt_id.is_empty() && attempt_id.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-' || byte == b'_')
 }
 
-fn analyze_run_log(app: &App, attempt_id: &str) -> Result<Value, (u16, &'static str)> {
-    if !valid_attempt_id(attempt_id) { return Err((400, "invalid attempt ID")); }
-    let attempt_lock=analysis_lock(app,attempt_id);
-    let _guard=attempt_lock.lock().unwrap_or_else(|error|error.into_inner());
-    let entries = read_log(app);
-    let ran = entries.iter().find(|entry| entry["event"] == "ran" && entry["attempt"]["id"] == attempt_id)
-        .ok_or((409, "analysis requires a completed run"))?;
-    let deleted_at = entries.iter().rposition(|entry| entry["event"] == "artifact_deleted" && entry["attempt_id"] == attempt_id).map_or(0, |index| index + 1);
-    if let Some(existing) = entries.iter().skip(deleted_at).rev().find(|entry| entry["event"] == "audio_analysis" && entry["attempt_id"] == attempt_id && entry["report_url"].is_string()) {
-        return Ok(existing.clone());
-    }
-    let (Some(url), Some(token)) = (app.audio_analyzer_url.as_deref(), app.audio_analyzer_token.as_deref()) else {
-        return Err((503, "analysis container is not configured"));
-    };
-    if !analyzer_is_available(app) { return Err((503, "analysis container is unavailable")); }
-    let started = Instant::now();
-    let trace_path = format!("{}/{}/trace.jsonl", app.jobs_dir, attempt_id);
-    let trace = std::fs::read_to_string(&trace_path).unwrap_or_default();
-    let trace_summary: Value = std::fs::read_to_string(format!("{}/{}/trace-summary.json", app.jobs_dir, attempt_id)).ok().and_then(|json| serde_json::from_str(&json).ok()).unwrap_or_else(|| json!({"complete":false,"events":0,"bytes":0}));
-    let response = ureq::AgentBuilder::new()
-        .timeout_connect(std::time::Duration::from_secs(2))
-        .timeout_read(std::time::Duration::from_secs(15))
-        .build().post(url)
-        .set("Content-Type", "application/json")
-        .set("Authorization", &format!("Bearer {token}"))
-        .send_string(&json!({"attempt_id":attempt_id,"run_log":[ran],"trace_jsonl":trace,"trace_summary":trace_summary}).to_string());
-    let response = match response {
-        Ok(response) => response,
-        Err(ureq::Error::Status(507, _)) => return Err((507,"analyzer storage capacity exceeded")),
-        Err(ureq::Error::Status(_, _)) => return Err((502,"analysis container rejected the run artifact")),
-        Err(_) => return Err((502,"analysis request failed")),
-    };
-    if !response.header("Content-Type").is_some_and(|value| value.starts_with("text/html")) {
-        return Err((502, "analysis container did not return HTML"));
-    }
-    let timing: Value = response.header("X-Audio-Timing").and_then(|value| serde_json::from_str(value).ok()).unwrap_or_else(|| json!({}));
-    let mut report = Vec::new();
-    response.into_reader().take((MAX_ANALYSIS_REPORT_BYTES + 1) as u64).read_to_end(&mut report).map_err(|_| (502, "could not read analysis report"))?;
-    if report.is_empty() || report.len() > MAX_ANALYSIS_REPORT_BYTES { return Err((502, "invalid analysis report size")); }
-    let result = json!({"event":"audio_analysis","attempt_id":attempt_id,"report_url":format!("/api/audio-analyses/{attempt_id}/report"),"has_audio":false,"timing":timing,"pi_total_ms":started.elapsed().as_millis() as u64,"at":now()});
-    log(app, result.clone());
-    Ok(result)
-}
-
-fn analysis_lock(app: &App, attempt_id: &str) -> Arc<Mutex<()>> {
-    let mut locks=app.analysis_locks.lock().unwrap_or_else(|error|error.into_inner());
-    locks.entry(attempt_id.to_owned()).or_insert_with(||Arc::new(Mutex::new(()))).clone()
-}
-
-fn analyzer_base(app: &App) -> Result<(&str, &str), (u16, &'static str)> {
-    let (Some(url), Some(token)) = (app.audio_analyzer_url.as_deref(), app.audio_analyzer_token.as_deref()) else { return Err((503,"analysis container is not configured")); };
-    let Some(base) = url.strip_suffix("/api/analyze") else { return Err((503,"analysis URL must end with /api/analyze")); };
-    Ok((base,token))
-}
-
-fn set_analysis_pin(app: &App, attempt_id: &str, body: &str) -> Result<Value, (u16, &'static str)> {
-    if !valid_attempt_id(attempt_id) { return Err((400,"invalid attempt ID")); }
-    let request: Value = serde_json::from_str(body).map_err(|_| (400,"invalid pin request"))?;
-    if !request["pinned"].is_boolean() { return Err((400,"pinned must be boolean")); }
-    let (base,token)=analyzer_base(app)?;
-    let response=ureq::AgentBuilder::new().timeout_connect(std::time::Duration::from_secs(2)).timeout_read(std::time::Duration::from_secs(5)).build().post(&format!("{base}/api/pin/{attempt_id}")).set("Authorization",&format!("Bearer {token}")).send_string(&request.to_string()).map_err(|error|match error { ureq::Error::Status(507,_) => (507,"pinned artifact capacity exceeded"), _ => (502,"retention request failed") })?;
-    let body = response.into_string().map_err(|_|(502,"invalid retention response"))?;
-    serde_json::from_str(&body).map_err(|_|(502,"invalid retention response"))
-}
-
-fn analysis_retention(app: &App, attempt_id: &str) -> Result<Value, (u16, &'static str)> {
-    if !valid_attempt_id(attempt_id) { return Err((400,"invalid attempt ID")); }
-    let (base,token)=analyzer_base(app)?;
-    let response=ureq::AgentBuilder::new().timeout_connect(std::time::Duration::from_secs(2)).timeout_read(std::time::Duration::from_secs(5)).build().get(&format!("{base}/api/retention/{attempt_id}")).set("Authorization",&format!("Bearer {token}")).call().map_err(|_|(404,"analysis not found"))?;
-    let body = response.into_string().map_err(|_|(502,"invalid retention response"))?;
-    serde_json::from_str(&body).map_err(|_|(502,"invalid retention response"))
-}
-
-fn analysis_storage_summary(app: &App) -> Result<Value,(u16,&'static str)> {
-    let (base,token)=analyzer_base(app)?;
-    let response=ureq::AgentBuilder::new().timeout_connect(std::time::Duration::from_secs(2)).timeout_read(std::time::Duration::from_secs(5)).build().get(&format!("{base}/api/retention")).set("Authorization",&format!("Bearer {token}")).call().map_err(|_|(503,"analyzer retention service is unavailable"))?;
-    let body=response.into_string().map_err(|_|(502,"invalid retention response"))?;
-    serde_json::from_str(&body).map_err(|_|(502,"invalid retention response"))
-}
-
-fn delete_analysis_artifacts(app: &App, attempt_id: &str) -> Result<Value, (u16, &'static str)> {
-    if !valid_attempt_id(attempt_id) { return Err((400,"invalid attempt ID")); }
-    let attempt_lock=analysis_lock(app,attempt_id);
-    let _guard=attempt_lock.lock().unwrap_or_else(|error|error.into_inner());
-    let (base,token)=analyzer_base(app)?;
-    let response=ureq::AgentBuilder::new().timeout_connect(std::time::Duration::from_secs(2)).timeout_read(std::time::Duration::from_secs(5)).build().post(&format!("{base}/api/delete/{attempt_id}")).set("Authorization",&format!("Bearer {token}")).send_string("").map_err(|error|match error { ureq::Error::Status(409,_) => (409,"attempt analysis is in progress"), _ => (502,"analyzer deletion request failed") })?;
-    let body=response.into_string().map_err(|_|(502,"invalid deletion response"))?;
-    let value:Value=serde_json::from_str(&body).map_err(|_|(502,"invalid deletion response"))?;
-    log(app,json!({"event":"artifact_deleted","attempt_id":attempt_id,"at":now()}));
-    Ok(value)
-}
-
-fn finalize_delivery(app: &App, attempt_id: &str) {
-    let _ = std::fs::write(format!("{}/{attempt_id}/delivery.json", app.jobs_dir), "{\"status\":\"delivered\"}");
-    rotate_delivered_jobs(app);
-}
-
-fn record_delivery_error(app: &App, attempt_id: &str, error: &str) {
-    let detail=json!({"status":"pending","last_error":error,"updated_at":now()});
-    let _=std::fs::write(format!("{}/{attempt_id}/delivery.json",app.jobs_dir),detail.to_string());
-}
-
-fn rotate_delivered_jobs(app: &App) {
-    let runs = read_log(app).into_iter().filter(|entry| entry["event"] == "ran").filter_map(|entry| entry["attempt"]["id"].as_str().map(str::to_owned)).collect::<Vec<_>>();
-    let keep_from = runs.len().saturating_sub(10);
-    for attempt_id in runs.iter().take(keep_from) {
-        let directory = format!("{}/{attempt_id}", app.jobs_dir);
-        let delivered = std::fs::read_to_string(format!("{directory}/delivery.json")).is_ok_and(|status| status.contains("delivered"));
-        if delivered { let _ = std::fs::remove_dir_all(directory); }
-    }
-}
-
-fn request_header<'a>(req: &'a Request, name: &str) -> Option<&'a str> {
+pub(crate) fn request_header<'a>(req: &'a Request, name: &str) -> Option<&'a str> {
     req.headers().iter().find(|header| header.field.to_string().eq_ignore_ascii_case(name)).map(|header| header.value.as_str())
 }
 
-fn audio_upload_events(app: &App, attempt_id: &str) -> Option<(String, Value)> {
-    let entries = read_log(app);
-    let ran = entries.iter().find(|entry| entry["event"] == "ran" && entry["attempt"]["id"] == attempt_id)?;
-    if ran["attempt"]["mode"] != "real" { return None; }
-    let expected_id = attempt_recording_id(attempt_id)?;
-    let marker = entries.iter().find(|entry| entry["event"] == "sync_marker" && entry["attempt_id"] == attempt_id && entry["recording_id"] == expected_id)?;
-    Some((expected_id, json!([marker, ran])))
-}
-
-fn audio_upload_page(app: &App, req: Request, attempt_id: String) {
-    if !valid_attempt_id(&attempt_id) || audio_upload_events(app, &attempt_id).is_none() {
-        respond_json(req, 404, json!({"error":"upload link is not valid for a completed Real attempt"}));
-        return;
-    }
-    let attempt_json = serde_json::to_string(&attempt_id).unwrap();
-    let html = format!(r#"<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Upload Voice Memo</title>
-<style>
-body{{font:16px system-ui,sans-serif;max-width:640px;margin:24px auto;padding:0 18px;color:#172633;background:#f8f9fc;line-height:1.5}}
-h1{{font-size:24px}} label{{display:block;margin:20px 0}} input,button{{font:inherit;min-height:48px;max-width:100%}} button{{padding:8px 16px}} .meta{{color:#566978;font-size:13px}} #status{{min-height:48px}} a{{overflow-wrap:anywhere}}
-</style>
-<main>
-<h1>Upload Voice Memo</h1>
-<p class="meta">Attempt: <code>{attempt_id}</code></p>
-<p>In Voice Memos, share the recording to Files first. Then choose the exported .m4a below.</p>
-<label>Voice Memo <input id="recording" type="file" accept=".m4a,audio/mp4,.wav,audio/wav" required></label>
-<button id="upload" type="button" disabled>Upload recording</button>
-<p id="status" role="status" aria-live="polite"></p>
-<a id="report" hidden>Open run analysis</a>
-</main>
-<script>
-const attemptId={attempt_json}, input=document.getElementById('recording'), button=document.getElementById('upload'), status=document.getElementById('status'), report=document.getElementById('report');
-input.addEventListener('change',()=>{{button.disabled=!input.files||!input.files.length;}});
-button.addEventListener('click',async()=>{{const file=input.files&&input.files[0];if(!file)return;if(file.size>64*1024*1024){{status.textContent='Recording exceeds the 64 MiB limit.';return;}}const type=file.type||(file.name.toLowerCase().endsWith('.wav')?'audio/wav':'audio/mp4');button.disabled=true;status.textContent='Uploading and analyzing…';try{{const response=await fetch('/api/audio-analyses',{{method:'POST',headers:{{'Content-Type':type,'X-Attempt-ID':attemptId}},body:file}});const result=await response.json();if(!response.ok)throw new Error(result.error||('HTTP '+response.status));status.textContent='Upload complete. The annotated run report is ready.';report.href=result.report_url;report.hidden=false;}}catch(error){{status.textContent='Upload failed: '+error.message;button.disabled=false;}}}});
-</script></html>"#);
-    let content_type = Header::from_bytes("Content-Type", "text/html; charset=utf-8").unwrap();
-    let cache = Header::from_bytes("Cache-Control", "no-store").unwrap();
-    let csp = Header::from_bytes("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'self'").unwrap();
-    let _ = req.respond(Response::from_string(html).with_header(content_type).with_header(cache).with_header(csp));
-}
-
-fn audio_upload_qr(app: &App, req: Request, attempt_id: String) {
-    if !valid_attempt_id(&attempt_id) || audio_upload_events(app, &attempt_id).is_none() {
-        respond_json(req, 404, json!({"error":"upload link is not valid for a completed Real attempt"}));
-        return;
-    }
-    let host = request_header(&req, "Host").unwrap_or("");
-    if host.is_empty() || host.len() > 255 || !host.bytes().all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'-' | b':' | b'[' | b']')) {
-        respond_json(req, 400, json!({"error":"invalid request host"}));
-        return;
-    }
-    let upload_url = format!("http://{host}/audio-upload/{attempt_id}");
-    let raster = match compose::qr::qr(&upload_url, 800) {
-        Ok(raster) => raster,
-        Err(_) => { respond_json(req, 500, json!({"error":"could not create upload QR"})); return; }
-    };
-    let content_type = Header::from_bytes("Content-Type", "image/svg+xml; charset=utf-8").unwrap();
-    let cache = Header::from_bytes("Cache-Control", "no-store").unwrap();
-    let _ = req.respond(Response::from_string(raster_svg(&raster)).with_header(content_type).with_header(cache));
-}
-
-fn respond_json(req: Request, status: u16, value: Value) {
+pub(crate) fn respond_json(req: Request, status: u16, value: Value) {
     let content_type = Header::from_bytes("Content-Type", "application/json; charset=utf-8").unwrap();
     let cache = Header::from_bytes("Cache-Control", "no-store").unwrap();
     let _ = req.respond(Response::from_string(value.to_string()).with_status_code(status).with_header(content_type).with_header(cache));
-}
-
-fn append_multipart_field(body: &mut Vec<u8>, boundary: &str, name: &str, content_type: &str, filename: Option<&str>, value: &[u8]) {
-    body.extend_from_slice(format!("--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\"").as_bytes());
-    if let Some(filename) = filename { body.extend_from_slice(format!("; filename=\"{filename}\"").as_bytes()); }
-    body.extend_from_slice(format!("\r\nContent-Type: {content_type}\r\n\r\n").as_bytes());
-    body.extend_from_slice(value);
-    body.extend_from_slice(b"\r\n");
-}
-
-fn upload_audio(app: &Arc<App>, mut req: Request) {
-    let pi_total_started = Instant::now();
-    let attempt_id = request_header(&req, "X-Attempt-ID").map(str::to_owned).filter(|id| valid_attempt_id(id));
-    let Some(attempt_id) = attempt_id else {
-        respond_json(req, 400, json!({"error":"valid X-Attempt-ID header required"}));
-        return;
-    };
-    let attempt_lock=analysis_lock(app,&attempt_id);
-    let _analysis_guard=attempt_lock.lock().unwrap_or_else(|error|error.into_inner());
-    let content_type = request_header(&req, "Content-Type").unwrap_or("").to_ascii_lowercase();
-    let (suffix, audio_type) = if content_type.starts_with("audio/mp4") || content_type.starts_with("audio/m4a") || content_type.starts_with("audio/x-m4a") {
-        ("m4a", "audio/mp4")
-    } else if content_type.starts_with("audio/wav") || content_type.starts_with("audio/wave") {
-        ("wav", "audio/wav")
-    } else {
-        respond_json(req, 415, json!({"error":"upload must be audio/mp4 or audio/wav"}));
-        return;
-    };
-    let mut audio = Vec::new();
-    let pi_receive_started = Instant::now();
-    if req.as_reader().take((MAX_AUDIO_UPLOAD_BYTES + 1) as u64).read_to_end(&mut audio).is_err() {
-        respond_json(req, 400, json!({"error":"could not read audio upload"}));
-        return;
-    }
-    if audio.is_empty() || audio.len() > MAX_AUDIO_UPLOAD_BYTES {
-        respond_json(req, 413, json!({"error":"audio must be non-empty and no larger than 64 MiB"}));
-        return;
-    }
-    let pi_receive_ms = pi_receive_started.elapsed().as_millis() as u64;
-    let (Some(analyzer_url), Some(analyzer_token)) = (app.audio_analyzer_url.as_deref(), app.audio_analyzer_token.as_deref()) else {
-        respond_json(req, 503, json!({"error":"audio analyzer is not configured on the Pi"}));
-        return;
-    };
-    let pi_prepare_started = Instant::now();
-    let (expected_id, run_log) = {
-        let state = app.state.lock().unwrap();
-        if state.workflow.running() {
-            respond_json(req, 409, json!({"error":"wait for the run to finish before uploading"}));
-            return;
-        }
-        let entries = read_log(app);
-        let ran = entries.iter().find(|entry| entry["event"] == "ran" && entry["attempt"]["id"] == attempt_id);
-        if ran.is_none_or(|entry| entry["attempt"]["mode"] != "real") {
-            respond_json(req, 409, json!({"error":"upload requires a completed Real attempt"}));
-            return;
-        }
-        let Some(expected_id) = attempt_recording_id(&attempt_id) else {
-            respond_json(req, 409, json!({"error":"attempt has no recording ID"}));
-            return;
-        };
-        let marker = entries.iter().find(|entry| entry["event"] == "sync_marker" && entry["attempt_id"] == attempt_id && entry["recording_id"] == expected_id);
-        let Some(marker) = marker else {
-            respond_json(req, 409, json!({"error":"matching sync marker is required"}));
-            return;
-        };
-        (expected_id, json!([marker, ran.unwrap()]))
-    };
-    let boundary = format!("wainlux-{}", now_ms());
-    let mut body = Vec::with_capacity(audio.len() + 8192);
-    append_multipart_field(&mut body, &boundary, "audio", audio_type, Some(&format!("recording.{suffix}")), &audio);
-    append_multipart_field(&mut body, &boundary, "attempt_id", "text/plain; charset=utf-8", None, attempt_id.as_bytes());
-    append_multipart_field(&mut body, &boundary, "expected_id", "text/plain; charset=utf-8", None, expected_id.as_bytes());
-    let run_log = run_log.to_string();
-    append_multipart_field(&mut body, &boundary, "run_log", "application/json", None, run_log.as_bytes());
-    body.extend_from_slice(format!("--{boundary}--\r\n").as_bytes());
-    let pi_prepare_ms = pi_prepare_started.elapsed().as_millis() as u64;
-    let analyzer_started = Instant::now();
-    let response = ureq::AgentBuilder::new()
-        .timeout_connect(std::time::Duration::from_secs(5))
-        .timeout_read(std::time::Duration::from_secs(930))
-        .build()
-        .post(analyzer_url)
-        .set("Content-Type", &format!("multipart/form-data; boundary={boundary}"))
-        .set("Authorization", &format!("Bearer {analyzer_token}"))
-        .send_bytes(&body);
-    let response = match response {
-        Ok(response) => response,
-        Err(ureq::Error::Status(_, response)) => {
-            let status = response.status();
-            respond_json(req, 502, json!({"error":format!("audio analyzer returned HTTP {status}")}));
-            return;
-        }
-        Err(_) => {
-            respond_json(req, 502, json!({"error":"audio analyzer request failed"}));
-            return;
-        }
-    };
-    let mut analyzer_timing: Value = response.header("X-Audio-Timing").and_then(|value| serde_json::from_str(value).ok()).unwrap_or_else(|| json!({}));
-    if !response.header("Content-Type").is_some_and(|value| value.to_ascii_lowercase().starts_with("text/html")) {
-        respond_json(req, 502, json!({"error":"audio analyzer did not return an HTML report"}));
-        return;
-    }
-    let mut report = Vec::new();
-    if response.into_reader().take((MAX_ANALYSIS_REPORT_BYTES + 1) as u64).read_to_end(&mut report).is_err() || report.len() > MAX_ANALYSIS_REPORT_BYTES {
-        respond_json(req, 502, json!({"error":"audio report is invalid or too large"}));
-        return;
-    }
-    analyzer_timing["pi_receive_ms"] = json!(pi_receive_ms);
-    analyzer_timing["pi_prepare_ms"] = json!(pi_prepare_ms);
-    analyzer_timing["analyzer_http_ms"] = json!(analyzer_started.elapsed().as_millis() as u64);
-    analyzer_timing["pi_total_ms"] = json!(pi_total_started.elapsed().as_millis() as u64);
-    let report_url = format!("/api/audio-analyses/{attempt_id}/report");
-    log(app, json!({"event":"audio_analysis","attempt_id":attempt_id,"report_url":report_url,"has_audio":true,"timing":analyzer_timing.clone(),"at":now()}));
-    respond_json(req, 200, json!({"report_url":report_url,"timing":analyzer_timing}));
-}
-
-fn get_audio_report(app: &App, req: Request, attempt_id: String) {
-    if !valid_attempt_id(&attempt_id) {
-        respond_json(req, 404, json!({"error":"report not found"}));
-        return;
-    }
-    let (Some(analyzer_url), Some(analyzer_token)) = (app.audio_analyzer_url.as_deref(), app.audio_analyzer_token.as_deref()) else {
-        respond_json(req, 503, json!({"error":"audio analyzer is not configured on the Pi"}));
-        return;
-    };
-    let Some(base_url) = analyzer_url.strip_suffix("/api/analyze") else {
-        respond_json(req, 503, json!({"error":"audio analyzer URL must end with /api/analyze"}));
-        return;
-    };
-    let report_url = format!("{base_url}/api/reports/{attempt_id}/report");
-    let response = ureq::AgentBuilder::new()
-        .timeout_connect(std::time::Duration::from_secs(5))
-        .timeout_read(std::time::Duration::from_secs(10))
-        .build()
-        .get(&report_url)
-        .set("Authorization", &format!("Bearer {analyzer_token}"))
-        .call();
-    let response = match response {
-        Ok(response) => response,
-        Err(ureq::Error::Status(status, _)) => {
-            respond_json(req, if status == 404 { 404 } else { 502 }, json!({"error":format!("audio analyzer returned HTTP {status}")}));
-            return;
-        }
-        Err(_) => {
-            respond_json(req, 503, json!({"error":"audio analyzer is unavailable"}));
-            return;
-        }
-    };
-    if !response.header("Content-Type").is_some_and(|value| value.to_ascii_lowercase().starts_with("text/html")) {
-        respond_json(req, 502, json!({"error":"audio analyzer did not return an HTML report"}));
-        return;
-    }
-    let mut report = Vec::new();
-    if response.into_reader().take((MAX_ANALYSIS_REPORT_BYTES + 1) as u64).read_to_end(&mut report).is_err() || report.len() > MAX_ANALYSIS_REPORT_BYTES {
-        respond_json(req, 502, json!({"error":"audio report is invalid or too large"}));
-        return;
-    }
-    let html = Header::from_bytes("Content-Type", "text/html; charset=utf-8").unwrap();
-    let cache = Header::from_bytes("Cache-Control", "no-store").unwrap();
-    let csp = Header::from_bytes("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src data: blob:; img-src data:").unwrap();
-    let _ = req.respond(Response::from_data(report).with_header(html).with_header(cache).with_header(csp));
 }
 
 fn machine(i: &Info) -> Value {
@@ -906,39 +574,6 @@ fn progress_json(progress: Progress) -> Value {
         ProgressPhase::AssumedComplete => "assumed_complete",
     };
     json!({"phase":phase,"percent":progress.percent,"band":progress.band,"bands":progress.bands,"row_start":progress.row_start,"row_end":progress.row_end,"previous_assumed":progress.previous_assumed,"transfer_ms":progress.transfer_ms,"setup_ms":progress.setup_ms,"wait_ms":progress.wait_ms,"elapsed_ms":progress.elapsed_ms})
-}
-
-fn create_trace_file(app: &App, attempt_id: &str) -> std::io::Result<Arc<Mutex<TraceFileState>>> {
-    std::fs::create_dir_all(&app.jobs_dir)?;
-    let space = std::process::Command::new("df").args(["-Pk", &app.jobs_dir]).output()?;
-    if !space.status.success() { return Err(std::io::Error::new(std::io::ErrorKind::Other,"could not read free space for trace reservation")); }
-    let output=String::from_utf8_lossy(&space.stdout);
-    let available_kib=output.lines().last().and_then(|line|line.split_whitespace().nth(3)).and_then(|value|value.parse::<u64>().ok()).ok_or_else(||std::io::Error::new(std::io::ErrorKind::Other,"could not parse free space for trace reservation"))?;
-    let reserve=(app.run_trace_max_bytes as u64).saturating_add(1024*1024);
-    if available_kib.saturating_mul(1024) < reserve { return Err(std::io::Error::new(std::io::ErrorKind::Other,"insufficient free space for the configured trace limit")); }
-    let directory = format!("{}/{}", app.jobs_dir, attempt_id);
-    std::fs::create_dir_all(&directory)?;
-    let file = OpenOptions::new().create(true).append(true).open(format!("{directory}/trace.jsonl"))?;
-    Ok(Arc::new(Mutex::new(TraceFileState { file:Some(std::io::BufWriter::new(file)),bytes:0,received_bytes:0,events:0,last_progress:None,truncated:false,max_bytes:app.run_trace_max_bytes })))
-}
-
-fn trace_event_json(event: &ReceiveTraceEvent) -> Value {
-    json!({"at_ms":event.at_ms,"job_index":event.job_index,"phase":event.phase,"kind":event.kind,"byte":event.byte.map(|byte|format!("{byte:02X}")),"frame":event.frame,"frame_bytes":event.frame_bytes.as_ref().map(|bytes|bytes.iter().map(|byte|format!("{byte:02X}")).collect::<Vec<_>>().join(" ")),"percent":event.percent,"quiet_ms":event.quiet_ms,"metadata":event.metadata})
-}
-
-fn write_trace_event(writer: &Arc<Mutex<TraceFileState>>, event: &ReceiveTraceEvent) {
-    let mut trace = writer.lock().unwrap();
-    if trace.truncated { return; }
-    let mut line = trace_event_json(event).to_string();
-    line.push('\n');
-    if trace.bytes.saturating_add(line.len()) > trace.max_bytes { trace.truncated = true; return; }
-    if let Some(file) = trace.file.as_mut() {
-        if file.write_all(line.as_bytes()).is_err() { trace.truncated = true; return; }
-        trace.bytes += line.len();
-        if event.byte.is_some() { trace.received_bytes += 1; }
-        if event.kind == "status_frame" { trace.last_progress = event.percent; }
-        trace.events += 1;
-    } else { trace.truncated = true; }
 }
 
 fn mode(app: &App) -> Value {
@@ -1170,7 +805,7 @@ fn rect_json(rect: laser::Rect) -> Value {
     json!({"x": r2(rect.x), "y": r2(rect.y), "w": r2(rect.w), "h": r2(rect.h)})
 }
 
-fn raster_svg(raster: &laser::Raster) -> String {
+pub(crate) fn raster_svg(raster: &laser::Raster) -> String {
     let mut path = String::new();
     for row in 0..raster.height {
         let mut column = 0;
@@ -1255,7 +890,7 @@ fn plan(app: &App, body: &str) -> (u16, Value) {
     let Some(definition) = app.test_catalog.iter().find(|definition| definition.step == step) else {
         return (400, json!({"error":"test is not in the startup catalog"}));
     };
-    if definition.requires_analyzer && !analyzer_is_available(app) {
+    if definition.requires_analyzer && !audio::analyzer_is_available(app) {
         return (503, json!({"error":"audio analyzer is unavailable"}));
     }
     let (params, goal) = match prepare_test(app, definition, req.params, req.material.as_deref()) {
@@ -1355,13 +990,13 @@ fn run(app: &Arc<App>, body: &str) -> (u16, Value) {
     (202, json!({"running": true, "attempt_id":attempt_id, "sync_marker":req.sync_marker, "recording_id":req.recording_id}))
 }
 
-fn attempt_recording_id(attempt_id: &str) -> Option<String> {
+pub(crate) fn attempt_recording_id(attempt_id: &str) -> Option<String> {
     let prefix = attempt_id.split('-').next()?;
     if prefix.len() < 6 || !prefix.bytes().all(|byte| byte.is_ascii_digit()) { return None; }
     Some(prefix[prefix.len() - 6..].to_owned())
 }
 
-fn now_ms() -> u64 {
+pub(crate) fn now_ms() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_millis() as u64
 }
 
@@ -1484,66 +1119,4 @@ fn stop(app: &App) -> (u16, Value) {
     drop(state);
     log(app, json!({"event": "stop", "sent": sent, "cancel_requested": cancel_requested, "at": now()}));
     (200, json!({"sent": sent, "cancel_requested": cancel_requested}))
-}
-
-fn log(app: &App, entry: Value) {
-    let line = format!("{entry}\n");
-    let file = OpenOptions::new().create(true).append(true).open(&app.log_path);
-    if let Err(e) = file.and_then(|mut f| f.write_all(line.as_bytes())) {
-        eprintln!("log write failed: {e}: {line}");
-    }
-}
-
-fn read_log(app: &App) -> Vec<Value> {
-    std::fs::read_to_string(&app.log_path)
-        .unwrap_or_default()
-        .lines()
-        .filter_map(|l| serde_json::from_str(l).ok())
-        .collect()
-}
-
-fn pending_verdicts(app: &App) -> Vec<Value> {
-    let entries = read_log(app);
-    entries.iter().filter(|entry| entry["event"] == "ran" && !entries.iter().any(|record| {
-        (record["event"] == "verdict" && record["id"] == entry["attempt"]["id"])
-            || (record["event"] == "clear" && record["attempt_id"] == entry["attempt"]["id"])
-    })).cloned().collect()
-}
-
-fn short_text(value: &Value, limit: usize) -> Value {
-    let Some(text) = value.as_str() else { return Value::Null; };
-    let mut chars=text.chars();
-    let clipped=chars.by_ref().take(limit).collect::<String>();
-    if chars.next().is_some() { json!(format!("{}…",clipped.trim_end())) } else { json!(clipped) }
-}
-
-fn job_toc(app: &App, limit: usize) -> Vec<Value> {
-    let entries=read_log(app);
-    let verdicts=entries.iter().filter(|entry|entry["event"]=="verdict").map(|entry|(entry["id"].as_str().unwrap_or_default().to_owned(),entry.clone())).collect::<std::collections::HashMap<_,_>>();
-    let jobs=entries.iter().filter(|entry|entry["event"]=="ran").map(|entry| {
-        let attempt_id=entry["attempt"]["id"].as_str().unwrap_or_default();
-        let trace=entry["outcome"]["receive_trace"].clone();
-        let delivery:Value=std::fs::read_to_string(format!("{}/{attempt_id}/delivery.json",app.jobs_dir)).ok().and_then(|text|serde_json::from_str(&text).ok()).unwrap_or_else(||json!({"status":"not_configured"}));
-        let verdict=verdicts.get(attempt_id).map(|value|json!({"status":value["status"],"ok":value["ok"],"at":value["at"],"comment":short_text(&value["comment"],120)}));
-        json!({"attempt_id":attempt_id,"started":entry["outcome"]["started"],"ended":entry["outcome"]["ended"],"step":entry["attempt"]["step"],"goal":short_text(&entry["attempt"]["goal"],180),"stage":entry["attempt"]["stage_name"],"ok":entry["outcome"]["ok"],"saw":short_text(&entry["outcome"]["saw"],180),"completion":completion_kind(entry["outcome"]["saw"].as_str().unwrap_or_default()),"elapsed_ms":entry["outcome"]["elapsed_ms"],"last_progress":trace["last_progress"],"trace_bytes_captured":trace["bytes_captured"],"trace_file_bytes":trace["bytes"],"trace_event_count":trace["events"],"trace_truncated":trace["truncated"],"trace_complete":trace["complete"],"raster_payload_included":trace["raster_payload_included"],"delivery":delivery,"verdict":verdict})
-    }).collect::<Vec<_>>();
-    let mut recent=jobs.into_iter().rev().take(limit).collect::<Vec<_>>(); recent.reverse(); recent
-}
-
-fn completion_kind(saw: &str) -> &'static str {
-    if saw.contains("assumed complete") || saw.contains("assumed completion") { "silence_assumed" }
-    else if saw.contains("reported complete") { "reported_complete" }
-    else if saw.contains("cancelled") { "cancelled" }
-    else if saw.is_empty() { "unknown" }
-    else { "returned_or_failed" }
-}
-
-fn trace_window_file(app: &App, attempt_id: &str, count: usize, side: &str) -> Result<Value,(u16,&'static str)> {
-    if !valid_attempt_id(attempt_id) { return Err((400,"invalid attempt ID")); }
-    let base=format!("{}/{attempt_id}",app.jobs_dir);
-    let events=std::fs::read_to_string(format!("{base}/trace.jsonl")).map_err(|_|(404,"trace not found"))?.lines().filter_map(|line|serde_json::from_str::<Value>(line).ok()).collect::<Vec<_>>();
-    let summary:Value=std::fs::read_to_string(format!("{base}/trace-summary.json")).ok().and_then(|text|serde_json::from_str(&text).ok()).unwrap_or_else(||json!({}));
-    let start=if side=="head" {0}else{events.len().saturating_sub(count)};
-    let end=if side=="head" {events.len().min(count)}else{events.len()};
-    Ok(json!({"attempt_id":attempt_id,"side":side,"event_count":summary["events"],"returned_events":end.saturating_sub(start),"bytes_captured":summary["bytes_captured"],"trace_file_bytes":summary["bytes"],"truncated":summary["truncated"],"complete":summary["complete"],"duration_ms":null,"events":&events[start..end]}))
 }
