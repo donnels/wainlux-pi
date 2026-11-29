@@ -36,6 +36,10 @@ image::capt-ui-simulator.png[Simulator card and raster preview,align="center"]
 
 For a new backing, place the bare backing and start the optional markings stage first. Confirm physical rest, inspect the markings and explicitly accept or record a deviation. Only then place the card against those marks and acknowledge placement. Edit content in the primary form and positions under Layout and sizing; Review output requests the Pi's exact raster. A repeat card can reuse the same markings without burning them again. For a second side, inspect and accept the first side, confirm rest, flip the card into the same guide, confirm placement and start that stage separately. No verdict starts the next stage.
 
+== Architecture Modelling
+
+An ArchiMate-oriented architecture specification complements the implementation diagrams and records the recommended viewpoints, element mapping, relationships and modelling constraints. See link:architecture/ARCHIMATE.adoc[ArchiMate Architecture Views].
+
 == Architecture Diagrams
 
 These diagrams explain how the running Rust service, its hardware/API boundary, external clients and the manually gated workflow fit together.
