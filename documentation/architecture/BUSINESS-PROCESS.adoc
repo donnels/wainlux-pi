@@ -1,0 +1,257 @@
+= Business Process Model — Card Engraving Lifecycle
+
+:toc:
+:toclevels: 3
+
+== Purpose and status
+
+This document describes the current-state operational process for preparing, reviewing, executing and accepting a WAINLUX-PI card-engraving stage. It complements the software architecture and the existing workflow and sequence diagrams.
+
+The process is deliberately split into a readable happy path and a full lifecycle with exceptions. The happy path is not a separate or competing definition: it is the normal route through the full process.
+
+[IMPORTANT]
+====
+This is a repository-grounded process specification, not a claim that every exception path below is already implemented. Activities and transitions explicitly supported by the software design are described as current behaviour. Recovery policies that are not established by the code are marked *To be validated / operational policy required*.
+====
+
+== Scope and participants
+
+The process begins when a client or operator submits a card-stage request and ends when the operator records a verdict for the physical result. It covers one reviewed stage. A second side or subsequent stage is a separate reviewed start.
+
+[cols="1,2,3"]
+|===
+|Participant / lane |Responsibility |Boundary
+
+|Operator
+|Review the prepared output; prepare and place physical material; explicitly start the stage; inspect the result; record a verdict.
+|Human decisions and physical observations remain human responsibilities.
+
+|WAINLUX-PI application
+|Accept request, validate and compose a plan, retain the attempt, expose review, enforce workflow transitions, execute the prepared program and record outcome/audit information.
+|Software state is not proof of physical placement, physical rest or successful material quality.
+
+|Wainlux K6
+|Receive device operations over USB serial and perform the physical operation.
+|The device is not modelled as deciding whether the result is acceptable.
+
+|External integrations
+|Provide optional supporting analysis, such as audio analysis, when the selected workflow invokes it.
+|Not a mandatory participant in every card job.
+|===
+
+== Happy path — one reviewed stage
+
+. Submit card content and stage configuration through the operator UI or supported client.
+. The application validates the request and composes the raster and prepared operation sequence.
+. The operator reviews the exact prepared output. If the output is not acceptable, return for correction or abandon the request; do not start the stage.
+. The operator prepares the backing/material and confirms the required physical rest and placement conditions.
+. The operator explicitly starts the planned attempt. The application admits the transition from Planned to Running and executes the retained prepared program through the device worker.
+. The application records the execution outcome and transitions to AwaitingVerdict.
+. The operator inspects the physical result and records a verdict.
+. The stage is accepted only when execution succeeded and the operator verdict is OK. Otherwise it remains unaccepted and requires an explicit operational decision.
+
+[NOTE]
+====
+The documented workflow uses Idle, Planned, Running and AwaitingVerdict. A software-successful execution alone is not acceptance. Each side/stage requires its own reviewed start and verdict.
+====
+
+== Happy-path control flow
+
+The following activity sketch is a readable process illustration. It is not a BPMN 2.0 interchange file; the activity semantics and lane ownership are intended to guide a formal BPMN model.
+
+[plantuml]
+----
+@startuml
+|Operator|
+start
+:Submit card-stage request;
+|WAINLUX-PI application|
+:Validate request;
+:Compose raster and prepared operations;
+:Retain planned attempt;
+|Operator|
+:Review exact prepared output;
+if (Output approved?) then (yes)
+  :Prepare backing and card;
+  :Confirm physical rest and placement;
+  :Explicitly start stage;
+  |WAINLUX-PI application|
+  :Transition Planned -> Running;
+  :Execute retained program via device worker;
+  |Wainlux K6|
+  :Perform device operations;
+  |WAINLUX-PI application|
+  :Record execution outcome;
+  :Transition to AwaitingVerdict;
+  |Operator|
+  :Inspect physical result;
+  :Record operator verdict;
+  if (Execution succeeded AND verdict OK?) then (yes)
+    :Stage accepted;
+  else (no)
+    :Stage not accepted;
+  endif
+else (no)
+  :Request correction or abandon;
+endif
+stop
+@enduml
+----
+
+== Full lifecycle — exceptions and recovery
+
+The following table defines the exception paths that the full BPMN model must represent. It distinguishes known software behaviour from operational policy that still needs confirmation.
+
+[cols="1,2,2,2,2"]
+|===
+|Exception / trigger |Known or required response |Responsible party |Evidence to retain |Status
+
+|Request invalid or unsupported
+|Reject before planning; correct and resubmit.
+|Application / client
+|Validation result and safe error detail.
+|Validate exact API behaviour.
+
+|Prepared output rejected
+|Do not start. Revise the request or abandon it.
+|Operator
+|Review decision and revised attempt, where recorded.
+|Human gate documented; exact audit event to verify.
+
+|Placement or physical rest not confirmed
+|Hold; no start authorization.
+|Operator
+|Confirmation state / operator observation.
+|Physical check is a human responsibility; verify exact persisted evidence.
+
+|Operator cancels before start
+|Abandon the planned attempt; no device execution.
+|Operator / application
+|Cancellation event and attempt identity.
+|Verify implemented transition.
+
+|Operator requests STOP during execution
+|Use the dedicated STOP/cancellation path; do not represent it as a certified emergency stop.
+|Operator / application / device worker
+|Stop request, cancellation result and execution outcome.
+|STOP path documented; physical stopping/rest is not guaranteed by software alone.
+
+|Device operation fails
+|Stop the prepared sequence at the first failed operation; record failure and return to a non-accepted outcome.
+|Application / device worker
+|Failed operation, error category and attempt outcome.
+|Execution failure behaviour documented.
+
+|Execution panics
+|Worker catches unwinding execution panics, drops uncertain device handles and records failure.
+|Application / device worker
+|Panic/failure outcome and attempt trace.
+|Documented; does not cover abort, power loss or all hardware faults.
+
+|USB disconnect, device reset or power loss
+|Do not infer physical completion or rest. Require operator inspection and a defined recovery decision before another start.
+|Operator / application
+|Last known operation, transport error if available, operator observation.
+|Recovery policy to be validated.
+
+|Timeout or missing device response
+|Do not assume success. Resolve the attempt outcome and require operator review before retry.
+|Application / operator
+|Timeout, last confirmed operation and verdict.
+|Timeout semantics and retry policy to be validated.
+
+|Physical result is unsatisfactory
+|Record a non-OK verdict; do not mark the stage accepted. Decide whether to rework, re-run or abandon.
+|Operator
+|Verdict and non-sensitive observation.
+|Verdict gate documented; rework policy to be validated.
+
+|Retry / rework
+|Create or plan a new reviewed attempt; do not silently replay an uncertain prepared sequence.
+|Operator / application
+|Link between attempts and reason for retry.
+|Policy to be validated against implementation.
+|===
+
+== Workflow state mapping
+
+[cols="1,2,2"]
+|===
+|Software state |Process interpretation |Modelling caution
+
+|Idle
+|No active planned or executing attempt.
+|Not itself a business completion event.
+
+|Planned
+|A prepared attempt exists and awaits explicit start.
+|Planning is not authorization to move the machine.
+
+|Running
+|The retained prepared program is executing.
+|Does not prove that every physical operation completed as intended.
+
+|AwaitingVerdict
+|Execution has produced an outcome and the operator must record a verdict.
+|A successful outcome is not yet business acceptance.
+|===
+
+The business process and software state machine are related but not identical. BPMN models work, decisions, hand-offs and exceptions; the state machine models the application's authoritative workflow state. Map them through explicit transitions rather than forcing a one-to-one correspondence.
+
+== Acceptance rule and business outcomes
+
+The acceptance rule for a stage is:
+
+* execution outcome is software-successful; AND
+* operator verdict is OK.
+
+Any other combination is *not accepted*. In particular:
+
+* software failure + operator OK = not accepted;
+* software success + operator rejection/deviation = not accepted;
+* missing verdict = awaiting decision, not accepted.
+
+Keep three concepts distinct in process data and reporting:
+
+. **Execution outcome** — what the application/device execution reports.
+. **Physical inspection** — what the operator observes about the card and setup.
+. **Business verdict** — the operator's explicit acceptance or non-acceptance decision.
+
+== BPMN modelling conventions
+
+The formal BPMN model should use a single pool for the card-stage process with lanes for Operator, WAINLUX-PI Application and Wainlux K6. External integrations should be shown only on paths that actually invoke them. Use:
+
+* user tasks for review, physical setup, placement confirmation and inspection;
+* service tasks for validation, composition, workflow transitions, execution orchestration and audit recording;
+* exclusive gateways for approval, execution outcome and operator verdict;
+* message flows only across participant/pool boundaries; use sequence flows within the process;
+* boundary events or event subprocesses for cancellation, STOP and relevant timeout/error handling, where supported by the selected BPMN tool;
+* explicit annotations for controls that are procedural rather than enforced by software.
+
+Do not model STOP as a safety-rated emergency-stop mechanism. Do not add automatic retry loops unless the implementation and operational policy establish their safety and semantics. An uncertain physical state after disconnect or power loss must lead to operator assessment, not an assumed clean retry.
+
+== Relationship to repository architecture
+
+This process should be cross-referenced with:
+
+* `documentation/software-design.adoc` — workflow states, retained attempt, worker ownership, execution outcome and verdict.
+* `documentation/README.adoc` — card placement, reuse and stage sequence.
+* `documentation/architecture/ARCHIMATE.adoc` — ArchiMate business process, actor, application service and technology mapping.
+* `documentation/images/README.adoc` and the existing workflow/sequence diagrams — current visual architecture evidence.
+* API contract and OpenAPI — externally visible request, review, start, STOP and verdict operations.
+
+== Validation checklist
+
+Before calling this a validated as-is process, inspect the implementation and confirm:
+
+. exact request validation and rejection behaviour;
+. how review approval is represented and invalidated;
+. the precise physical placement/rest acknowledgements and whether they are persisted;
+. cancellation behaviour before start;
+. STOP behaviour during each operation and what outcome is returned;
+. USB error, timeout, panic, abort and power-loss behaviour;
+. whether attempts can be retried and how attempt identity/history is preserved;
+. the allowed verdict values and the exact acceptance predicate;
+. which events are retained in the audit/trace store and for how long.
+
+Until these checks are complete, the exception table is a modelling baseline and validation plan, not a guarantee of implemented recovery behaviour.
