@@ -38,6 +38,8 @@ For a new backing, place the bare backing and start the optional markings stage 
 
 == Architecture Modelling
 
+The business process specification describes the happy path and full card-stage lifecycle, including exception paths, operator controls, acceptance rules and items requiring implementation validation. See link:architecture/BUSINESS-PROCESS.adoc[Card Engraving Business Process].
+
 An ArchiMate-oriented architecture specification complements the implementation diagrams and records the recommended viewpoints, element mapping, relationships and modelling constraints. See link:architecture/ARCHIMATE.adoc[ArchiMate Architecture Views].
 
 == Architecture Diagrams
