@@ -1,0 +1,270 @@
+= ArchiMate Architecture Views
+
+:toc:
+:toclevels: 3
+
+== Purpose and modelling boundary
+
+This document adds an ArchiMate-oriented enterprise-architecture view of the existing Wainlux K6 / Pi Zero W system. It complements the existing PlantUML system-context, component, deployment, workflow, sequence and source-topology diagrams; it does not replace them.
+
+The model describes the repository's documented *current state*. It does not imply that the project is an enterprise deployment, that the laser is safety-certified, or that planned security controls already exist. Where the repository does not establish a business owner, operating organisation, service-level target or future-state commitment, the model records an assumption or leaves the element out.
+
+The model is based on the README, software design, API contract, requirements, architecture decision records, clean-room statement and source layout. The existing diagrams remain the more detailed implementation evidence.
+
+== Architecture scope and layers
+
+[cols="1,2,3"]
+|===
+|ArchiMate area |Model this system as |Repository evidence / boundary
+
+|Motivation
+|Stakeholder, Driver, Goal, Outcome, Requirement, Constraint, Principle
+|Stakeholder requirements in the root README; functional and non-functional requirements under `documentation/REQ`; clean-room and laser-safety constraints. Treat the project owner/operator as a stakeholder; do not invent an enterprise organisation.
+
+|Strategy
+|Capability, Value Stream, Course of Action
+|Capabilities are a useful summary of what the tool enables: prepare/review card content, compose rasters, operate the K6, inspect outcomes, and diagnose runs. A value stream is optional because this is a small technical project, not a demonstrated commercial value chain.
+
+|Business
+|Business Actor, Business Role, Business Process, Business Event
+|The human operator performs review, physical placement, start authorization and result inspection. Model these as human/operator activities around the software, not as autonomous software behaviour. External users/clients are actors only where evidenced.
+
+|Application
+|Application Component, Application Service, Application Interface, Application Function, Application Process, Data Object
+|Rust laser service, operator UI/API, CLI client, MCP hub, audio-analysis service, Rust crates and their interfaces. The API contract and source modules provide implementation-level evidence.
+
+|Technology
+|Node, Device, System Software, Technology Service, Communication Network, Artifact
+|Pi Zero W, K6 laser engraver, workstation/Steam Deck, container runtime, Linux/ARM image, USB serial and network links, Docker images and deployment artefacts.
+
+|Physical
+|Equipment, Facility, Distribution Network, Material
+|K6 laser engraver and the physical card/backing/material being processed. Use only where the physical equipment/material context adds value; do not model a card as an application Data Object alone.
+
+|Implementation and Migration
+|Work Package, Deliverable, Plateau, Gap, Implementation Event
+|Potentially useful for a future roadmap. The current repository documents implemented features and known gaps, but no agreed target-state baseline is assumed here.
+|===
+
+== Element mapping from the repository
+
+[cols="2,2,3"]
+|===
+|Repository concept |Suggested ArchiMate element |Modelling note
+
+|Operator / project owner
+|Stakeholder; Business Actor
+|One person may occupy the operator role. Avoid inventing departments or organisational units.
+
+|Repeatable and accurate engraving
+|Goal
+|Derived from the stakeholder goal in the root README.
+
+|Small-screen manual workflow is inadequate for precise card work
+|Driver / Assessment
+|The problem statement motivates the reviewable, repeatable workflow.
+
+|Laser safety, non-commercial use, clean-room boundaries
+|Constraint
+|Keep safety/legal statements as constraints, not claims of certification or legal compliance.
+
+|Prepare and review a card job
+|Business Process; Application Service
+|The human review and approval is distinct from the software's preparation service.
+
+|Rust laser service
+|Application Component
+|Primary server-side application, serving the UI and HTTP API on port 8081.
+
+|Operator web UI
+|Application Interface
+|Browser-facing interface served by the Rust service.
+
+|HTTP API
+|Application Interface; Application Service
+|The API is the access point; its exposed capabilities are services. Do not conflate the interface with the service.
+
+|CLI client
+|Application Component
+|Submits supported content for operator review; it does not generate the card raster or directly drive the laser.
+
+|MCP hub
+|Application Component; Application Service
+|Model the hub and the tools it exposes at the level supported by ADR-026 and ADR-031. Preserve the documented read-only / permitted-operation boundary; do not imply unrestricted machine control.
+
+|Audio-analysis service
+|Application Component; Application Service
+|External analysis worker, called by the Pi-coordinated capture/report flow.
+
+|Rust `workflow` module
+|Application Function
+|Owns the Idle, Planned, Running and AwaitingVerdict state transitions; it is not an independent business actor.
+
+|Template/job composer and `compose` crate
+|Application Function
+|Prepares content and raster artefacts.
+
+|Prepared program / device worker
+|Application Function
+|Retains and executes a prepared operation sequence; one worker owns the machine.
+
+|K6 driver / protocol crate
+|Application Function; Application Component (if shown at crate granularity)
+|Encapsulates protocol construction and device communication. Packet definitions are implementation detail unless a protocol view is needed.
+
+|Card job, review, attempt, outcome, verdict
+|Data Object
+|Separate the proposed job, retained attempt, execution outcome and human verdict. An operator verdict is not equivalent to a successful device run.
+
+|Run history / trace / retained artefacts
+|Data Object
+|The JSONL history and job/trace artefacts support inspection and diagnosis; apply the documented retention and redaction limits.
+
+|Pi Zero W
+|Node; Device
+|Physical host for the deployed laser service.
+
+|K6 engraver
+|Device; Equipment
+|Physical machine connected to the Pi over USB serial.
+
+|Docker / container runtime and ARM Linux environment
+|System Software; Node
+|Show deployment placement and runtime dependencies without treating an image as a running application component.
+
+|USB serial link
+|Communication Network / Path
+|Use a communication path between the Pi-hosted service and the K6 device.
+
+|Card / backing / engraving material
+|Material
+|Physical object handled by the operator and processed by the laser.
+|===
+
+== Recommended viewpoints
+
+Start with these views. Each should answer a distinct question and reuse the evidence already maintained in the repository.
+
+=== 1. Stakeholder and requirements view
+
+*Question:* Why does the system exist, and what constraints shape it?
+
+Include the operator/project owner as stakeholder; the repeatable-workflow goal; the problem of imprecise phone-app operation; requirements for reviewed rasters, placement, progress, STOP/cancellation, test patterns and run history; and constraints for laser safety, licensing and clean-room methodology.
+
+Trace each Requirement to the Goal it realises and to the Application Service or Business Process that satisfies it. Keep the current security limitations visible as gaps rather than implying they are solved.
+
+=== 2. Layered application cooperation view
+
+*Question:* Which software components cooperate to provide the operator workflow?
+
+Show the browser UI, CLI, MCP hub and any external app as clients of the Rust service API where documented. Inside the Rust service, show HTTP routing, workflow state machine, template/job composition, test ladder/catalog, prepared-program runner, device worker, trace/audit store and audio proxy. Show the audio analyzer as a separate application component.
+
+Use Serving, Realization, Assignment and Flow relationships carefully: application interfaces expose services; components realise services; functions are assigned to components; and information flow carries job, review, status, trace and audio-report data.
+
+=== 3. Deployment and technology view
+
+*Question:* Where does the software run, and what connects to the physical machine?
+
+Show the development workstation/container engine and the Pi Zero W runtime separately. Show the ARMv6 laser application container deployed to the Pi; the K6 connected over USB serial; and the MCP/audio containers on the workstation or other documented external host. Use the current deployment diagram as the detailed source.
+
+Do not draw the development container as a production runtime, or imply that the Pi compiles the Rust application: the development guide says cross-compilation occurs in the containerized toolchain.
+
+=== 4. Business process / human-machine workflow view
+
+*Question:* Where are the human approval gates and physical actions?
+
+Model the operator's sequence: submit content; review exact raster and placement; confirm physical rest; place/acknowledge material; explicitly start a stage; inspect the result; record a verdict. Relate the software's Planned / Running / AwaitingVerdict states to the process, but preserve the distinction between machine outcome and human acceptance.
+
+A successful software outcome alone must not be modelled as acceptance. The operator's OK verdict and the successful outcome jointly enable stage acceptance.
+
+=== 5. Information view
+
+*Question:* What information is created, transformed, retained and exposed?
+
+Model input content, templates/material configuration, composed raster/preview, prepared operation sequence, attempt record, run outcome, operator verdict, protocol observations, trace and audio-analysis report. Show transformations and flows, and identify which records are transport projections versus authoritative workflow state.
+
+Avoid putting credentials or private payloads into audit objects; retain the privacy and redaction constraints documented in the software design and NFR-005.
+
+=== 6. Implementation and migration view (later)
+
+*Question:* What would need to change to reach an agreed target?
+
+Only create a target plateau after agreeing the target. Candidate gaps already called out in the software design include authentication/authorization, transport protection, session ownership, validated template bindings, bounded audit-history queries/rotation, and general HTTP input/concurrency limits. These are documented limitations, not completed capabilities.
+
+== Key relationships to preserve
+
+* The Stakeholder's Goal is realised by capabilities such as repeatable card preparation and controlled engraving.
+* Requirements constrain or realise the Goal and are served by specific application/business behaviour.
+* The operator Business Process uses the Rust service's Application Services through the web/API interfaces.
+* The CLI and MCP components use the same API/workflow boundary where documented; they do not bypass review, placement, start or verdict gates.
+* The Rust service is deployed on the Pi Zero W node and communicates with the K6 device over USB serial.
+* The audio-analysis application is external to the Pi service; the Pi coordinates capture and exchanges analysis/report data over HTTP.
+* The physical engraving process acts on a card/material using the K6 equipment, with operator placement and inspection.
+* A run outcome flows to the operator for inspection; a separate human verdict determines acceptance.
+
+== Relationship to existing diagrams and records
+
+[cols="2,3"]
+|===
+|Existing artefact |How to use it with ArchiMate
+
+|`documentation/images/arch-ctx.plantuml`
+|Source for the System Context viewpoint; enrich with explicit application services and technology nodes.
+
+|`documentation/images/arch-cmp.plantuml`
+|Source for the layered application cooperation view; ArchiMate adds service realisation and application-function semantics.
+
+|`documentation/images/arch-dep.plantuml`
+|Source for the deployment/technology view; distinguish application components, deployment artefacts, nodes and devices.
+
+|`documentation/images/biz-wfl-job.plantuml`
+|Source for the operator workflow; refine the human approval gates and separate business process from application state transitions.
+
+|`documentation/images/app-api.plantuml`, `app-rust.plantuml`, `app-topo.plantuml`
+|Keep as detailed API, runtime-component and source-topology views. Link them to the higher-level ArchiMate elements rather than reproducing every source file in the enterprise model.
+
+|`documentation/REQ` and `documentation/ADR`
+|Use requirements as Requirement elements and decisions as architecture rationale/constraints. ADRs remain the decision record; ArchiMate is not a replacement.
+|===
+
+== Suggested repository structure
+
+Keep the ArchiMate model separate from implementation diagrams:
+
+[source,text]
+----
+documentation/
+  architecture/
+    ARCHIMATE.adoc
+    model/
+      wainlux-pi.archimate
+    views/
+      motivation
+      application-cooperation
+      deployment
+      operator-workflow
+      information
+----
+
+The `.archimate` model file should be a native ArchiMate model exported by a compatible modelling tool using the ArchiMate Model Exchange File Format. Do not hand-author a guessed XML dialect. The current document is the reviewed modelling specification from which that model can be built.
+
+== Modelling conventions and cautions
+
+. Label every element with a stable identifier and keep a trace to its source file, requirement, ADR or implementation module.
+. Mark inferred elements as *proposed* until confirmed; distinguish observed current state from target state.
+. Use the smallest useful level of detail. Do not turn every Rust function, protocol byte or test into an enterprise-architecture element.
+. Keep business process (human/operator activity) distinct from application process/function (software behaviour).
+. Keep an Application Interface distinct from the Application Service it exposes.
+. Keep execution outcome distinct from operator verdict and physical completion evidence.
+. Treat STOP as a software cancellation/control path, not a certified emergency-stop function.
+. Do not claim authentication, authorization, encryption, legal compliance, safety certification or vendor affiliation unless separately evidenced.
+
+== Source documents
+
+* `README.asciidoc` — stakeholder requirements, system summary and existing architecture.
+* `documentation/README.adoc` — architecture diagrams, operator workflow and supporting technical documentation.
+* `documentation/software-design.adoc` — authoritative workflow, execution, privacy and known security boundaries.
+* `docker/docker-wainlux-rs/docker/app/api.adoc` and `openapi.yaml` — service interfaces and API contract.
+* `documentation/REQ/` and `documentation/ADR/` — requirements and architecture decisions.
+* `DEVELOPMENT.adoc` — cross-compilation, deployment and rollback.
+* `CLEAN_ROOM.adoc` — research method, separation boundary and limitations.
