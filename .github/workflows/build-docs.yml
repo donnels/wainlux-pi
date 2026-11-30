@@ -47,7 +47,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Build, scan, and promote documentation tools
         run: ./scripts/update_container_images.sh --allow-findings asciidoctor bytefield plantuml
