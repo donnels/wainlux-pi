@@ -43,7 +43,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Build local Rust toolchain
         run: ./scripts/build_local_container.sh rust-toolchain
