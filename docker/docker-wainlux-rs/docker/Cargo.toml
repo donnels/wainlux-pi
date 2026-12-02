@@ -1,5 +1,5 @@
 [workspace]
-members = ["laser", "compose", "k6", "app"]
+members = ["laser", "compose", "k6", "hat-display", "app"]
 resolver = "2"
 
 [profile.release]

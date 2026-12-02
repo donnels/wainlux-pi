@@ -241,6 +241,7 @@
     <img id="test-pattern-image" alt="Expected test pattern preview" hidden>
     <p id="test-pattern-empty" class="meta" hidden>This step has no raster pattern; use the stated goal to observe its result.</p>
     <p id="test-preview-note">The image is the requested/schematic pattern, not a camera image or burn result. QR previews visibly encode the supplied test text; use synthetic data.</p>
+    <fieldset id="hat-test-controls" hidden><legend>HAT hardware tests</legend><p class="meta">These diagnostic tests never open the laser connection or start a job.</p><div class="actions"><button id="hat-display-test" type="button" onclick="testHat('display')">Display</button><button id="hat-led-red" type="button" onclick="testHat('led',{color:'red'})">LED red</button><button id="hat-led-green" type="button" onclick="testHat('led',{color:'green'})">LED green</button><button id="hat-led-amber" type="button" onclick="testHat('led',{color:'amber'})">LED amber</button><button id="hat-led-blue" type="button" onclick="testHat('led',{color:'blue'})">LED blue</button><button id="hat-led-off" type="button" onclick="testHat('led',{color:'off'})">LED off</button><button id="hat-microphone-test" type="button" onclick="testHat('microphone')" hidden>Microphone</button><button id="hat-audio-test" type="button" onclick="testHat('audio')" hidden>Speaker</button></div><span id="hat-test-status" class="meta" role="status"></span></fieldset>
     <details id="timing-example"><summary>Archived exploratory audio report</summary><p class="meta">This earlier 2 mm frame report includes exploratory sound annotations and is not the current analysis method, a benchmark, or evidence of laser motion. Current uploads show the recording, sync match, run logs, and measured timings only.</p><iframe id="timing-example-frame" title="Archived self-contained audio report example" data-src="/examples/audio-analysis" loading="lazy"></iframe></details>
   </section>
 </div>
@@ -473,6 +474,17 @@ async function action(work) {
   working = true; controls();
   try { await work(); } catch (error) { message(error.message, true); }
   finally { working = false; controls(); }
+}
+async function testHat(kind, payload = {}) {
+  const status = $("hat-test-status");
+  status.textContent = ` Running HAT ${kind} test`;
+  try {
+    await api(`/api/hat/${kind}-test`, payload);
+    await new Promise(resolve => setTimeout(resolve, 4500));
+    status.textContent = " Test complete";
+  } catch (error) {
+    status.textContent = ` ${error.message}`;
+  }
 }
 function tab(name) {
   for (const id of ["cards","tests","analysis"]) { $(id).hidden = id !== name; $("tab-" + id).setAttribute("aria-selected", id === name); $("tab-" + id).tabIndex = id === name ? 0 : -1; }
@@ -1248,6 +1260,9 @@ async function init() {
   const config = await api("/api/config");
   debugEnabled = config?.debug !== false;
   $("debug-capture").hidden = !debugEnabled;
+  $("hat-test-controls").hidden = config?.hat_display !== true;
+  $("hat-microphone-test").hidden = config?.hat_audio_input !== true;
+  $("hat-audio-test").hidden = config?.hat_audio_output !== true;
   await checkAudioAnalyzer(true);
   const d = await (await fetch("/api/steps")).json();
   const m = d.machine;

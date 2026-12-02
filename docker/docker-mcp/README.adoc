@@ -17,8 +17,12 @@ Tools exposed:
 * `get_job_trace_head`: returns a bounded window from the beginning of the retained trace for one completed job.
 * `get_job_trace_tail`: returns a bounded window from the end of the retained trace for one completed job.
 * `get_audio_analysis`: returns analyzer availability and the latest timing/report metadata event for an attempt. It never returns audio bytes or report HTML.
+* `test_hat_display`: shows a bounded four-second display diagnostic.
+* `test_hat_led`: holds one explicit `red`, `green`, `amber`, `blue` or `off` LED state for four seconds.
+* `test_hat_microphone`: records a bounded two-second HAT microphone sample and reports the service result.
+* `test_hat_audio_output`: requests the explicitly gated short speaker test.
 
-All MCP tools are read-only. There is no push-notification path in this integration; `get_updates` is cursor polling. The operator UI remains the place to inspect exact pixels, start work and record the physical verdict. No MCP tool can create a review, plan, run, stop, or record a verdict.
+The inspection and preview tools are read-only. The four `test_hat_*` tools intentionally exercise physical HAT diagnostics but cannot open or command the laser: the Pi API refuses every HAT test while laser work is planned, running or awaiting a verdict. `HAT_AUDIO_OUTPUT` remains disabled until audible speaker output is verified. There is no push-notification path in this integration; `get_updates` is cursor polling. No MCP tool can create a review, plan, run, stop, or record a verdict.
 
 For log review, start with `get_job_toc` and use the returned attempt ID with the trace head or tail tool. These tools request bounded server-side windows, not the full audit log. Each trace call returns at most 100 events and reports whether capture was truncated. Raster payload events appear only when explicitly enabled for a run; they can reveal the burned image or QR data.
 

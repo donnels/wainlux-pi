@@ -63,6 +63,10 @@ This inventory is extracted from the current `docker/docker-wainlux-rs/docker/ap
 | GET, POST, DELETE | `/api/jobs/review` | Read, submit, or discard a review
 | POST | `/api/jobs/form` | Edit a template review
 | POST | `/api/mode` | Change real/simulator mode while idle
+| POST | `/api/hat/audio-test` | Wake the HAT display, show `LISTEN NOW` and play a short safe test tone; refuses an active or planned attempt
+| POST | `/api/hat/display-test` | Show a four-second RGB display diagnostic; refuses active or planned laser work
+| POST | `/api/hat/led-test` | Hold the requested `red`, `green`, `amber`, `blue` or `off` LED state for four seconds
+| POST | `/api/hat/microphone-test` | Show `SPEAK NOW`, allow 1.5 seconds to react, capture three seconds of stereo audio and report levels in the service log
 | POST | `/api/plan`, `/api/run`, `/api/verdict`, `/api/stop` | Plan, run, judge, or request stop
 | POST | `/api/audio-analyses` | Upload a recording for a completed Real attempt with its matching sync marker; optional analyzer
 | GET, POST | `/api/audio-analyses/{attempt_id}/report` | Read a report or request timing analysis for a completed run

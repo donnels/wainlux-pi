@@ -104,6 +104,54 @@ paths:
           $ref: '#/components/responses/Problem'
         '409':
           $ref: '#/components/responses/Problem'
+  /api/hat/audio-test:
+    post:
+      operationId: testHatAudio
+      summary: Wake the HAT display and play a bounded diagnostic tone
+      description: Requires HAT_AUDIO. Refused while a laser attempt is planned, running, or awaiting a verdict. No laser command is sent.
+      responses:
+        '202':
+          description: Audio test accepted
+        '409':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /api/hat/display-test:
+    post:
+      operationId: testHatDisplay
+      summary: Show a bounded HAT display pattern
+      description: Refused while laser work is active.
+      responses:
+        '202': {description: Display test accepted}
+        '409': {$ref: '#/components/responses/Problem'}
+        '503': {$ref: '#/components/responses/Problem'}
+  /api/hat/led-test:
+    post:
+      operationId: testHatLed
+      summary: Hold one HAT RGB LED state for four seconds
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [color]
+              properties:
+                color: {type: string, enum: [red, green, amber, blue, off]}
+      responses:
+        '202': {description: LED test accepted}
+        '400': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+        '503': {$ref: '#/components/responses/Problem'}
+  /api/hat/microphone-test:
+    post:
+      operationId: testHatMicrophone
+      summary: Run a bounded three-second HAT microphone diagnostic
+      description: Refused while laser work is active; no audio file is retained.
+      responses:
+        '202': {description: Microphone test accepted}
+        '409': {$ref: '#/components/responses/Problem'}
+        '503': {$ref: '#/components/responses/Problem'}
   /api/materials:
     get:
       operationId: listMaterials

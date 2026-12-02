@@ -1,0 +1,9 @@
+[package]
+name = "hat-display"
+version = "0.1.0"
+edition = "2021"
+description = "Hardware-independent display model for the LAFVIN HAT"
+
+[dependencies]
+qrcode = { version = "0.14", default-features = false }
+rppal = "0.22"

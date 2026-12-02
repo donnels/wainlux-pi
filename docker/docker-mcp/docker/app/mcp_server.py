@@ -1,4 +1,4 @@
-"""Draft, preview-only MCP client for the Rust K6 API."""
+"""MCP client for the Rust K6 API, with explicitly gated HAT diagnostics."""
 
 from __future__ import annotations
 
@@ -159,6 +159,32 @@ def preview_job(job: dict[str, Any]) -> dict[str, Any]:
         for stage in preview.get("stages", [])
     ]
     return {"layout": preview.get("layout"), "stages": stages, "preview_only": True}
+
+
+@mcp.tool()
+def test_hat_display() -> dict[str, Any]:
+    """Show a four-second HAT display pattern. Refused while laser work is active."""
+    return api_request("/api/hat/display-test", {})
+
+
+@mcp.tool()
+def test_hat_led(color: str) -> dict[str, Any]:
+    """Hold one RGB LED color for four seconds; color: red, green, amber, blue or off."""
+    if color not in {"red", "green", "amber", "blue", "off"}:
+        raise ValueError("color must be red, green, amber, blue, or off")
+    return api_request("/api/hat/led-test", {"color": color})
+
+
+@mcp.tool()
+def test_hat_microphone() -> dict[str, Any]:
+    """Run a bounded three-second HAT microphone capture; returns diagnostic status."""
+    return api_request("/api/hat/microphone-test", {})
+
+
+@mcp.tool()
+def test_hat_audio_output() -> dict[str, Any]:
+    """Show LISTEN NOW and attempt one short speaker tone when output is explicitly enabled."""
+    return api_request("/api/hat/audio-test", {})
 
 
 if __name__ == "__main__":

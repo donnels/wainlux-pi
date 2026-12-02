@@ -17,6 +17,7 @@ mod prepared;
 
 use job::JobReq;
 use base64::Engine;
+use hat_display::{hardware::St7789, Frame as HatFrame, Mode as HatMode, Rgb, State as HatState};
 use ladder::{Params, Step};
 use laser::{Info, Machine, Progress, ProgressPhase, Stop, TraceSink};
 use materials::Material;
@@ -30,7 +31,7 @@ use std::net::SocketAddr;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::sync::mpsc::{sync_channel, SyncSender};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 use tiny_http::{Header, Method, Request, Response, Server};
 
@@ -50,6 +51,11 @@ pub struct Config {
     pub audio_analyzer_token: Option<String>,
     pub debug: bool,
     pub run_trace_max_bytes: usize,
+    pub hat_audio_input: bool,
+    pub hat_audio_output: bool,
+    pub hat_display: bool,
+    pub hat_display_url: Option<String>,
+    pub hat_display_off_secs: u64,
 }
 
 impl Config {
@@ -67,6 +73,11 @@ impl Config {
             audio_analyzer_token: std::env::var("AUDIO_ANALYZER_TOKEN").ok().filter(|token| !token.is_empty()),
             debug: env("DEBUG", "true").eq_ignore_ascii_case("true"),
             run_trace_max_bytes: env("RUN_TRACE_MAX_BYTES", "4194304").parse().unwrap_or(4194304),
+            hat_audio_input: env("HAT_AUDIO_INPUT", "false").eq_ignore_ascii_case("true"),
+            hat_audio_output: env("HAT_AUDIO_OUTPUT", "false").eq_ignore_ascii_case("true"),
+            hat_display: env("HAT_DISPLAY", "false").eq_ignore_ascii_case("true"),
+            hat_display_url: std::env::var("HAT_DISPLAY_URL").ok().filter(|url| !url.trim().is_empty()),
+            hat_display_off_secs: env("HAT_DISPLAY_OFF_SECS", "300").parse().unwrap_or(300),
         }
     }
 }
@@ -78,6 +89,10 @@ pub(crate) struct State {
     pub band_timings: Vec<Progress>,
     pub receive_trace: Option<Value>,
     pub review: Option<Review>,
+    pub hat_audio_test: bool,
+    pub hat_microphone_test: bool,
+    pub hat_display_test: bool,
+    pub hat_led_test: Option<Rgb>,
 }
 
 #[derive(Clone)]
@@ -102,10 +117,14 @@ pub(crate) struct App {
     pub jobs_dir: String,
     pub debug: bool,
     pub run_trace_max_bytes: usize,
+    pub hat_audio_input: bool,
+    pub hat_audio_output: bool,
+    pub hat_display: bool,
     pub audio_analyzer_url: Option<String>,
     pub audio_analyzer_token: Option<String>,
     pub state: Mutex<State>,
     pub analysis_locks: Mutex<HashMap<String, Arc<Mutex<()>>>>,
+    pub hat_display_activity_ms: AtomicU64,
     pub executor: SyncSender<DeviceCommand>,
     pub stopper: Mutex<Option<Box<dyn Stop>>>,
 }
@@ -135,6 +154,109 @@ pub(crate) fn now() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
 
+fn hat_state(
+    phase: &str,
+    real: bool,
+    review_loaded: bool,
+    audio_test: bool,
+    microphone_test: bool,
+    display_test: bool,
+    percent: Option<u8>,
+    outcome_ok: Option<bool>,
+) -> HatState {
+    let mode = if real { HatMode::Real } else { HatMode::Simulator };
+    match phase {
+        _ if audio_test => HatState::AudioTest { mode },
+        _ if microphone_test => HatState::MicrophoneTest { mode },
+        _ if display_test => HatState::DisplayTest { mode },
+        "running" => HatState::Operating { mode, percent },
+        "planned" => HatState::BurnPending { mode },
+        "awaiting_verdict" if outcome_ok == Some(false) => HatState::Stopped { mode },
+        "awaiting_verdict" => HatState::ReviewLoaded { mode },
+        _ if review_loaded => HatState::ReviewLoaded { mode },
+        _ => HatState::Ready { mode },
+    }
+}
+
+fn current_hat_state(app: &App) -> HatState {
+    let state = app.state.lock().unwrap_or_else(|error| error.into_inner());
+    hat_state(
+        state.workflow.phase(),
+        !app.simulated.load(Ordering::SeqCst),
+        state.review.is_some(),
+        state.hat_audio_test,
+        state.hat_microphone_test,
+        state.hat_display_test,
+        state.progress.and_then(|progress| progress.percent),
+        state.workflow.outcome().map(|outcome| outcome.ok),
+    )
+}
+
+fn current_hat_led(app: &App, state: HatState) -> Rgb {
+    let state_lock = app.state.lock().unwrap_or_else(|error| error.into_inner());
+    state_lock.hat_led_test.unwrap_or_else(|| state.led())
+}
+
+fn hat_backlight_enabled(state: HatState, elapsed_secs: u64, off_secs: u64) -> bool {
+    matches!(state, HatState::Operating { .. } | HatState::AudioTest { .. })
+        || elapsed_secs < off_secs
+}
+
+fn start_hat_display(
+    app: Arc<App>,
+    url: String,
+    off_secs: u64,
+) -> Result<(), String> {
+    let mut display = St7789::open()?;
+    display.initialize()?;
+    display.set_backlight(true)?;
+    let state = current_hat_state(&app);
+    display.set_led(current_hat_led(&app, state));
+    display.present(&HatFrame::render(&url, state)?)?;
+    eprintln!("LAFVIN display ready; showing {state:?}");
+    std::thread::spawn(move || {
+        let mut previous = state;
+        let mut previous_led = current_hat_led(&app, state);
+        let mut previous_activity_ms = app.hat_display_activity_ms.load(Ordering::SeqCst);
+        let mut previous_backlight = true;
+        loop {
+            std::thread::sleep(std::time::Duration::from_millis(200));
+            let state = current_hat_state(&app);
+            if state != previous {
+                app.hat_display_activity_ms.store(now_ms(), Ordering::SeqCst);
+                match HatFrame::render(&url, state) {
+                    Ok(frame) => match display.present(&frame) {
+                        Ok(()) => {
+                            previous = state;
+                            eprintln!("LAFVIN display changed to {state:?}");
+                        }
+                        Err(error) => eprintln!("LAFVIN display update failed: {error}"),
+                    },
+                    Err(error) => eprintln!("LAFVIN display frame failed: {error}"),
+                }
+            }
+            let led = current_hat_led(&app, state);
+            if led != previous_led {
+                display.set_led(led);
+                previous_led = led;
+            }
+
+            let activity_ms = app.hat_display_activity_ms.load(Ordering::SeqCst);
+            let elapsed_secs = now_ms().saturating_sub(activity_ms) / 1000;
+            let enabled = hat_backlight_enabled(state, elapsed_secs, off_secs);
+            if activity_ms != previous_activity_ms || enabled != previous_backlight {
+                if let Err(error) = display.set_backlight(enabled) {
+                    eprintln!("LAFVIN display backlight update failed: {error}");
+                } else {
+                    previous_activity_ms = activity_ms;
+                    previous_backlight = enabled;
+                }
+            }
+        }
+    });
+    Ok(())
+}
+
 /// Millimetres to 0.01 for clients: hides f32 noise such as 12.4399995.
 fn r2(mm: f32) -> f64 {
     (mm as f64 * 100.0).round() / 100.0
@@ -142,6 +264,18 @@ fn r2(mm: f32) -> f64 {
 
 /// Start serving in the background. Returns the bound address.
 pub fn serve(cfg: Config) -> Result<SocketAddr, String> {
+    if cfg.hat_display && cfg.hat_display_off_secs == 0 {
+        return Err("HAT_DISPLAY_OFF_SECS must be positive".into());
+    }
+    let hat_display_url = if cfg.hat_display {
+        Some(
+            cfg.hat_display_url
+                .clone()
+                .ok_or("HAT_DISPLAY=true requires HAT_DISPLAY_URL")?,
+        )
+    } else {
+        None
+    };
     let info = driver_info(&cfg.driver)?;
     let materials = materials::load(&cfg.materials_path)?;
     let templates = templates::load(&cfg.templates_path)?;
@@ -163,10 +297,14 @@ pub fn serve(cfg: Config) -> Result<SocketAddr, String> {
         jobs_dir: format!("{}/jobs", cfg.data_dir),
         debug: cfg.debug,
         run_trace_max_bytes: cfg.run_trace_max_bytes.max(1024),
+        hat_audio_input: cfg.hat_audio_input,
+        hat_audio_output: cfg.hat_audio_output,
+        hat_display: cfg.hat_display,
         audio_analyzer_url: cfg.audio_analyzer_url,
         audio_analyzer_token: cfg.audio_analyzer_token,
         state: Mutex::new(State::default()),
         analysis_locks: Mutex::new(HashMap::new()),
+        hat_display_activity_ms: AtomicU64::new(now_ms()),
         executor,
         stopper: Mutex::new(None),
     });
@@ -222,6 +360,13 @@ pub fn serve(cfg: Config) -> Result<SocketAddr, String> {
             }
         }
     });
+    if let Some(url) = hat_display_url {
+        start_hat_display(
+            app.clone(),
+            url,
+            cfg.hat_display_off_secs,
+        )?;
+    }
     let retry_app = app.clone();
     std::thread::spawn(move || loop {
         std::thread::sleep(std::time::Duration::from_secs(30));
@@ -262,6 +407,11 @@ fn read_body(req: &mut Request, max_bytes: usize) -> Result<String, (u16, &'stat
 }
 
 fn handle(app: &Arc<App>, mut req: Request) {
+    if req.method() != &Method::Get
+        || (req.url() != "/api/state" && req.url() != "/api/health")
+    {
+        app.hat_display_activity_ms.store(now_ms(), Ordering::SeqCst);
+    }
     if req.method() == &Method::Post {
         if let Some(attempt_id) = req.url().strip_prefix("/api/audio-analyses/").and_then(|path| path.strip_suffix("/delete")).map(str::to_owned) {
             match audio::delete_analysis_artifacts(app, &attempt_id) {
@@ -423,9 +573,13 @@ fn handle(app: &Arc<App>, mut req: Request) {
         }
         (Method::Get, "/api/machine") => (200, machine(&app.info)),
         (Method::Get, "/api/health") => (200, health(app)),
-        (Method::Get, "/api/config") => (200, json!({"debug":app.debug})),
+        (Method::Get, "/api/config") => (200, json!({"debug":app.debug,"hat_display":app.hat_display,"hat_audio_input":app.hat_audio_input,"hat_audio_output":app.hat_audio_output})),
         (Method::Get, "/api/mode") => (200, mode(app)),
         (Method::Post, "/api/mode") => set_mode(app, &body),
+        (Method::Post, "/api/hat/audio-test") => run_hat_audio_test(app),
+        (Method::Post, "/api/hat/display-test") => run_hat_display_test(app),
+        (Method::Post, "/api/hat/led-test") => run_hat_led_test(app, &body),
+        (Method::Post, "/api/hat/microphone-test") => run_hat_microphone_test(app),
         (Method::Get, "/api/materials") => (200, materials_json(app)),
         (Method::Get, "/api/templates") => (200, json!(app.templates)),
         (Method::Get, "/api/assets") => (200, assets::catalogue()),
@@ -549,7 +703,7 @@ fn steps(app: &App) -> Value {
 
 fn state(app: &App) -> Value {
     let s = app.state.lock().unwrap();
-    json!({"phase":s.workflow.phase(), "attempt": s.workflow.attempt().map(Attempt::view), "running": s.workflow.running(), "progress": s.progress.map(progress_json), "band_timings": s.band_timings.iter().copied().map(progress_json).collect::<Vec<_>>(), "receive_trace": s.receive_trace, "outcome": s.workflow.outcome(), "mode": mode(app), "review_id":s.review.as_ref().map(|review| &review.id), "accepted_stages":s.review.as_ref().map(|review| &review.accepted)})
+    json!({"phase":s.workflow.phase(), "attempt": s.workflow.attempt().map(Attempt::view), "running": s.workflow.running(), "progress": s.progress.map(progress_json), "band_timings": s.band_timings.iter().copied().map(progress_json).collect::<Vec<_>>(), "receive_trace": s.receive_trace, "outcome": s.workflow.outcome(), "mode": mode(app), "review_id":s.review.as_ref().map(|review| &review.id), "accepted_stages":s.review.as_ref().map(|review| &review.accepted), "hat_audio_test":s.hat_audio_test, "hat_microphone_test":s.hat_microphone_test, "hat_display_test":s.hat_display_test, "hat_led_test":s.hat_led_test.map(|rgb| json!({"red":rgb.red,"green":rgb.green,"blue":rgb.blue}))})
 }
 
 fn clear_state(app: &App) -> (u16, Value) {
@@ -605,6 +759,177 @@ fn set_mode(app: &App, body: &str) -> (u16, Value) {
     let result = mode(app);
     log(app, json!({"event": "mode", "mode": result["mode"], "at": now()}));
     (200, result)
+}
+
+fn run_hat_audio_test(app: &Arc<App>) -> (u16, Value) {
+    if !app.hat_audio_output {
+        return (503, json!({"error":"HAT_AUDIO_OUTPUT is disabled"}));
+    }
+    if let Err(result) = hat_test_is_available(app) {
+        return result;
+    }
+    {
+        let mut state = app.state.lock().unwrap_or_else(|error| error.into_inner());
+        state.hat_audio_test = true;
+    }
+    app.hat_display_activity_ms.store(now_ms(), Ordering::SeqCst);
+    let app = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(600));
+        let commands = [
+            ["amixer", "-c", "wm8960soundcard", "sset", "Playback", "255,255"],
+            ["amixer", "-c", "wm8960soundcard", "sset", "Speaker", "109,109"],
+            ["amixer", "-c", "wm8960soundcard", "sset", "Speaker AC", "4"],
+            ["amixer", "-c", "wm8960soundcard", "sset", "Speaker DC", "4"],
+            ["amixer", "-c", "wm8960soundcard", "sset", "Left Output Mixer PCM", "on"],
+            ["amixer", "-c", "wm8960soundcard", "sset", "Right Output Mixer PCM", "on"],
+        ];
+        let result = commands.into_iter().try_for_each(|command| {
+            std::process::Command::new(command[0])
+                .args(&command[1..])
+                .output()
+                .map_err(|error| format!("start {}: {error}", command[0]))
+                .and_then(|output| {
+                    output.status.success().then_some(()).ok_or_else(|| {
+                        format!(
+                            "{} failed: {}",
+                            command.join(" "),
+                            String::from_utf8_lossy(&output.stderr).trim()
+                        )
+                    })
+                })
+        }).and_then(|()| {
+            std::process::Command::new("hat-audio-beep")
+                .args(["--hz", "1000", "--millis", "500"])
+                .output()
+                .map_err(|error| format!("start hat-audio-beep: {error}"))
+                .and_then(|output| {
+                    output.status.success().then_some(()).ok_or_else(|| {
+                        format!(
+                            "hat-audio-beep failed: {}",
+                            String::from_utf8_lossy(&output.stderr).trim()
+                        )
+                    })
+                })
+        });
+        std::thread::sleep(std::time::Duration::from_secs(1));
+        app.state
+            .lock()
+            .unwrap_or_else(|error| error.into_inner())
+            .hat_audio_test = false;
+        app.hat_display_activity_ms.store(now_ms(), Ordering::SeqCst);
+        match result {
+            Ok(()) => eprintln!("HAT audio test completed"),
+            Err(error) => eprintln!("HAT audio test failed: {error}"),
+        }
+    });
+    (202, json!({"hat_audio_test":true,"message":"Watch the HAT and listen for the short tone"}))
+}
+
+fn hat_test_is_available(app: &Arc<App>) -> Result<(), (u16, Value)> {
+    let state = app.state.lock().unwrap_or_else(|error| error.into_inner());
+    if state.workflow.running() || !state.workflow.idle() {
+        return Err((409, json!({"error":"finish or stop the active laser attempt before HAT tests"})));
+    }
+    if state.hat_audio_test
+        || state.hat_microphone_test
+        || state.hat_display_test
+        || state.hat_led_test.is_some()
+    {
+        return Err((409, json!({"error":"another HAT test is active"})));
+    }
+    Ok(())
+}
+
+fn run_hat_display_test(app: &Arc<App>) -> (u16, Value) {
+    if !app.hat_display {
+        return (503, json!({"error":"HAT_DISPLAY is disabled"}));
+    }
+    if let Err(result) = hat_test_is_available(app) {
+        return result;
+    }
+    app.state.lock().unwrap_or_else(|error| error.into_inner()).hat_display_test = true;
+    app.hat_display_activity_ms.store(now_ms(), Ordering::SeqCst);
+    let app = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_secs(4));
+        app.state.lock().unwrap_or_else(|error| error.into_inner()).hat_display_test = false;
+        app.hat_display_activity_ms.store(now_ms(), Ordering::SeqCst);
+    });
+    (202, json!({"hat_display_test":true,"message":"Watch the HAT display test pattern"}))
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct HatLedTestReq {
+    color: String,
+}
+
+fn run_hat_led_test(app: &Arc<App>, body: &str) -> (u16, Value) {
+    if !app.hat_display {
+        return (503, json!({"error":"HAT_DISPLAY is disabled"}));
+    }
+    let request: HatLedTestReq = match serde_json::from_str(body) {
+        Ok(request) => request,
+        Err(error) => return (400, json!({"error":error.to_string()})),
+    };
+    let color = match request.color.as_str() {
+        "red" => Rgb { red: true, green: false, blue: false },
+        "green" => Rgb { red: false, green: true, blue: false },
+        "amber" => Rgb { red: true, green: true, blue: false },
+        "blue" => Rgb { red: false, green: false, blue: true },
+        "off" => Rgb { red: false, green: false, blue: false },
+        _ => return (400, json!({"error":"color must be red, green, amber, blue or off"})),
+    };
+    if let Err(result) = hat_test_is_available(app) {
+        return result;
+    }
+    app.state.lock().unwrap_or_else(|error| error.into_inner()).hat_led_test = Some(color);
+    let app = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_secs(4));
+        app.state.lock().unwrap_or_else(|error| error.into_inner()).hat_led_test = None;
+    });
+    (202, json!({"color":request.color,"message":"Observe the RGB status LED"}))
+}
+
+fn run_hat_microphone_test(app: &Arc<App>) -> (u16, Value) {
+    if !app.hat_audio_input {
+        return (503, json!({"error":"HAT_AUDIO_INPUT is disabled"}));
+    }
+    if let Err(result) = hat_test_is_available(app) {
+        return result;
+    }
+    app.state.lock().unwrap_or_else(|error| error.into_inner()).hat_microphone_test = true;
+    app.hat_display_activity_ms.store(now_ms(), Ordering::SeqCst);
+    let app = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(1500));
+        let result = std::process::Command::new("hat-audio-capture")
+            .args(["--seconds", "3"])
+            .output()
+            .map_err(|error| format!("start hat-audio-capture: {error}"))
+            .and_then(|output| {
+                if output.status.success() {
+                    Ok(output)
+                } else {
+                    Err(format!(
+                        "hat-audio-capture failed: {}",
+                        String::from_utf8_lossy(&output.stderr).trim()
+                    ))
+                }
+            });
+        app.state.lock().unwrap_or_else(|error| error.into_inner()).hat_microphone_test = false;
+        app.hat_display_activity_ms.store(now_ms(), Ordering::SeqCst);
+        match result {
+            Ok(output) => eprintln!(
+                "HAT microphone test completed: {}",
+                String::from_utf8_lossy(&output.stdout).trim().replace('\n', "; ")
+            ),
+            Err(error) => eprintln!("HAT microphone test failed: {error}"),
+        }
+    });
+    (202, json!({"hat_microphone_test":true,"message":"Watch SPEAK NOW and speak for three seconds after the prompt; results are logged by the service"}))
 }
 
 #[derive(Deserialize)]
@@ -1105,6 +1430,73 @@ fn verdict(app: &App, body: &str) -> (u16, Value) {
     drop(s);
     log(app, entry.clone());
     (200, entry)
+}
+
+#[cfg(test)]
+mod hat_display_state_tests {
+    use super::{hat_backlight_enabled, hat_state, HatMode, HatState};
+
+    #[test]
+    fn running_always_selects_the_warning_scene() {
+        assert_eq!(
+            hat_state("running", true, false, false, false, false, Some(42), None),
+            HatState::Operating {
+                mode: HatMode::Real,
+                percent: Some(42),
+            }
+        );
+    }
+
+    #[test]
+    fn mode_review_pending_and_verdict_select_the_expected_screens() {
+        assert_eq!(
+            hat_state("idle", false, false, false, false, false, None, None),
+            HatState::Ready { mode: HatMode::Simulator }
+        );
+        assert_eq!(
+            hat_state("idle", true, true, false, false, false, None, None),
+            HatState::ReviewLoaded { mode: HatMode::Real }
+        );
+        assert_eq!(
+            hat_state("planned", false, true, false, false, false, None, None),
+            HatState::BurnPending { mode: HatMode::Simulator }
+        );
+        assert_eq!(
+            hat_state("awaiting_verdict", true, true, false, false, false, None, Some(true)),
+            HatState::ReviewLoaded { mode: HatMode::Real }
+        );
+        assert_eq!(
+            hat_state("awaiting_verdict", true, true, false, false, false, None, Some(false)),
+            HatState::Stopped { mode: HatMode::Real }
+        );
+        assert_eq!(
+            hat_state("idle", true, true, true, false, false, None, None),
+            HatState::AudioTest { mode: HatMode::Real }
+        );
+        assert_eq!(
+            hat_state("idle", true, false, false, true, false, None, None),
+            HatState::MicrophoneTest { mode: HatMode::Real }
+        );
+        assert_eq!(
+            hat_state("idle", true, false, false, false, true, None, None),
+            HatState::DisplayTest { mode: HatMode::Real }
+        );
+    }
+
+    #[test]
+    fn inactivity_turns_off_idle_display_but_not_an_operating_warning() {
+        let ready = HatState::Ready { mode: HatMode::Simulator };
+        assert!(hat_backlight_enabled(ready, 299, 300));
+        assert!(!hat_backlight_enabled(ready, 300, 300));
+        assert!(hat_backlight_enabled(
+            HatState::Operating {
+                mode: HatMode::Real,
+                percent: None,
+            },
+            86_400,
+            300,
+        ));
+    }
 }
 
 /// Works mid-burn: uses the stop handle, not the machine lock.

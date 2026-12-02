@@ -37,6 +37,11 @@ fn start_with_template(driver: &str, source: Option<&str>) -> (SocketAddr, Strin
         audio_analyzer_token: None,
         debug: true,
         run_trace_max_bytes: 4 * 1024 * 1024,
+        hat_audio_input: false,
+        hat_audio_output: false,
+        hat_display: false,
+        hat_display_url: None,
+        hat_display_off_secs: 300,
     })
     .unwrap();
     (addr, data.join("runs.jsonl").to_string_lossy().into())
@@ -59,8 +64,21 @@ fn start_with_analyzer(driver: &str, url: String, token: &str) -> (SocketAddr, S
         audio_analyzer_token: Some(token.into()),
         debug: true,
         run_trace_max_bytes: 4 * 1024 * 1024,
+        hat_audio_input: false,
+        hat_audio_output: false,
+        hat_display: false,
+        hat_display_url: None,
+        hat_display_off_secs: 300,
     }).unwrap();
     (addr, data.join("runs.jsonl").to_string_lossy().into())
+}
+
+#[test]
+fn hat_audio_test_is_disabled_explicitly_by_default() {
+    let (addr, _) = start_with_template("sim", None);
+    let (code, response) = call(addr, "POST", "/api/hat/audio-test", Some(json!({})));
+    assert_eq!(code, 503);
+    assert_eq!(response["error"], "HAT_AUDIO_OUTPUT is disabled");
 }
 
 #[test]

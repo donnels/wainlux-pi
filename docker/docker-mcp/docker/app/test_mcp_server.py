@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 import mcp_server
 
@@ -84,6 +84,24 @@ class McpReadOnlyTests(unittest.TestCase):
         self.assertNotIn("png", burn)
         self.assertNotIn("svg", burn)
         self.assertEqual(burn["width_px"], 200)
+
+    def test_hat_diagnostics_are_bounded_and_delegate_safely(self):
+        with self.assertRaises(ValueError):
+            mcp_server.test_hat_led("purple")
+        with patch.object(mcp_server, "api_request", return_value={"accepted": True}) as mock:
+            mcp_server.test_hat_display()
+            mcp_server.test_hat_led("amber")
+            mcp_server.test_hat_microphone()
+            mcp_server.test_hat_audio_output()
+        self.assertEqual(
+            mock.call_args_list,
+            [
+                call("/api/hat/display-test", {}),
+                call("/api/hat/led-test", {"color": "amber"}),
+                call("/api/hat/microphone-test", {}),
+                call("/api/hat/audio-test", {}),
+            ],
+        )
 
 
 if __name__ == "__main__":

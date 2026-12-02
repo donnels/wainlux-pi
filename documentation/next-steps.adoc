@@ -48,7 +48,64 @@ image::hw-cyd-28-tft.jpg[2.8-inch CYD]
 
 === Audio/display HAT
 
-The selected LAFVIN audio/display HAT is ordered, not installed or tested. Its compatibility guide lists Zero 2 W, Pi 3 B+, Pi 4 and Pi 5; it does not list the original Zero W and recommends 64-bit Raspberry Pi OS. Before use, verify ARMv6/32-bit support, GPIO/SPI allocation, power draw, capture quality, drivers and coexistence with an NFC reader. Do not run the vendor installer on the laser Pi as a probe. The [HAT guide](https://lafvin-audio-display-hat.readthedocs.io/en/latest/about_this_kit.html#compatibility-and-requirements) is the current compatibility source.
+The LAFVIN audio/display HAT is installed but not configured. It provides a WM8960 codec, two AOS3729A-T42-NXC microphones and an ST7789 SPI display. Draft display states are in `documentation/wireframes/laser-hat-display.screen`, a native WireframeSketcher screen. The original Raspberry Pi Zero W reports no HAT EEPROM, WM8960 ALSA card, capture PCM device or `wm8960-soundcard` service; its host audio setup therefore has not loaded the HAT driver.
+
+The compatibility guide explicitly lists Zero 2 W, Pi 3 B+, Pi 4 and Pi 5, not the original Zero W, and recommends 64-bit Raspberry Pi OS. The installed Pi is an ARMv6/32-bit Zero W, so do not run the vendor installer on it as a probe. The underlying kernel has the WM8960 codec module and overlay, but that does not establish board support. Requiring a container to access `/dev/snd` alone is also insufficient: the host driver must register the card first, and the Rust service currently has no local ALSA capture path. If the HAT is moved to a supported host, validate GPIO/SPI allocation, power draw, capture quality and coexistence with an NFC reader before using it. The [HAT guide](https://lafvin-audio-display-hat.readthedocs.io/en/latest/about_this_kit.html#compatibility-and-requirements) is the current compatibility source.
+
+.LAFVIN HAT capability inventory
+[cols="2,3,4"]
+|===
+| Surface | Observed capability | Proposed Wainlux use
+
+| Display
+| 1.69-inch 240 x 280 ST7789 SPI LCD, 16-bit RGB565
+| State, access QR and persistent laser warning
+
+| Button
+| One physical button with press and release events
+| Safe non-authorizing action only, initially `show access QR` or `repeat sound`
+
+| RGB LED
+| Three software-controlled color/brightness channels
+| Green idle, amber review, red operating/fault; display remains authoritative
+
+| Backlight
+| Software-controlled brightness
+| Dimming when idle; full brightness for warning
+
+| Playback
+| WM8960 over I2S, onboard 8-ohm 1 W speaker, external-speaker connector and manual selector
+| Short beep first, then prebuilt WAV voice prompts such as ``Laser about to start`` and ``Laser operation complete``
+
+| Capture
+| Two AOS3729A-T42-NXC MEMS microphones; vendor profile records stereo S32_LE WAV at 16 kHz
+| Candidate correlation channel after playback and display work; off-Pi analysis remains required
+
+| Other controls
+| No touchscreen, slider, rotary encoder, potentiometer or second button
+| Do not design interaction around controls the board does not provide
+|===
+
+Spoken operator prompts are feasible without a cloud service: the Rust runtime can play short, reviewed WAV assets through ALSA. The HAT supplies audio hardware, not speech synthesis. A prompt must not start a job or replace the existing browser confirmation; the phase order is beep/playback, prerecorded voice prompt, and only later optional local or external text-to-speech.
+
+.Standard laser warning symbol used during operation
+image::laser-symbol.svg[Laser warning symbol,align="center",width=124]
+
+The warning screen uses the standard laser-radiation symbol defined by the linked reference asset. The SVG retained at `documentation/images/laser-symbol.svg` is the Wikimedia Commons file link:https://commons.wikimedia.org/wiki/File:Laser-symbol.svg[Laser-symbol.svg], created by WolfWings on 12 September 2008. The file page marks this safety symbol as ineligible for copyright and public domain (`PD-ineligible`). Retaining the file, source page and attribution keeps the visual and licensing provenance reviewable.
+
+On 1 December 2026 the Rust display path was verified on the installed original Pi Zero W in a display-only container. Solid RGB frames, an enlarged scannable access QR and the standard laser warning rendered correctly. ST7789 memory-access mode `0x00` is required for the installed physical orientation, and frame transfers are split into 4 KiB SPI writes. The live service now selects Ready, Review, Stopped and Operating scenes from its workflow without adding a laser command path. This verifies the display only; it does not establish WM8960 audio compatibility on the original Zero W.
+
+Backlight PWM dimming was tested at 20% and 50% through the container and visibly flickered in both cases. Dimming is therefore not exposed or enabled. The supported burn-in protection is a configurable full-brightness timeout followed by a hard off; a future isolated or bare-metal PWM test should be required before reconsidering brightness levels.
+
+The stock Raspberry Pi `wm8960-soundcard` overlay was loaded live on the original Zero W without the vendor installer and registered `card 1`, `wm8960soundcard`, with a stereo capture subdevice. A bounded host recording succeeded at 16 kHz in S32_LE stereo. The same capture then succeeded inside the ARM service image with only `/dev/snd` mapped: 32,000 frames, 256,000 PCM bytes, and nonzero samples on both channels. The runtime reports per-channel peak and RMS values. This establishes WM8960 audio input for the installed board despite the vendor support list, but not playback or reliable unattended reboot behavior yet.
+
+The WM8960 overlay was made persistent and survived a Pi reboot; the named card became card 0, which is why capture and playback use `CARD=wm8960soundcard` rather than a fixed card index. Playback initially produced valid ALSA activity but no audible speaker output because the stock overlay left both Output Mixer PCM switches off. The tested LAFVIN output route enables the calibrated Playback, Speaker, AC/DC and left/right PCM mixer path before playing a generated bounded tone. The service's Machine tests tab now coordinates a short beep with a visible HAT `LISTEN NOW` state and refuses tests while laser work is active.
+
+No beep was audible from either physical selector position after the calibrated route or the full published LAFVIN mixer state; only occasional output clicks were observed. This is sufficient to park onboard playback, not to claim a working speaker. The test utility, API, display scene and mixer route remain behind `HAT_AUDIO_OUTPUT=false` for future diagnosis on another speaker, external connector or supported Pi. Audio input remains independently verified.
+
+The active-low RGB LED was verified through a Rust GPIO sequence as red, green, amber (red plus green) and blue. The live service maps Ready to green, Review/Pending to amber, Operating/Stopped/Offline to red, and HAT audio/microphone diagnostics to blue. Display, each LED color, microphone input and optional output are available as bounded tests in the operator UI, HTTP API and MCP. Every diagnostic is refused while laser work is planned, running or awaiting verdict, and no diagnostic opens `/dev/ttyUSB0`.
+
+The integrated microphone diagnostic was extended to a 1.5-second `SPEAK NOW` lead followed by a three-second stereo capture. The live test returned 48,000 frames in S32_LE at 16 kHz, with nonzero samples on both channels, and restored the display and Ready LED afterward.
 
 == Supervised power sweep
 
@@ -65,7 +122,9 @@ image::test-power-sweep.png[Adjacent sweep blocks and receive-traced test,align=
 
 * *Job completion:* No signal reliably proves physical rest. Preserve the reported-100% and 90-second silence-assumption rules. Compare bounded traces and audio with attended stops before changing them; never auto-advance on silence. The current `FF FF FF FF` candidate and test procedure are in `documentation/doing-debugging.adoc`.
 * *Trace completeness:* Repeat a representative roughly 33-minute job with the current streamed trace. Verify the artifact is complete, not just the retained head/tail; record its size and check the completeness flag. The previous 2,018-second trace was truncated. Confirm the 4 MiB cap leaves headroom or adjust it before treating long-job traces as complete.
-* *Pi-local capture:* Check microphone and OS support without installing packages or changing the Pi. Keep iPhone recording available. Before enabling HAT capture, verify original Zero W ARMv6/32-bit support, GPIO/SPI allocation, power draw, capture quality, and coexistence with an NFC reader.
+* *HAT display:* Keep rendering tests hardware-independent, then add the Rust SPI/GPIO transport behind an explicit hardware interface. Verify a static color frame before displaying live state.
+* *HAT playback:* After display transport works, expose the WM8960 ALSA playback device only. Start with a generated beep, then play a checked-in prerecorded ``Laser about to start`` WAV. Voice must be a prompt, never an authorization.
+* *Pi-local capture:* The stock WM8960 overlay and both HAT microphone channels now work in a two-second isolated container test on the original Zero W. Add the overlay persistently only with an idle Pi and an attended reboot, then define bounded recording retention and attempt correlation before exposing capture from the laser service. Keep iPhone recording available until that path is validated.
 * *Audio end estimate:* Compare audio markers, receive traces, and attended physical stops across repeated short non-marking frames and representative material runs. Quantify timing offsets, missed detections, and false activity before evaluating any change to the 90-second margin. See <<adr-027-audio-end-detection,ADR-027>> and <<adr-028-distributed-audio-analysis,ADR-028>>.
 * *Vector jobs:* The K6 driver remains raster-only. Do not infer support from reserved fields.
 ifdef::single-page[]
