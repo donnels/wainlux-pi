@@ -5,6 +5,11 @@ import mcp_server
 
 
 class McpReadOnlyTests(unittest.TestCase):
+    def test_get_power_delegates_without_mutating_hardware(self):
+        with patch.object(mcp_server, "api_request", return_value={"available": False}) as mock:
+            self.assertEqual(mcp_server.get_power(), {"available": False})
+        mock.assert_called_once_with("/api/power")
+
     def test_get_updates_validates_bounds_and_attaches_state(self):
         with self.assertRaises(ValueError):
             mcp_server.get_updates(cursor=-1)
@@ -90,16 +95,18 @@ class McpReadOnlyTests(unittest.TestCase):
             mcp_server.test_hat_led("purple")
         with patch.object(mcp_server, "api_request", return_value={"accepted": True}) as mock:
             mcp_server.test_hat_display()
-            mcp_server.test_hat_led("amber")
+            mcp_server.test_hat_led("blue")
             mcp_server.test_hat_microphone()
             mcp_server.test_hat_audio_output()
+            mcp_server.get_hat_test_feedback()
         self.assertEqual(
             mock.call_args_list,
             [
                 call("/api/hat/display-test", {}),
-                call("/api/hat/led-test", {"color": "amber"}),
+                call("/api/hat/led-test", {"color": "blue"}),
                 call("/api/hat/microphone-test", {}),
                 call("/api/hat/audio-test", {}),
+                call("/api/hat/feedback"),
             ],
         )
 

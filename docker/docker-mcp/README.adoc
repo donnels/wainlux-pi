@@ -9,6 +9,7 @@ Temporary HIGH findings are accepted for this trusted-network use only, through 
 Tools exposed:
 
 * `get_machine`: current machine profile.
+* `get_power`: read-only UPS Lite CW2015/MAX17040 battery telemetry, including detected gauge, or an explicit unavailable state.
 * `list_materials`: configured pieces, backings and settings.
 * `list_templates`: declared card templates.
 * `preview_job`: calls `POST /api/jobs/preview` and returns layout/stage geometry only.
@@ -18,11 +19,12 @@ Tools exposed:
 * `get_job_trace_tail`: returns a bounded window from the end of the retained trace for one completed job.
 * `get_audio_analysis`: returns analyzer availability and the latest timing/report metadata event for an attempt. It never returns audio bytes or report HTML.
 * `test_hat_display`: shows a bounded four-second display diagnostic.
-* `test_hat_led`: holds one explicit `red`, `green`, `amber`, `blue` or `off` LED state for four seconds.
+* `test_hat_led`: holds one explicit `red`, `green`, `blue` or `off` LED state for four seconds.
 * `test_hat_microphone`: records a bounded two-second HAT microphone sample and reports the service result.
 * `test_hat_audio_output`: requests the explicitly gated short speaker test.
+* `get_hat_test_feedback`: lists operator-recorded Pi/HAT diagnostic results and comments.
 
-The inspection and preview tools are read-only. The four `test_hat_*` tools intentionally exercise physical HAT diagnostics but cannot open or command the laser: the Pi API refuses every HAT test while laser work is planned, running or awaiting a verdict. `HAT_AUDIO_OUTPUT` remains disabled until audible speaker output is verified. There is no push-notification path in this integration; `get_updates` is cursor polling. No MCP tool can create a review, plan, run, stop, or record a verdict.
+The inspection and preview tools are read-only. The four `test_hat_*` tools intentionally exercise physical HAT diagnostics and therefore are mutating relative to the HAT, but cannot open or command the laser: the Pi API refuses every HAT test while laser work is planned, running or awaiting a verdict. `HAT_AUDIO_OUTPUT` remains disabled until audible speaker output is verified. There is no push-notification path in this integration; `get_updates` is cursor polling. No MCP tool can create a review, plan, run, stop, or record a verdict.
 
 For log review, start with `get_job_toc` and use the returned attempt ID with the trace head or tail tool. These tools request bounded server-side windows, not the full audit log. Each trace call returns at most 100 events and reports whether capture was truncated. Raster payload events appear only when explicitly enabled for a run; they can reveal the burned image or QR data.
 
@@ -37,7 +39,7 @@ Build the MCP and analyzer images with `scripts/build_support_containers.sh`. Fo
 docker compose -f docker/docker-mcp/compose.yaml up -d
 ----
 
-For a Deck-hosted service, set `LASER_API_BASE_URL=http://PI-HOST:8081` and `MCP_BIND_ADDRESS=127.0.0.1` in the Compose environment. The workspace's `.vscode/mcp.json` connects to `http://127.0.0.1:8082/mcp`.
+For a Deck-hosted service, set `LASER_API_BASE_URL=http://PI-HOST:8081`. The Compose default publishes MCP on `127.0.0.1:8082`; a non-loopback bind must be explicit. The workspace's `.vscode/mcp.json` connects to `http://127.0.0.1:8082/mcp`.
 
 The host bind is port 8082. Neither the MCP service nor the Rust API authenticates clients; keep them on a trusted network and restrict non-loopback binds with firewall/TLS controls.
 

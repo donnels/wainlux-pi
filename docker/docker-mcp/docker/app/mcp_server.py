@@ -54,6 +54,11 @@ def get_machine() -> dict[str, Any]:
     """Return the connected service's machine profile and accepted settings."""
     return api_request("/api/machine")
 
+@mcp.tool()
+def get_power() -> dict[str, Any]:
+    """Return read-only UPS Lite battery telemetry or an explicit unavailable state."""
+    return api_request("/api/power")
+
 
 @mcp.tool()
 def list_materials() -> list[dict[str, Any]]:
@@ -169,9 +174,9 @@ def test_hat_display() -> dict[str, Any]:
 
 @mcp.tool()
 def test_hat_led(color: str) -> dict[str, Any]:
-    """Hold one RGB LED color for four seconds; color: red, green, amber, blue or off."""
-    if color not in {"red", "green", "amber", "blue", "off"}:
-        raise ValueError("color must be red, green, amber, blue, or off")
+    """Hold one RGB LED color for four seconds; color: red, green, blue or off."""
+    if color not in {"red", "green", "blue", "off"}:
+        raise ValueError("color must be red, green, blue, or off")
     return api_request("/api/hat/led-test", {"color": color})
 
 
@@ -185,6 +190,11 @@ def test_hat_microphone() -> dict[str, Any]:
 def test_hat_audio_output() -> dict[str, Any]:
     """Show LISTEN NOW and attempt one short speaker tone when output is explicitly enabled."""
     return api_request("/api/hat/audio-test", {})
+
+@mcp.tool()
+def get_hat_test_feedback() -> list[dict[str, Any]]:
+    """List operator-recorded Pi/HAT diagnostic results and comments."""
+    return api_request("/api/hat/feedback")
 
 
 if __name__ == "__main__":
