@@ -513,6 +513,45 @@
       "references": [
         {
           "kind": "image",
+          "source": "README.asciidoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/draft-cardholder.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "README.asciidoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/draft-lasermount-v2.2.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "README.asciidoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/draft-pi-ups-cam-mount.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
           "source": "documentation/images/README.adoc"
         },
         {
@@ -1576,6 +1615,45 @@
       "references": [
         {
           "kind": "image",
+          "source": "README.asciidoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/draft-cardholder.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "README.asciidoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/draft-lasermount-v2.2.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "README.asciidoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/draft-pi-ups-cam-mount.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
           "source": "documentation/images/README.adoc"
         },
         {
@@ -2168,7 +2246,7 @@
       "target": "scripts/README.adoc"
     }
   ],
-  "edge_count": 394,
+  "edge_count": 400,
   "edges": [
     {
       "conditions": [
@@ -2225,56 +2303,56 @@
     {
       "conditions": [],
       "kind": "include",
-      "line": 171,
+      "line": 190,
       "source": "README.asciidoc",
       "target": "documentation/README.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 172,
+      "line": 191,
       "source": "README.asciidoc",
       "target": "docker/README.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 173,
+      "line": 192,
       "source": "README.asciidoc",
       "target": "scripts/README.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 174,
+      "line": 193,
       "source": "README.asciidoc",
       "target": "cli/README.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 175,
+      "line": 194,
       "source": "README.asciidoc",
       "target": "DEVELOPMENT.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 177,
+      "line": 196,
       "source": "README.asciidoc",
       "target": "CLEAN_ROOM.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 181,
+      "line": 200,
       "source": "README.asciidoc",
       "target": "documentation/includes/include-glossary.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 184,
+      "line": 203,
       "source": "README.asciidoc",
       "target": "documentation/includes/include-license.adoc"
     },
@@ -2297,35 +2375,56 @@
     {
       "conditions": [],
       "kind": "image",
-      "line": 146,
+      "line": 90,
+      "source": "README.asciidoc",
+      "target": "documentation/images/draft-lasermount-v2.2.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 95,
+      "source": "README.asciidoc",
+      "target": "documentation/images/draft-cardholder.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 100,
+      "source": "README.asciidoc",
+      "target": "documentation/images/draft-pi-ups-cam-mount.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 165,
       "source": "README.asciidoc",
       "target": "documentation/images/arch-ctx.png"
     },
     {
       "conditions": [],
       "kind": "image",
-      "line": 149,
+      "line": 168,
       "source": "README.asciidoc",
       "target": "documentation/images/arch-cmp.png"
     },
     {
       "conditions": [],
       "kind": "image",
-      "line": 152,
+      "line": 171,
       "source": "README.asciidoc",
       "target": "documentation/images/biz-wfl-job.png"
     },
     {
       "conditions": [],
       "kind": "image",
-      "line": 155,
+      "line": 174,
       "source": "README.asciidoc",
       "target": "documentation/images/arch-dep.png"
     },
     {
       "conditions": [],
       "kind": "image",
-      "line": 158,
+      "line": 177,
       "source": "README.asciidoc",
       "target": "documentation/images/arch-dec.png"
     },
@@ -3913,26 +4012,47 @@
       "kind": "image",
       "line": 290,
       "source": "documentation/images/README.adoc",
-      "target": "documentation/images/laser-symbol.png"
+      "target": "documentation/images/draft-cardholder.png"
     },
     {
       "conditions": [],
       "kind": "image",
       "line": 295,
       "source": "documentation/images/README.adoc",
-      "target": "documentation/images/spare-power-bpmn.png"
+      "target": "documentation/images/draft-lasermount-v2.2.png"
     },
     {
       "conditions": [],
       "kind": "image",
       "line": 300,
       "source": "documentation/images/README.adoc",
-      "target": "documentation/images/spare-power-sequence.png"
+      "target": "documentation/images/draft-pi-ups-cam-mount.png"
     },
     {
       "conditions": [],
       "kind": "image",
       "line": 305,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/laser-symbol.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 310,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/spare-power-bpmn.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 315,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/spare-power-sequence.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 320,
       "source": "documentation/images/README.adoc",
       "target": "documentation/images/spare-power-state.png"
     },
@@ -5054,7 +5174,7 @@
   "include_cycles": [],
   "missing_targets": [],
   "multiple_include_paths": [],
-  "node_count": 218,
+  "node_count": 221,
   "nodes": [
     "CLEAN_ROOM.adoc",
     "DEVELOPMENT.adoc",
@@ -5167,6 +5287,9 @@
     "documentation/images/doc-structure.plantuml",
     "documentation/images/doc-structure.png",
     "documentation/images/doc-structure.svg",
+    "documentation/images/draft-cardholder.png",
+    "documentation/images/draft-lasermount-v2.2.png",
+    "documentation/images/draft-pi-ups-cam-mount.png",
     "documentation/images/hw-cyd-28-tft.jpg",
     "documentation/images/hw-nfc-reader-hw147-back.jpg",
     "documentation/images/hw-nfc-reader-hw147-front.jpg",

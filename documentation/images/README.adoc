@@ -283,6 +283,21 @@ image::doc-hierarchy.png[Documentation include hierarchy,align=center,width=80%]
 image::doc-structure.png[Documentation dependency graph,align=center,width=80%]
 == Other
 
+[[image-draft-cardholder]]
+=== Draft cardholder
+
+.Draft cardholder
+image::draft-cardholder.png[Draft cardholder,align=center,width=80%]
+[[image-draft-lasermount-v2-2]]
+=== Draft lasermount v2.2
+
+.Draft lasermount v2.2
+image::draft-lasermount-v2.2.png[Draft lasermount v2.2,align=center,width=80%]
+[[image-draft-pi-ups-cam-mount]]
+=== Draft pi ups cam mount
+
+.Draft pi ups cam mount
+image::draft-pi-ups-cam-mount.png[Draft pi ups cam mount,align=center,width=80%]
 [[image-laser-symbol]]
 === Laser symbol
 

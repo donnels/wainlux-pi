@@ -82,6 +82,25 @@ It is not affiliated with or endorsed by Wainlux.
 
 The Rust service serves the operator UI and API on port 8081, reviews card jobs, and controls the K6 over USB serial. See <<api-contract>> for the API and <<build-and-test-the-rust-service>> for deployment. The <<cli-client>> only submits Wi-Fi, GitHub recovery and vCard content for operator review; the Pi generates all card rasters.
 
+== Rig Drafts
+
+These are physical-work drafts by Sean Donnellan. They are shown as ideas, not qualified safety, manufacturing or production fixtures.
+
+.DRAFT — K6 baseplate and mounting tabs, V2.2
+image::draft-lasermount-v2.2.png[DRAFT K6 laser baseplate and mount,align=center,width=420]
+
+link:https://github.com/donnels/openscad-examples/blob/main/openscad/laserRig/laserMount.scad[laserMount.scad source]
+
+.DRAFT — card holder for repeatable NFC card placement
+image::draft-cardholder.png[DRAFT NFC card holder,align=center,width=420]
+
+link:https://github.com/donnels/openscad-examples/blob/main/openscad/laserRig/cardholder.scad[cardholder.scad source]
+
+.DRAFT — Pi, UPS Lite and camera mounting plate
+image::draft-pi-ups-cam-mount.png[DRAFT Pi UPS and camera mount,align=center,width=420]
+
+link:https://github.com/donnels/openscad-examples/blob/main/openscad/laserRig/upsmountpluscam.scad[upsmountpluscam.scad source]
+
 [[clean-room-statement]]
 === Clean-Room Statement
 

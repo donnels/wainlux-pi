@@ -170,6 +170,9 @@ package "repository" {
       rectangle "doc-structure.plantuml" as n_b2e90b3ceeef_documentation_images_doc_str <<source>> #dfe7ef
       rectangle "doc-structure.png" as n_b2e9d1a78aaa_documentation_images_doc_str <<source>> #ffd79a
       rectangle "doc-structure.svg" as n_e8d38cc9d58d_documentation_images_doc_str <<source>> #dfe7ef
+      rectangle "draft-cardholder.png" as n_d8ad135f60de_documentation_images_draft_c <<source>> #ffd79a
+      rectangle "draft-lasermount-v2.2.png" as n_4126a74e52c2_documentation_images_draft_l <<source>> #ffd79a
+      rectangle "draft-pi-ups-cam-mount.png" as n_358db5442ee0_documentation_images_draft_p <<source>> #ffd79a
       rectangle "hw-cyd-28-tft.jpg" as n_79a05e566fc0_documentation_images_hw_cyd_ <<source>> #ffd79a
       rectangle "hw-nfc-reader-hw147-back.jpg" as n_daa03997bd33_documentation_images_hw_nfc_ <<source>> #ffd79a
       rectangle "hw-nfc-reader-hw147-front.jpg" as n_af50b49587d8_documentation_images_hw_nfc_ <<source>> #ffd79a
@@ -295,6 +298,9 @@ package "repository" {
   n_9a11a64d2e9c_README_asciidoc ..> n_d37bd386d50a_documentation_images_arch_de <<image_ref>> : image-ref
   n_9a11a64d2e9c_README_asciidoc ..> n_52855563ab8b_documentation_images_biz_wfl <<image_ref>> : image-ref
   n_9a11a64d2e9c_README_asciidoc ..> n_6dd0a43c0295_documentation_images_capt_k6 <<image_ref>> : image-ref
+  n_9a11a64d2e9c_README_asciidoc ..> n_d8ad135f60de_documentation_images_draft_c <<image_ref>> : image-ref
+  n_9a11a64d2e9c_README_asciidoc ..> n_4126a74e52c2_documentation_images_draft_l <<image_ref>> : image-ref
+  n_9a11a64d2e9c_README_asciidoc ..> n_358db5442ee0_documentation_images_draft_p <<image_ref>> : image-ref
   n_9a11a64d2e9c_README_asciidoc --> n_76ce5e8594ff_documentation_includes_inclu <<doc_include>> : include
   n_9a11a64d2e9c_README_asciidoc --> n_87743ad3db97_documentation_includes_inclu <<doc_include>> : include
   n_9a11a64d2e9c_README_asciidoc --> n_1d14235425e6_documentation_includes_inclu <<doc_include>> : include
@@ -467,6 +473,9 @@ package "repository" {
   n_984c71a01f90_documentation_images_README_ ..> n_176a09188823_documentation_images_doc_doc <<image_ref>> : image-ref
   n_984c71a01f90_documentation_images_README_ ..> n_33fd3d3f8ddf_documentation_images_doc_hie <<image_ref>> : image-ref
   n_984c71a01f90_documentation_images_README_ ..> n_b2e9d1a78aaa_documentation_images_doc_str <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_d8ad135f60de_documentation_images_draft_c <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_4126a74e52c2_documentation_images_draft_l <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_358db5442ee0_documentation_images_draft_p <<image_ref>> : image-ref
   n_984c71a01f90_documentation_images_README_ ..> n_79a05e566fc0_documentation_images_hw_cyd_ <<image_ref>> : image-ref
   n_984c71a01f90_documentation_images_README_ ..> n_daa03997bd33_documentation_images_hw_nfc_ <<image_ref>> : image-ref
   n_984c71a01f90_documentation_images_README_ ..> n_af50b49587d8_documentation_images_hw_nfc_ <<image_ref>> : image-ref
