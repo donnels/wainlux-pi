@@ -36,9 +36,14 @@ PASSED=0
 FAILED=0
 SKIPPED=0
 
-# Find all .adoc and .asciidoc files
+# Find tracked and unignored .adoc and .asciidoc files. Ignored local review
+# notes must not affect the publication build.
 DOCS=()
-while IFS= read -r doc; do DOCS[${#DOCS[@]}]="$doc"; done < <(find "${PROJECT_ROOT}" \( -name .git -o -name .venv -o -name docs -o -name backup -o -name history \) -prune -o -type f \( -name "*.adoc" -o -name "*.asciidoc" \) -print | sort)
+while IFS= read -r -d '' rel_doc; do
+  if [[ "$rel_doc" == *.adoc || "$rel_doc" == *.asciidoc ]]; then
+    DOCS[${#DOCS[@]}]="${PROJECT_ROOT}/${rel_doc}"
+  fi
+done < <(git -C "${PROJECT_ROOT}" ls-files -z --cached --others --exclude-standard | sort -z)
 
 echo "Found ${#DOCS[@]} AsciiDoc files"
 echo

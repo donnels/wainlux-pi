@@ -154,6 +154,7 @@ package "repository" {
       rectangle "capt-20260127-124223.jpg" as n_10bfe4235118_documentation_images_capt_20 <<source>> #ffd79a
       rectangle "capt-20260127-124337.jpg" as n_55cbd469c8a2_documentation_images_capt_20 <<source>> #ffd79a
       rectangle "capt-2426611769506763096.jpg" as n_4964babd2b88_documentation_images_capt_24 <<source>> #ffd79a
+      rectangle "capt-k6-pi-rig.jpeg" as n_6dd0a43c0295_documentation_images_capt_k6 <<source>> #dfe7ef
       rectangle "capt-recovery-qr.png" as n_9bf3c56a9007_documentation_images_capt_re <<source>> #ffd79a
       rectangle "capt-ui-simulator.png" as n_46d17fb5c0ac_documentation_images_capt_ui <<source>> #ffd79a
       rectangle "doc-container-promotion.plantuml" as n_fbafa39abc05_documentation_images_doc_con <<source>> #dfe7ef
@@ -292,6 +293,7 @@ package "repository" {
   n_9a11a64d2e9c_README_asciidoc ..> n_19ff07dae023_documentation_images_arch_de <<image_ref>> : image-ref
   n_9a11a64d2e9c_README_asciidoc ..> n_d37bd386d50a_documentation_images_arch_de <<image_ref>> : image-ref
   n_9a11a64d2e9c_README_asciidoc ..> n_52855563ab8b_documentation_images_biz_wfl <<image_ref>> : image-ref
+  n_9a11a64d2e9c_README_asciidoc ..> n_6dd0a43c0295_documentation_images_capt_k6 <<image_ref>> : image-ref
   n_9a11a64d2e9c_README_asciidoc --> n_76ce5e8594ff_documentation_includes_inclu <<doc_include>> : include
   n_9a11a64d2e9c_README_asciidoc --> n_87743ad3db97_documentation_includes_inclu <<doc_include>> : include
   n_9a11a64d2e9c_README_asciidoc --> n_1d14235425e6_documentation_includes_inclu <<doc_include>> : include

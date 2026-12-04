@@ -1,4 +1,4 @@
-= WAINLUX K6 Web abstraction on Pi Zero W
+= A cheap laser, treated like a serious system
 :single-page:
 :docinfo: shared
 // Repository configuration - set these base variables to generate all URLs
@@ -35,9 +35,34 @@ ifndef::flag-book[]
 toc::[]
 endif::flag-book[]
 
-== Summary
+== The Build
 
-Source-available host software for personal, non-commercial operation of Wainlux K-series laser engravers using an independently developed protocol implementation. Project-owned material uses one non-commercial, no-AI-training license; see <<project-license>>. These restrictions are not an open-source license.
+[.lead]
+A Wainlux K6, a Pi Zero, an independently developed protocol implementation, and a review/run/inspect workflow for people who want repeatability rather than a phone-screen guess.
+
+.K6 rig: laser, Pi, HAT, UPS, camera and card workflow
+image::capt-k6-pi-rig.jpeg[Sean Donnellan's K6 Pi rig,align=center,width=720]
+
+LLMs accelerated reverse engineering, implementation and documentation, but the repeatable result comes from requirements, tests, review, observations and direction by a human.
+
+* *Working:* Rust service, browser UI, reviewed laser stages, QR/NFC card workflows, K6 serial control and iPhone audio correlation.
+* *Working with limits:* HAT display, HAT microphone capture, browser playback and UPS telemetry.
+* *Still unfinished:* HAT speaker output, authentication, MQTT, autonomous SPARE actuation and tested backup/restore.
+
+[cols="1,1,1,1",options="header"]
+|===
+| Explore the machine
+| Understand the system
+| Reproduce the build
+| Extend the pattern
+
+| <<first-card,Review/run a card>>
+| <<arch-overview,System architecture>>
+| <<build-and-test-the-rust-service,Build and test>>
+| <<next-steps,Next work>>
+|===
+
+Source-available host software for personal, non-commercial operation of Wainlux K-series laser engravers. Project-owned material uses one non-commercial, no-AI-training license; see <<project-license>>. These restrictions are not an open-source license.
 
 [NOTE]
 ====
@@ -72,7 +97,7 @@ This is an independently developed Rust implementation based on observed bytes, 
 * Use a smoke detector.
 ====
 
-== Stakeholder Requirements
+== Why This Exists
 
 .Stakeholder
 * Sean Donnellan
@@ -116,6 +141,7 @@ This is an independently developed Rust implementation based on observed bytes, 
 
 The system architecture is documented through the following diagrams:
 
+[[arch-overview]]
 .System Context
 image::arch-ctx.png[System Context Diagram,align=center,width=600]
 

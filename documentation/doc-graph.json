@@ -2116,7 +2116,7 @@
       "target": "scripts/README.adoc"
     }
   ],
-  "edge_count": 390,
+  "edge_count": 391,
   "edges": [
     {
       "conditions": [
@@ -2173,56 +2173,56 @@
     {
       "conditions": [],
       "kind": "include",
-      "line": 145,
+      "line": 171,
       "source": "README.asciidoc",
       "target": "documentation/README.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 146,
+      "line": 172,
       "source": "README.asciidoc",
       "target": "docker/README.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 147,
+      "line": 173,
       "source": "README.asciidoc",
       "target": "scripts/README.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 148,
+      "line": 174,
       "source": "README.asciidoc",
       "target": "cli/README.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 149,
+      "line": 175,
       "source": "README.asciidoc",
       "target": "DEVELOPMENT.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 151,
+      "line": 177,
       "source": "README.asciidoc",
       "target": "CLEAN_ROOM.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 155,
+      "line": 181,
       "source": "README.asciidoc",
       "target": "documentation/includes/include-glossary.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 158,
+      "line": 184,
       "source": "README.asciidoc",
       "target": "documentation/includes/include-license.adoc"
     },
@@ -2238,35 +2238,42 @@
     {
       "conditions": [],
       "kind": "image",
-      "line": 120,
+      "line": 44,
+      "source": "README.asciidoc",
+      "target": "documentation/images/capt-k6-pi-rig.jpeg"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 146,
       "source": "README.asciidoc",
       "target": "documentation/images/arch-ctx.png"
     },
     {
       "conditions": [],
       "kind": "image",
-      "line": 123,
+      "line": 149,
       "source": "README.asciidoc",
       "target": "documentation/images/arch-cmp.png"
     },
     {
       "conditions": [],
       "kind": "image",
-      "line": 126,
+      "line": 152,
       "source": "README.asciidoc",
       "target": "documentation/images/biz-wfl-job.png"
     },
     {
       "conditions": [],
       "kind": "image",
-      "line": 129,
+      "line": 155,
       "source": "README.asciidoc",
       "target": "documentation/images/arch-dep.png"
     },
     {
       "conditions": [],
       "kind": "image",
-      "line": 132,
+      "line": 158,
       "source": "README.asciidoc",
       "target": "documentation/images/arch-dec.png"
     },
@@ -4974,7 +4981,7 @@
   "include_cycles": [],
   "missing_targets": [],
   "multiple_include_paths": [],
-  "node_count": 216,
+  "node_count": 217,
   "nodes": [
     "CLEAN_ROOM.adoc",
     "DEVELOPMENT.adoc",
@@ -5071,6 +5078,7 @@
     "documentation/images/capt-20260127-124223.jpg",
     "documentation/images/capt-20260127-124337.jpg",
     "documentation/images/capt-2426611769506763096.jpg",
+    "documentation/images/capt-k6-pi-rig.jpeg",
     "documentation/images/capt-recovery-qr.png",
     "documentation/images/capt-ui-simulator.png",
     "documentation/images/doc-container-promotion.plantuml",
