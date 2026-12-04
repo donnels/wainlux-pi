@@ -239,16 +239,26 @@ image::capt-20260127-124337.jpg[Capt 20260127 124337,align=center,width=80%]
 
 .Capt 2426611769506763096
 image::capt-2426611769506763096.jpg[Capt 2426611769506763096,align=center,width=80%]
+[[image-capt-k6-pi-rig]]
+=== Capt k6 pi rig
+
+.Capt k6 pi rig
+image::capt-k6-pi-rig.jpeg[Capt k6 pi rig,align=center,width=80%]
 [[image-capt-recovery-qr]]
 === Capt recovery qr
 
 .Capt recovery qr
 image::capt-recovery-qr.png[Capt recovery qr,align=center,width=80%]
-[[image-capt-ui-simulator]]
-=== Capt ui simulator
+[[image-capt-ui-real-idle]]
+=== Capt ui real idle
 
-.Capt ui simulator
-image::capt-ui-simulator.png[Capt ui simulator,align=center,width=80%]
+.Capt ui real idle
+image::capt-ui-real-idle.png[Capt ui real idle,align=center,width=80%]
+[[image-capt-ui-real-review]]
+=== Capt ui real review
+
+.Capt ui real review
+image::capt-ui-real-review.png[Capt ui real review,align=center,width=80%]
 == Documentation
 
 [[image-doc-container-promotion]]

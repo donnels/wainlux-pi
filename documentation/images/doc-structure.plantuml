@@ -154,9 +154,10 @@ package "repository" {
       rectangle "capt-20260127-124223.jpg" as n_10bfe4235118_documentation_images_capt_20 <<source>> #ffd79a
       rectangle "capt-20260127-124337.jpg" as n_55cbd469c8a2_documentation_images_capt_20 <<source>> #ffd79a
       rectangle "capt-2426611769506763096.jpg" as n_4964babd2b88_documentation_images_capt_24 <<source>> #ffd79a
-      rectangle "capt-k6-pi-rig.jpeg" as n_6dd0a43c0295_documentation_images_capt_k6 <<source>> #dfe7ef
+      rectangle "capt-k6-pi-rig.jpeg" as n_6dd0a43c0295_documentation_images_capt_k6 <<source>> #ffd79a
       rectangle "capt-recovery-qr.png" as n_9bf3c56a9007_documentation_images_capt_re <<source>> #ffd79a
-      rectangle "capt-ui-simulator.png" as n_46d17fb5c0ac_documentation_images_capt_ui <<source>> #ffd79a
+      rectangle "capt-ui-real-idle.png" as n_a397df268ccf_documentation_images_capt_ui <<source>> #ffd79a
+      rectangle "capt-ui-real-review.png" as n_fd8714ff0be5_documentation_images_capt_ui <<source>> #ffd79a
       rectangle "doc-container-promotion.plantuml" as n_fbafa39abc05_documentation_images_doc_con <<source>> #dfe7ef
       rectangle "doc-container-promotion.png" as n_cd6ad7142dc9_documentation_images_doc_con <<source>> #ffd79a
       rectangle "doc-container-promotion.svg" as n_429428a729d4_documentation_images_doc_con <<source>> #dfe7ef
@@ -378,7 +379,8 @@ package "repository" {
   n_882c881866a8_documentation_README_adoc ..> n_6b08ceeaf43f_documentation_images_app_rus <<image_ref>> : image-ref
   n_882c881866a8_documentation_README_adoc ..> n_8b40eb9ae347_documentation_images_app_top <<image_ref>> : image-ref
   n_882c881866a8_documentation_README_adoc ..> n_9ce732c10143_documentation_images_arch_ct <<image_ref>> : image-ref
-  n_882c881866a8_documentation_README_adoc ..> n_46d17fb5c0ac_documentation_images_capt_ui <<image_ref>> : image-ref
+  n_882c881866a8_documentation_README_adoc ..> n_a397df268ccf_documentation_images_capt_ui <<image_ref>> : image-ref
+  n_882c881866a8_documentation_README_adoc ..> n_fd8714ff0be5_documentation_images_capt_ui <<image_ref>> : image-ref
   n_882c881866a8_documentation_README_adoc ..> n_1b141e1dd8d5_documentation_images_test_au <<image_ref>> : image-ref
   n_882c881866a8_documentation_README_adoc ..> n_1925460570d4_documentation_images_test_ca <<image_ref>> : image-ref
   n_882c881866a8_documentation_README_adoc ..> n_141768dbf56b_documentation_images_test_ca <<image_ref>> : image-ref
@@ -457,8 +459,10 @@ package "repository" {
   n_984c71a01f90_documentation_images_README_ ..> n_10bfe4235118_documentation_images_capt_20 <<image_ref>> : image-ref
   n_984c71a01f90_documentation_images_README_ ..> n_55cbd469c8a2_documentation_images_capt_20 <<image_ref>> : image-ref
   n_984c71a01f90_documentation_images_README_ ..> n_4964babd2b88_documentation_images_capt_24 <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_6dd0a43c0295_documentation_images_capt_k6 <<image_ref>> : image-ref
   n_984c71a01f90_documentation_images_README_ ..> n_9bf3c56a9007_documentation_images_capt_re <<image_ref>> : image-ref
-  n_984c71a01f90_documentation_images_README_ ..> n_46d17fb5c0ac_documentation_images_capt_ui <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_a397df268ccf_documentation_images_capt_ui <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_fd8714ff0be5_documentation_images_capt_ui <<image_ref>> : image-ref
   n_984c71a01f90_documentation_images_README_ ..> n_cd6ad7142dc9_documentation_images_doc_con <<image_ref>> : image-ref
   n_984c71a01f90_documentation_images_README_ ..> n_176a09188823_documentation_images_doc_doc <<image_ref>> : image-ref
   n_984c71a01f90_documentation_images_README_ ..> n_33fd3d3f8ddf_documentation_images_doc_hie <<image_ref>> : image-ref

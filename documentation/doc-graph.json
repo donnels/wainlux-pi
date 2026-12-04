@@ -435,6 +435,19 @@
       "references": [
         {
           "kind": "image",
+          "source": "README.asciidoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/capt-k6-pi-rig.jpeg"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
           "source": "documentation/images/README.adoc"
         },
         {
@@ -455,7 +468,20 @@
           "source": "documentation/images/README.adoc"
         }
       ],
-      "target": "documentation/images/capt-ui-simulator.png"
+      "target": "documentation/images/capt-ui-real-idle.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/capt-ui-real-review.png"
     },
     {
       "references": [
@@ -1472,6 +1498,19 @@
       "references": [
         {
           "kind": "image",
+          "source": "README.asciidoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/capt-k6-pi-rig.jpeg"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
           "source": "documentation/images/README.adoc"
         },
         {
@@ -1492,7 +1531,20 @@
           "source": "documentation/images/README.adoc"
         }
       ],
-      "target": "documentation/images/capt-ui-simulator.png"
+      "target": "documentation/images/capt-ui-real-idle.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/capt-ui-real-review.png"
     },
     {
       "references": [
@@ -2116,7 +2168,7 @@
       "target": "scripts/README.adoc"
     }
   ],
-  "edge_count": 391,
+  "edge_count": 394,
   "edges": [
     {
       "conditions": [
@@ -2866,105 +2918,105 @@
     {
       "conditions": [],
       "kind": "include",
-      "line": 69,
+      "line": 72,
       "source": "documentation/README.adoc",
       "target": "documentation/GETTING_STARTED.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 71,
+      "line": 74,
       "source": "documentation/README.adoc",
       "target": "documentation/software-design.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 74,
+      "line": 77,
       "source": "documentation/README.adoc",
       "target": "documentation/documentation-map.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 76,
+      "line": 79,
       "source": "documentation/README.adoc",
       "target": "documentation/doc-structure.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 79,
+      "line": 82,
       "source": "documentation/README.adoc",
       "target": "pi-health/README.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 82,
+      "line": 85,
       "source": "documentation/README.adoc",
       "target": "documentation/reference-k6_protocol.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 84,
+      "line": 87,
       "source": "documentation/README.adoc",
       "target": "documentation/unverified-protocol-experiments.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 87,
+      "line": 90,
       "source": "documentation/README.adoc",
       "target": "documentation/hardware-observations.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 89,
+      "line": 92,
       "source": "documentation/README.adoc",
       "target": "documentation/spare-enterprise-context.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 91,
+      "line": 94,
       "source": "documentation/README.adoc",
       "target": "documentation/nfc-cards.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 94,
+      "line": 97,
       "source": "documentation/README.adoc",
       "target": "documentation/doing-debugging.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 97,
+      "line": 100,
       "source": "documentation/README.adoc",
       "target": "documentation/next-steps.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 101,
+      "line": 104,
       "source": "documentation/README.adoc",
       "target": "documentation/ADR/README.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 105,
+      "line": 108,
       "source": "documentation/README.adoc",
       "target": "documentation/REQ/README.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 109,
+      "line": 112,
       "source": "documentation/README.adoc",
       "target": "documentation/images/README.adoc"
     },
@@ -2994,61 +3046,68 @@
       "kind": "image",
       "line": 37,
       "source": "documentation/README.adoc",
-      "target": "documentation/images/capt-ui-simulator.png"
+      "target": "documentation/images/capt-ui-real-idle.png"
     },
     {
       "conditions": [],
       "kind": "image",
-      "line": 46,
+      "line": 40,
       "source": "documentation/README.adoc",
-      "target": "documentation/images/arch-ctx.png"
+      "target": "documentation/images/capt-ui-real-review.png"
     },
     {
       "conditions": [],
       "kind": "image",
       "line": 49,
       "source": "documentation/README.adoc",
-      "target": "documentation/images/app-rust.png"
+      "target": "documentation/images/arch-ctx.png"
     },
     {
       "conditions": [],
       "kind": "image",
       "line": 52,
       "source": "documentation/README.adoc",
-      "target": "documentation/images/app-topo.png"
+      "target": "documentation/images/app-rust.png"
     },
     {
       "conditions": [],
       "kind": "image",
       "line": 55,
       "source": "documentation/README.adoc",
-      "target": "documentation/images/test-seq-stage.png"
+      "target": "documentation/images/app-topo.png"
     },
     {
       "conditions": [],
       "kind": "image",
       "line": 58,
       "source": "documentation/README.adoc",
-      "target": "documentation/images/app-api.png"
+      "target": "documentation/images/test-seq-stage.png"
     },
     {
       "conditions": [],
       "kind": "image",
       "line": 61,
       "source": "documentation/README.adoc",
-      "target": "documentation/images/test-seq-audio.png"
+      "target": "documentation/images/app-api.png"
     },
     {
       "conditions": [],
       "kind": "image",
       "line": 64,
       "source": "documentation/README.adoc",
-      "target": "documentation/images/test-audio.png"
+      "target": "documentation/images/test-seq-audio.png"
     },
     {
       "conditions": [],
       "kind": "image",
       "line": 67,
+      "source": "documentation/README.adoc",
+      "target": "documentation/images/test-audio.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 70,
       "source": "documentation/README.adoc",
       "target": "documentation/images/test-seq-ghidra.png"
     },
@@ -3798,68 +3857,82 @@
       "kind": "image",
       "line": 246,
       "source": "documentation/images/README.adoc",
-      "target": "documentation/images/capt-recovery-qr.png"
+      "target": "documentation/images/capt-k6-pi-rig.jpeg"
     },
     {
       "conditions": [],
       "kind": "image",
       "line": 251,
       "source": "documentation/images/README.adoc",
-      "target": "documentation/images/capt-ui-simulator.png"
+      "target": "documentation/images/capt-recovery-qr.png"
     },
     {
       "conditions": [],
       "kind": "image",
-      "line": 258,
+      "line": 256,
       "source": "documentation/images/README.adoc",
-      "target": "documentation/images/doc-container-promotion.png"
+      "target": "documentation/images/capt-ui-real-idle.png"
     },
     {
       "conditions": [],
       "kind": "image",
-      "line": 263,
+      "line": 261,
       "source": "documentation/images/README.adoc",
-      "target": "documentation/images/doc-docker-dir-structure.png"
+      "target": "documentation/images/capt-ui-real-review.png"
     },
     {
       "conditions": [],
       "kind": "image",
       "line": 268,
       "source": "documentation/images/README.adoc",
-      "target": "documentation/images/doc-hierarchy.png"
+      "target": "documentation/images/doc-container-promotion.png"
     },
     {
       "conditions": [],
       "kind": "image",
       "line": 273,
       "source": "documentation/images/README.adoc",
+      "target": "documentation/images/doc-docker-dir-structure.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 278,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/doc-hierarchy.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 283,
+      "source": "documentation/images/README.adoc",
       "target": "documentation/images/doc-structure.png"
-    },
-    {
-      "conditions": [],
-      "kind": "image",
-      "line": 280,
-      "source": "documentation/images/README.adoc",
-      "target": "documentation/images/laser-symbol.png"
-    },
-    {
-      "conditions": [],
-      "kind": "image",
-      "line": 285,
-      "source": "documentation/images/README.adoc",
-      "target": "documentation/images/spare-power-bpmn.png"
     },
     {
       "conditions": [],
       "kind": "image",
       "line": 290,
       "source": "documentation/images/README.adoc",
-      "target": "documentation/images/spare-power-sequence.png"
+      "target": "documentation/images/laser-symbol.png"
     },
     {
       "conditions": [],
       "kind": "image",
       "line": 295,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/spare-power-bpmn.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 300,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/spare-power-sequence.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 305,
       "source": "documentation/images/README.adoc",
       "target": "documentation/images/spare-power-state.png"
     },
@@ -4981,7 +5054,7 @@
   "include_cycles": [],
   "missing_targets": [],
   "multiple_include_paths": [],
-  "node_count": 217,
+  "node_count": 218,
   "nodes": [
     "CLEAN_ROOM.adoc",
     "DEVELOPMENT.adoc",
@@ -5080,7 +5153,8 @@
     "documentation/images/capt-2426611769506763096.jpg",
     "documentation/images/capt-k6-pi-rig.jpeg",
     "documentation/images/capt-recovery-qr.png",
-    "documentation/images/capt-ui-simulator.png",
+    "documentation/images/capt-ui-real-idle.png",
+    "documentation/images/capt-ui-real-review.png",
     "documentation/images/doc-container-promotion.plantuml",
     "documentation/images/doc-container-promotion.png",
     "documentation/images/doc-container-promotion.svg",

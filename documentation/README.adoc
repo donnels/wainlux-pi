@@ -33,8 +33,11 @@ image::test-card-items.png[Generic QR and optional text placement,align="center"
 .First burn the U markings on bare backing; leave the card out
 image::test-card-guide.png[U markings on bare backing without the card,align="center"]
 
-.Rust operator UI preview using synthetic input in simulator mode; no burn started
-image::capt-ui-simulator.png[Simulator card and raster preview,align="center"]
+.Real mode, firmware detected; no job or review loaded
+image::capt-ui-real-idle.png[Real-mode idle UI with K6 and battery health,align="center"]
+
+.Real mode with a synthetic reviewed recovery-card preview; no burn started
+image::capt-ui-real-review.png[Real-mode reviewed raster preview,align="center"]
 
 For a new backing, place the bare backing and start the optional markings stage first. Confirm physical rest, inspect the markings and explicitly accept or record a deviation. Only then place the card against those marks and acknowledge placement. Edit content in the primary form and positions under Layout and sizing; Review output requests the Pi's exact raster. A repeat card can reuse the same markings without burning them again. For a second side, inspect and accept the first side, confirm rest, flip the card into the same guide, confirm placement and start that stage separately. No verdict starts the next stage.
 
