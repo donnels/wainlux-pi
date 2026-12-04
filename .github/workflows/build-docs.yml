@@ -15,6 +15,7 @@ on:
       - 'scripts/README.adoc'
       - 'scripts/generate_diagrams.sh'
       - 'scripts/generate_image_index.sh'
+      - 'scripts/check_documentation_graph.py'
       - 'scripts/test_docs.sh'
       - 'scripts/build_docs.sh'
       - 'scripts/build_support_containers.sh'
@@ -33,6 +34,9 @@ on:
       - 'docker/docker-trivy/**'
       - 'docker/docker-wainlux-rs/docker/app/api.adoc'
       - 'docker/docker-wainlux-rs/docker/app/openapi.yaml'
+      - 'pi-health/README.adoc'
+      - 'documentation/doc-graph.json'
+      - 'documentation/images/doc-structure.*'
       - '.github/workflows/build-docs.yml'
   pull_request:
     branches: [main]

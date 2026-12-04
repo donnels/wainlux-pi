@@ -8,7 +8,14 @@ on:
       - 'docker/docker-rust-toolchain/**'
       - 'docker/docker-trivy/**'
       - 'cli/**'
+      - 'pi-health/**'
       - 'scripts/build_laser.sh'
+      - 'scripts/build_pi_health.sh'
+      - 'scripts/build_spare.sh'
+      - 'scripts/install_pi_power_health.sh'
+      - 'scripts/install_spare.sh'
+      - 'scripts/rollback_spare.sh'
+      - 'scripts/test_spare_profiles.sh'
       - 'scripts/build_local_container.sh'
       - 'scripts/update_container_image.sh'
       - 'scripts/update_container_images.sh'
@@ -23,7 +30,14 @@ on:
       - 'docker/docker-rust-toolchain/**'
       - 'docker/docker-trivy/**'
       - 'cli/**'
+      - 'pi-health/**'
       - 'scripts/build_laser.sh'
+      - 'scripts/build_pi_health.sh'
+      - 'scripts/build_spare.sh'
+      - 'scripts/install_pi_power_health.sh'
+      - 'scripts/install_spare.sh'
+      - 'scripts/rollback_spare.sh'
+      - 'scripts/test_spare_profiles.sh'
       - 'scripts/build_local_container.sh'
       - 'scripts/update_container_image.sh'
       - 'scripts/update_container_images.sh'
@@ -50,6 +64,9 @@ jobs:
 
       - name: Run Rust tests and build the local ARMv6 image
         run: ./scripts/build_laser.sh
+
+      - name: Run SPARE tests and build Pi 32/64-bit images
+        run: ./scripts/build_spare.sh
 
       - name: Scan and promote ARMv6 candidate
         run: ./scripts/update_container_image.sh --allow-findings laser-app
