@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 import sys
 import tempfile
 from collections import Counter, defaultdict
@@ -37,8 +38,24 @@ def relative(path: Path) -> str:
 
 
 def discover() -> list[Path]:
+    result = subprocess.run(
+        [
+            "git",
+            "ls-files",
+            "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
+        ],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+    )
     discovered = []
-    for path in ROOT.rglob("*"):
+    for raw in result.stdout.split(b"\0"):
+        if not raw:
+            continue
+        path = (ROOT / raw.decode("utf-8")).resolve()
         if not path.is_file() or any(part in IGNORED_DIRS for part in path.parts):
             continue
         if path.suffix.lower() in SOURCE_SUFFIXES or (
@@ -46,7 +63,7 @@ def discover() -> list[Path]:
             and "documentation" in path.parts
             and "images" in path.parts
         ):
-            discovered.append(path.resolve())
+            discovered.append(path)
     return sorted(discovered)
 
 
