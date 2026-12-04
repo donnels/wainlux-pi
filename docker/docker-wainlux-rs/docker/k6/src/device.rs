@@ -216,10 +216,8 @@ impl<P: Port> Device<P> {
         Ok(())
     }
 
-    /// STOP, then VERSION. Proves the laser talks. No motion.
-    pub fn version(&mut self) -> Result<(u8, u8, u8)> {
-        self.send(&p::STOP)?;
-        sleep(Duration::from_millis(200));
+    /// VERSION query only. Does not stop or move the machine.
+    pub fn probe_version(&mut self) -> Result<(u8, u8, u8)> {
         self.drain()?;
         self.send(&p::VERSION)?;
         let mut v = Vec::new();
@@ -234,6 +232,13 @@ impl<P: Port> Device<P> {
             return Err(Error::Timeout("VERSION"));
         }
         Ok((v[0], v[1], v[2]))
+    }
+
+    /// STOP, then VERSION. Proves the laser talks during an explicit connect.
+    pub fn version(&mut self) -> Result<(u8, u8, u8)> {
+        self.send(&p::STOP)?;
+        sleep(Duration::from_millis(200));
+        self.probe_version()
     }
 
     pub fn connect(&mut self) -> Result<()> {
@@ -551,6 +556,13 @@ mod tests {
     fn version_reads_three_bytes() {
         let mut d = script(&[&[], &[9, 4, 1]]);
         assert_eq!(d.version().unwrap(), (9, 4, 1));
+    }
+
+    #[test]
+    fn version_probe_only_sends_version_query() {
+        let mut d = script(&[&[9, 4, 1]]);
+        assert_eq!(d.probe_version().unwrap(), (9, 4, 1));
+        assert_eq!(d.port.sent, vec![p::VERSION.to_vec()]);
     }
 
     #[test]

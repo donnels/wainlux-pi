@@ -49,7 +49,7 @@ async function open(backend) {
         const body = options?.body ? (typeof options.body === "string" ? JSON.parse(options.body) : options.body) : null;
         let value;
         switch (url) {
-          case "/api/config": value = {debug:true}; break;
+          case "/api/config": value = {debug:true,hat_display:true,hat_audio_input:true,hat_audio_output:false}; break;
           case "/api/steps": value = {machine,defaults:{text:"",size_mm:20,x_mm:0,y_mm:0},steps:[
             {step:"frame",title:"Frame",controls:["x_mm","y_mm","size_mm"],settings:[],materials:false},
             {step:"qr",title:"QR",controls:["text","x_mm","y_mm","size_mm"],settings:["power","depth"],materials:true},
@@ -152,7 +152,18 @@ async function main() {
   assert.equal(document.documentElement.dataset.theme, "light");
   assert.equal(document.documentElement.dataset.previewPolarity, "dark");
   assert.equal(document.querySelector('link[rel="manifest"]').getAttribute("href"),"/manifest.webmanifest");
-  assert.equal(element("fullscreen").textContent,"Full screen");
+  assert(element("device-status").classList.contains("status-card"));
+  assert(element("power-status").classList.contains("status-card"));
+  assert(element("device-status").querySelector(".status-indicator"));
+  window.refreshDeviceStatus({state:"usb-missing",usb_present:false,laser_detected:false,port_path:"/dev/ttyUSB0"});
+  assert.equal(element("device-status").dataset.led,"red");
+  assert.equal(element("device-status").dataset.blink,"false");
+  backend.state = {...backend.state,running:true,mode:{mode:"real",real:true,real_available:true}};
+  window.refreshDeviceStatus({state:"ready",usb_present:true,laser_detected:true,laser_version:[9,4,1],port_path:"/dev/ttyUSB0"});
+  assert.equal(element("device-status").dataset.led,"red");
+  assert.equal(element("device-status").dataset.blink,"true");
+  backend.state = {...backend.state,running:false,mode};
+  assert.equal(element("fullscreen").getAttribute("aria-label"),"Enter full screen");
   let fullscreenEntries = 0, fullscreenExits = 0;
   Object.defineProperty(document,"fullscreenElement",{configurable:true,value:null});
   document.documentElement.requestFullscreen = async options => {
@@ -167,13 +178,13 @@ async function main() {
   };
   await window.toggleFullscreen();
   assert.equal(fullscreenEntries,1);
-  assert.equal(element("fullscreen").textContent,"Exit full screen");
+  assert.equal(element("fullscreen").getAttribute("aria-label"),"Exit full screen");
   assert.equal(element("stop").hidden,false,"STOP remains available in fullscreen");
   await window.toggleFullscreen();
   assert.equal(fullscreenExits,1);
-  assert.equal(element("fullscreen").textContent,"Full screen");
+  assert.equal(element("fullscreen").getAttribute("aria-label"),"Enter full screen");
   const standalonePage = await open({standalone:true,state:{attempt:null,running:false,outcome:null,progress:null,mode}});
-  assert.equal(standalonePage.window.document.getElementById("fullscreen").textContent,"Full-screen app");
+  assert.equal(standalonePage.window.document.getElementById("fullscreen").getAttribute("aria-label"),"Full-screen app");
   assert.equal(standalonePage.window.document.getElementById("fullscreen").disabled,true);
   assert.equal(standalonePage.window.document.getElementById("stop").hidden,false);
   standalonePage.window.close();
@@ -223,6 +234,11 @@ async function main() {
   assert.equal(backend.testPreviews.at(-1).params.text,"SYNTHETIC PREVIEW ONLY");
   assert.equal(element("test-pattern-image").hidden,false);
   assert(element("test-preview-note").textContent.includes("not a burn result"));
+  assert(element("real-laser-dialog") && element("real-laser-dialog").querySelector('img[src="/assets/iso-7010-m004.svg"]'));
+  assert(element("real-laser-dialog").textContent.includes("3 W"));
+  assert(document.querySelector('[data-test="led-off"]') === null);
+  assert(document.querySelector('[data-test="audio"]') && !document.querySelector('[data-test="audio"]').hidden);
+  assert(document.querySelector('input[name="hat-feedback-result"]'));
   element("x_mm").value = 5; element("y_mm").value = 8;
   element("step").value = "power_sweep";
   element("step").dispatchEvent(new window.Event("change", {bubbles:true}));

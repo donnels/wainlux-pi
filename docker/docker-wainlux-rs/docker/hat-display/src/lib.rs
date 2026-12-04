@@ -4,6 +4,73 @@ use qrcode::QrCode;
 
 pub mod hardware;
 
+pub fn browser_wav(input: &[u8]) -> Result<Vec<u8>, String> {
+    if input.len() < 44 || &input[0..4] != b"RIFF" || &input[8..12] != b"WAVE" {
+        return Err("capture is not a RIFF/WAVE file".into());
+    }
+    let mut format = None;
+    let mut data = None;
+    let mut cursor = 12;
+    while cursor + 8 <= input.len() {
+        let size = u32::from_le_bytes(input[cursor + 4..cursor + 8].try_into().unwrap()) as usize;
+        let start = cursor + 8;
+        let end = start + size;
+        if end > input.len() {
+            return Err("capture contains a truncated WAV chunk".into());
+        }
+        match &input[cursor..cursor + 4] {
+            b"fmt " => format = Some(&input[start..end]),
+            b"data" => data = Some(&input[start..end]),
+            _ => {}
+        }
+        cursor = end + size % 2;
+    }
+    let format = format.ok_or("capture has no WAV format chunk")?;
+    if format.len() < 16 {
+        return Err("capture WAV format is truncated".into());
+    }
+    let encoding = u16::from_le_bytes(format[0..2].try_into().unwrap());
+    let channels = u16::from_le_bytes(format[2..4].try_into().unwrap());
+    let rate = u32::from_le_bytes(format[4..8].try_into().unwrap());
+    let bits = u16::from_le_bytes(format[14..16].try_into().unwrap());
+    let block_align = u16::from_le_bytes(format[12..14].try_into().unwrap());
+    if encoding != 1 || channels == 0 || bits != 32 || block_align != channels * 4 {
+        return Err("capture must be 32-bit PCM".into());
+    }
+    let pcm = data.ok_or("capture has no WAV data chunk")?;
+    if pcm.len() % block_align as usize != 0 {
+        return Err("capture data is not frame-aligned".into());
+    }
+    let samples = pcm
+        .chunks_exact(4)
+        .map(|bytes| i32::from_le_bytes(bytes.try_into().unwrap()))
+        .collect::<Vec<_>>();
+    let peak = samples.iter().map(|sample| sample.unsigned_abs()).max().unwrap_or(0) as f64;
+    if peak == 0.0 {
+        return Err("capture contains no signal".into());
+    }
+    let raw_gain = 30_000.0 / peak;
+    let data_bytes = samples.len() * 2;
+    let mut wav = Vec::with_capacity(44 + data_bytes);
+    wav.extend_from_slice(b"RIFF");
+    wav.extend_from_slice(&(36 + data_bytes as u32).to_le_bytes());
+    wav.extend_from_slice(b"WAVEfmt ");
+    wav.extend_from_slice(&16_u32.to_le_bytes());
+    wav.extend_from_slice(&1_u16.to_le_bytes());
+    wav.extend_from_slice(&channels.to_le_bytes());
+    wav.extend_from_slice(&rate.to_le_bytes());
+    wav.extend_from_slice(&(rate * channels as u32 * 2).to_le_bytes());
+    wav.extend_from_slice(&(channels * 2).to_le_bytes());
+    wav.extend_from_slice(&16_u16.to_le_bytes());
+    wav.extend_from_slice(b"data");
+    wav.extend_from_slice(&(data_bytes as u32).to_le_bytes());
+    for sample in samples {
+        let converted = (sample as f64 * raw_gain).clamp(i16::MIN as f64, i16::MAX as f64) as i16;
+        wav.extend_from_slice(&converted.to_le_bytes());
+    }
+    Ok(wav)
+}
+
 pub const WIDTH: usize = 240;
 pub const HEIGHT: usize = 280;
 pub const PIXELS: usize = WIDTH * HEIGHT;
@@ -82,11 +149,20 @@ impl State {
     pub fn led(self) -> Rgb {
         match self {
             Self::Ready { .. } => Rgb { red: false, green: true, blue: false },
-            Self::ReviewLoaded { .. } | Self::BurnPending { .. } => Rgb { red: true, green: true, blue: false },
+            Self::ReviewLoaded { .. } | Self::BurnPending { .. } => Rgb { red: false, green: true, blue: false },
             Self::Operating { .. } | Self::Stopped { .. } | Self::Offline => Rgb { red: true, green: false, blue: false },
             Self::AudioTest { .. } | Self::MicrophoneTest { .. } => Rgb { red: false, green: false, blue: true },
             Self::DisplayTest { .. } => Rgb { red: false, green: true, blue: true },
         }
+    }
+
+    pub fn blink_led(self) -> bool {
+        matches!(
+            self,
+            Self::ReviewLoaded { .. }
+                | Self::BurnPending { .. }
+                | Self::Operating { mode: Mode::Real, .. }
+        )
     }
 }
 
@@ -574,6 +650,33 @@ mod tests {
     }
 
     #[test]
+    fn browser_wav_normalizes_s32_to_audible_s16() {
+        let mut input = b"RIFF".to_vec();
+        input.extend_from_slice(&44_u32.to_le_bytes());
+        input.extend_from_slice(b"WAVEfmt ");
+        input.extend_from_slice(&16_u32.to_le_bytes());
+        input.extend_from_slice(&1_u16.to_le_bytes());
+        input.extend_from_slice(&2_u16.to_le_bytes());
+        input.extend_from_slice(&16_000_u32.to_le_bytes());
+        input.extend_from_slice(&128_000_u32.to_le_bytes());
+        input.extend_from_slice(&8_u16.to_le_bytes());
+        input.extend_from_slice(&32_u16.to_le_bytes());
+        input.extend_from_slice(b"data");
+        input.extend_from_slice(&16_u32.to_le_bytes());
+        for sample in [15_000_000_i32, -15_000_000, 30_000_000, -30_000_000] {
+            input.extend_from_slice(&sample.to_le_bytes());
+        }
+        let output = browser_wav(&input).unwrap();
+        assert_eq!(u16::from_le_bytes(output[34..36].try_into().unwrap()), 16);
+        let peak = output[44..]
+            .chunks_exact(2)
+            .map(|sample| i16::from_le_bytes(sample.try_into().unwrap()).unsigned_abs())
+            .max()
+            .unwrap();
+        assert_eq!(peak, 30_000);
+    }
+
+    #[test]
     fn state_selects_unambiguous_status_led_color() {
         assert_eq!(
             State::Ready { mode: Mode::Real }.led(),
@@ -581,8 +684,12 @@ mod tests {
         );
         assert_eq!(
             State::BurnPending { mode: Mode::Real }.led(),
-            Rgb { red: true, green: true, blue: false }
+            Rgb { red: false, green: true, blue: false }
         );
+        assert!(State::BurnPending { mode: Mode::Real }.blink_led());
+        assert!(!State::Ready { mode: Mode::Real }.blink_led());
+        assert!(State::Operating { mode: Mode::Real, percent: None }.blink_led());
+        assert!(!State::Operating { mode: Mode::Simulator, percent: None }.blink_led());
         assert_eq!(
             State::Operating { mode: Mode::Real, percent: None }.led(),
             Rgb { red: true, green: false, blue: false }

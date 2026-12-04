@@ -6,9 +6,11 @@ ifdef::flag-book[]
 :localdir: ./docker
 endif::flag-book[]
 ifndef::flag-book[]
+ifndef::single-page[]
 include::../documentation/includes/include-standalone-header.adoc[]
 :imagesdir: ../documentation/images
 :localdir: .
+endif::single-page[]
 endif::flag-book[]
 
 Docker Compose projects for the laser service and supporting tools live here.

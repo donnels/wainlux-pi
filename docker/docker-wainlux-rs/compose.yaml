@@ -6,25 +6,19 @@ services:
     container_name: laser-app
     # The app has no signal handler; init passes SIGTERM so stop is instant.
     init: true
-    devices:
-      - /dev/ttyUSB0:/dev/ttyUSB0
-      - /dev/spidev0.0:/dev/spidev0.0
-      - /dev/gpiochip0:/dev/gpiochip0
-      - /dev/gpiomem:/dev/gpiomem
-      - /dev/snd:/dev/snd
     volumes:
+      # Dynamic /dev keeps the service alive before USB is attached. The cgroup
+      # rule limits additional device access to CP210x-class serial nodes.
+      - /dev:/dev
       - ./data:/data
       - ./materials.toml:/etc/laser/materials.toml:ro
+    device_cgroup_rules:
+      - 'c 188:* rwm'
     ports:
       - "8081:8081"
     environment:
       AUDIO_ANALYZER_URL: ${AUDIO_ANALYZER_URL:-}
       AUDIO_ANALYZER_TOKEN: ${AUDIO_ANALYZER_TOKEN:-}
-      HAT_AUDIO_INPUT: ${HAT_AUDIO_INPUT:-true}
-      HAT_AUDIO_OUTPUT: ${HAT_AUDIO_OUTPUT:-false}
-      HAT_DISPLAY: ${HAT_DISPLAY:-true}
-      HAT_DISPLAY_URL: ${HAT_DISPLAY_URL:-http://piz-k6.fritz.box:8081}
-      HAT_DISPLAY_OFF_SECS: ${HAT_DISPLAY_OFF_SECS:-300}
       DEBUG: ${DEBUG:-true}
       RUN_TRACE_MAX_BYTES: ${RUN_TRACE_MAX_BYTES:-4194304}
     restart: unless-stopped

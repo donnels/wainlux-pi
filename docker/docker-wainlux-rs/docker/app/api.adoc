@@ -46,7 +46,9 @@ This inventory is extracted from the current `docker/docker-wainlux-rs/docker/ap
 | GET | `/docs/swagger-ui.css`, `/docs/swagger-ui-bundle.js` | Swagger UI assets
 | GET | `/docs/favicon-16x16.png`, `/docs/favicon-32x32.png` | Swagger UI icons
 | GET | `/assets/vsr-logo.png`, `/manifest.webmanifest` | Operator UI logo and standalone web-app manifest
+| GET | `/assets/laser-symbol.svg`, `/assets/iso-7010-m004.svg` | Laser-radiation and mandatory eye-protection symbols used by the Real-mode safety dialog
 | GET | `/api/machine`, `/api/mode`, `/api/materials`, `/api/health` | Machine profile, mode, material settings, and service health
+| GET | `/api/power` | UPS Lite CW2015/MAX17040 battery telemetry, including detected gauge; external-power state is explicit `null` while the documented GPIO4 input conflicts with the HAT reset
 | GET | `/api/config` | Runtime debug capture setting
 | GET | `/api/jobs/toc?limit=N` | Compact recent job summaries
 | GET | `/api/jobs/{attempt_id}/trace/head?count=N`, `/tail?count=N` | Bounded trace window and capture metadata
@@ -65,8 +67,12 @@ This inventory is extracted from the current `docker/docker-wainlux-rs/docker/ap
 | POST | `/api/mode` | Change real/simulator mode while idle
 | POST | `/api/hat/audio-test` | Wake the HAT display, show `LISTEN NOW` and play a short safe test tone; refuses an active or planned attempt
 | POST | `/api/hat/display-test` | Show a four-second RGB display diagnostic; refuses active or planned laser work
-| POST | `/api/hat/led-test` | Hold the requested `red`, `green`, `amber`, `blue` or `off` LED state for four seconds
+| POST | `/api/hat/led-test` | Hold the requested `red`, `green` or `blue` LED state for four seconds, then return the maintenance page's LED to off
+| POST | `/api/hat/maintenance` | Enter/leave a 120-second Pi/HAT maintenance session; Ready LED is off while active
 | POST | `/api/hat/microphone-test` | Show `SPEAK NOW`, allow 1.5 seconds to react, capture three seconds of stereo audio and report levels in the service log
+| GET | `/api/hat/microphone-test.wav` | Return the latest one-shot HAT microphone WAV for browser playback; expires after 60 seconds
+| DELETE | `/api/hat/microphone-test` | Discard the one-shot HAT microphone WAV
+| POST, GET | `/api/hat/feedback` | Record or list Pi/HAT operator test feedback (`pass`, `deviation`, `fail`)
 | POST | `/api/plan`, `/api/run`, `/api/verdict`, `/api/stop` | Plan, run, judge, or request stop
 | POST | `/api/audio-analyses` | Upload a recording for a completed Real attempt with its matching sync marker; optional analyzer
 | GET, POST | `/api/audio-analyses/{attempt_id}/report` | Read a report or request timing analysis for a completed run
@@ -76,6 +82,14 @@ This inventory is extracted from the current `docker/docker-wainlux-rs/docker/ap
 | GET | `/audio-upload/{attempt_id}` | iPhone-friendly Voice Memo file picker for a completed marked Real attempt
 | GET | `/api/audio-analyses/{attempt_id}/upload-qr.svg` | QR code linking to that attempt's phone upload page
 |===
+
+`GET /api/health` and `GET /api/state` expose separate USB and laser health:
+
+* `usb_present=false`, `state=usb-missing`: the service and Simulator remain available, but the configured serial bridge is absent.
+* `usb_present=true`, `laser_detected=false`, `state=laser-unresponsive`: the serial node exists but the firmware VERSION probe did not answer; the laser may be powered off or inaccessible.
+* `laser_detected=true`, `state=ready`: the VERSION query returned a firmware tuple.
+
+The startup and periodic probes first issue a VERSION-only query. If the firmware stays silent at idle, the service uses the established safe `STOP -> VERSION` flush handshake; no motion, framing, job or DATA command is sent. USB detection and powered-laser protocol detection are therefore distinguishable. Real mode and Real execution are refused while a configured physical port is not detected; the API/UI remain online in degraded mode.
 
 == Submit and Review
 

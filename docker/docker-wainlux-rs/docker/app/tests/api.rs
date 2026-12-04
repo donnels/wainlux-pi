@@ -10,10 +10,14 @@ fn start() -> (SocketAddr, String) {
     start_with_driver("sim")
 }
 fn start_with_driver(driver: &str) -> (SocketAddr, String) {
-    start_with_template(driver, None)
+    start_with_template_and_port(driver, None, "")
 }
 
 fn start_with_template(driver: &str, source: Option<&str>) -> (SocketAddr, String) {
+    start_with_template_and_port(driver, source, "")
+}
+
+fn start_with_template_and_port(driver: &str, source: Option<&str>, port_path: &str) -> (SocketAddr, String) {
     static N: AtomicUsize = AtomicUsize::new(0);
     let data = std::env::temp_dir().join(format!("laser-api-{}-{}", std::process::id(), N.fetch_add(1, Ordering::SeqCst)));
     let _ = std::fs::remove_dir_all(&data);
@@ -29,7 +33,7 @@ fn start_with_template(driver: &str, source: Option<&str>) -> (SocketAddr, Strin
         listen: "127.0.0.1:0".into(),
         data_dir: data.to_string_lossy().into(),
         driver: driver.into(),
-        port_path: String::new(),
+        port_path: port_path.into(),
         materials_path: concat!(env!("CARGO_MANIFEST_DIR"), "/../materials.toml").into(),
         templates_path,
         test_catalog_path: concat!(env!("CARGO_MANIFEST_DIR"), "/../tests.toml").into(),
@@ -39,6 +43,7 @@ fn start_with_template(driver: &str, source: Option<&str>) -> (SocketAddr, Strin
         run_trace_max_bytes: 4 * 1024 * 1024,
         hat_audio_input: false,
         hat_audio_output: false,
+        ups_health_url: None,
         hat_display: false,
         hat_display_url: None,
         hat_display_off_secs: 300,
@@ -66,6 +71,7 @@ fn start_with_analyzer(driver: &str, url: String, token: &str) -> (SocketAddr, S
         run_trace_max_bytes: 4 * 1024 * 1024,
         hat_audio_input: false,
         hat_audio_output: false,
+        ups_health_url: None,
         hat_display: false,
         hat_display_url: None,
         hat_display_off_secs: 300,
@@ -79,6 +85,99 @@ fn hat_audio_test_is_disabled_explicitly_by_default() {
     let (code, response) = call(addr, "POST", "/api/hat/audio-test", Some(json!({})));
     assert_eq!(code, 503);
     assert_eq!(response["error"], "HAT_AUDIO_OUTPUT is disabled");
+}
+
+#[test]
+fn health_reports_missing_usb_without_stopping_the_service() {
+    let (addr, _) = start_with_template_and_port("k6", None, "/definitely/missing/ttyUSB0");
+    let (code, body) = call(addr, "GET", "/api/health", None);
+    assert_eq!(code, 200);
+    assert_eq!(body["status"], "degraded");
+    assert_eq!(body["device"]["usb_present"], false);
+    assert_eq!(body["device"]["laser_detected"], false);
+    assert_eq!(body["device"]["state"], "usb-missing");
+
+    let (code, body) = call(addr, "POST", "/api/mode", Some(json!({"real":true})));
+    assert_eq!(code, 503);
+    assert_eq!(body["device"]["state"], "usb-missing");
+}
+
+#[test]
+fn simulator_health_does_not_require_laser_usb() {
+    let (addr, _) = start();
+    let (code, body) = call(addr, "GET", "/api/health", None);
+    assert_eq!(code, 200);
+    assert_eq!(body["status"], "healthy");
+    assert_eq!(body["device"]["state"], "simulator");
+}
+
+#[test]
+fn hat_microphone_playback_is_empty_until_a_test_runs() {
+    let (addr, _) = start_with_template("sim", None);
+    assert!(ureq::get(&format!("http://{addr}/api/hat/microphone-test.wav"))
+        .call()
+        .is_err());
+    let (code, response) = call(addr, "DELETE", "/api/hat/microphone-test", Some(json!({})));
+    assert_eq!(code, 200);
+    assert_eq!(response["cleared"], true);
+}
+
+#[test]
+fn real_mode_safety_symbols_are_served() {
+    let (addr, _) = start_with_template("sim", None);
+    for path in ["/assets/laser-symbol.svg", "/assets/iso-7010-m004.svg"] {
+        let response = ureq::get(&format!("http://{addr}{path}")).call().unwrap();
+        assert_eq!(response.content_type(), "image/svg+xml");
+        assert!(response.into_string().unwrap().contains("<svg"));
+    }
+}
+
+#[test]
+fn power_status_is_explicit_until_ups_is_detected() {
+    let (addr, _) = start_with_template("sim", None);
+    let response = ureq::get(&format!("http://{addr}/api/power")).call().unwrap();
+    let status: Value = serde_json::from_str(&response.into_string().unwrap()).unwrap();
+    assert!(status.get("available").is_some());
+    assert!(status.get("external_power").is_some());
+}
+
+#[test]
+fn hat_maintenance_and_led_tests_are_disabled_explicitly_without_display_hardware() {
+    let (addr, _) = start_with_template("sim", None);
+    assert_eq!(
+        call(addr, "POST", "/api/hat/maintenance", Some(json!({"active":true}))).0,
+        503
+    );
+    assert_eq!(
+        call(addr, "POST", "/api/hat/led-test", Some(json!({"color":"amber"}))).0,
+        503
+    );
+    assert_eq!(
+        call(addr, "POST", "/api/hat/led-test", Some(json!({"color":"off"}))).0,
+        503
+    );
+}
+
+#[test]
+fn hat_feedback_is_validated_and_listed_for_mcp() {
+    let (addr, _) = start_with_template("sim", None);
+    assert_eq!(
+        call(addr, "POST", "/api/hat/feedback", Some(json!({"test":"display","result":"fail","comment":""}))).0,
+        400
+    );
+    let (code, recorded) = call(
+        addr,
+        "POST",
+        "/api/hat/feedback",
+        Some(json!({"test":"display","result":"deviation","comment":"slightly dim at edge"})),
+    );
+    assert_eq!(code, 201);
+    assert_eq!(recorded["test"], "display");
+    let response = ureq::get(&format!("http://{addr}/api/hat/feedback"))
+        .call()
+        .unwrap();
+    let listed: Value = serde_json::from_str(&response.into_string().unwrap()).unwrap();
+    assert_eq!(listed.as_array().unwrap().len(), 1);
 }
 
 #[test]

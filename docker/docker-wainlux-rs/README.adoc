@@ -2,6 +2,8 @@
 
 Provides the ARMv6 laser service for the Raspberry Pi Zero W. The HTTP API contract is in `docker/app/api.adoc` and is served at `GET /api`.
 
+`compose.yaml` is the mandatory core and maps only `/dev/ttyUSB0`. HAT/audio uses `compose.optional-hat.yaml`; reusable Pi power health uses the independent `compose.optional-power.yaml`. MCP and helper services are separate integrations and are never required for the browser UI or API to start.
+
 ifdef::single-page[]
 include::docker/app/api.adoc[lines=2..-1]
 endif::single-page[]

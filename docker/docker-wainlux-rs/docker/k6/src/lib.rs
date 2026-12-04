@@ -33,6 +33,23 @@ pub fn open(path: &str) -> laser::Result<Box<dyn laser::Machine>> {
     Ok(Box::new(Device::new(port)))
 }
 
+/// Probe firmware version. Prefer the query-only path, then use the established
+/// STOP flush + VERSION handshake if the firmware is silent at idle.
+pub fn probe(path: &str) -> laser::Result<(u8, u8, u8)> {
+    let port = serialport::new(path, 115_200)
+        .timeout(std::time::Duration::from_millis(100))
+        .open()
+        .map_err(|e| laser::Error::Device(format!("open {path}: {e}")))?;
+    let mut device = Device::new(port);
+    match device.probe_version() {
+        Ok(version) => Ok(version),
+        Err(Error::Timeout("VERSION")) => device
+            .version()
+            .map_err(|e| laser::Error::Device(e.to_string())),
+        Err(error) => Err(laser::Error::Device(error.to_string())),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     #[test]

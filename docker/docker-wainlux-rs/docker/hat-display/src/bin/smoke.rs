@@ -44,13 +44,18 @@ fn run() -> Result<(), String> {
     for state in [
         State::Offline,
         State::Ready { mode: hat_display::Mode::Simulator },
-        State::BurnPending { mode: hat_display::Mode::Simulator },
         State::AudioTest { mode: hat_display::Mode::Simulator },
     ] {
         display.set_led(state.led());
         sleep(Duration::from_millis(500));
     }
-    println!("RGB LED test complete: red, green, amber, blue");
+    for _ in 0..2 {
+        display.set_led(State::BurnPending { mode: hat_display::Mode::Simulator }.led());
+        sleep(Duration::from_secs(1));
+        display.set_led(hat_display::Rgb { red: false, green: false, blue: false });
+        sleep(Duration::from_secs(1));
+    }
+    println!("RGB LED test complete: red, green, blue, pending green blink");
 
     for (name, color) in [("red", 0xF800), ("green", 0x07E0), ("blue", 0x001F)] {
         println!("displaying {name} test frame");

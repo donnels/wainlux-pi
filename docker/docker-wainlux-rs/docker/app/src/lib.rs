@@ -23,7 +23,7 @@ use laser::{Info, Machine, Progress, ProgressPhase, Stop, TraceSink};
 use materials::Material;
 use trace::{create_trace_file, finalize_delivery, finalize_trace_file, job_toc, log, pending_deliveries, pending_verdicts, read_log, record_delivery_error, trace_window_file, write_trace_event, TraceFileState};
 use workflow::{Attempt, AttemptRecord, Outcome, Target, VerdictStatus, Work, Workflow};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::fmt::Write as FmtWrite;
 use std::io::Read;
@@ -53,9 +53,34 @@ pub struct Config {
     pub run_trace_max_bytes: usize,
     pub hat_audio_input: bool,
     pub hat_audio_output: bool,
+    pub ups_health_url: Option<String>,
     pub hat_display: bool,
     pub hat_display_url: Option<String>,
     pub hat_display_off_secs: u64,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct HatMaintenanceReq {
+    active: bool,
+}
+
+fn set_hat_maintenance(app: &Arc<App>, body: &str) -> (u16, Value) {
+    let request: HatMaintenanceReq = match serde_json::from_str(body) {
+        Ok(request) => request,
+        Err(error) => return (400, json!({"error":error.to_string()})),
+    };
+    if request.active && !app.hat_display_available.load(Ordering::SeqCst) {
+        return (503, json!({"error":"HAT_DISPLAY is disabled"}));
+    }
+    let mut state = app.state.lock().unwrap_or_else(|error| error.into_inner());
+    if request.active && (state.workflow.running() || !state.workflow.idle()) {
+        return (409, json!({"error":"finish or stop laser work before Pi/HAT maintenance"}));
+    }
+    state.hat_diagnostics_active_until_ms = request
+        .active
+        .then(|| now_ms().saturating_add(120_000));
+    (200, json!({"active":request.active,"expires_after_ms":120_000}))
 }
 
 impl Config {
@@ -75,6 +100,7 @@ impl Config {
             run_trace_max_bytes: env("RUN_TRACE_MAX_BYTES", "4194304").parse().unwrap_or(4194304),
             hat_audio_input: env("HAT_AUDIO_INPUT", "false").eq_ignore_ascii_case("true"),
             hat_audio_output: env("HAT_AUDIO_OUTPUT", "false").eq_ignore_ascii_case("true"),
+            ups_health_url: std::env::var("UPS_HEALTH_URL").ok().filter(|url| !url.trim().is_empty()),
             hat_display: env("HAT_DISPLAY", "false").eq_ignore_ascii_case("true"),
             hat_display_url: std::env::var("HAT_DISPLAY_URL").ok().filter(|url| !url.trim().is_empty()),
             hat_display_off_secs: env("HAT_DISPLAY_OFF_SECS", "300").parse().unwrap_or(300),
@@ -93,6 +119,24 @@ pub(crate) struct State {
     pub hat_microphone_test: bool,
     pub hat_display_test: bool,
     pub hat_led_test: Option<Rgb>,
+    pub hat_diagnostics_active_until_ms: Option<u64>,
+    pub hat_microphone_wav: Option<Vec<u8>>,
+    pub hat_microphone_wav_at: Option<u64>,
+    pub power: Option<Value>,
+    pub device: DeviceHealth,
+}
+
+#[derive(Clone, Debug, Default, Serialize)]
+pub(crate) struct DeviceHealth {
+    pub driver: String,
+    pub port_path: String,
+    pub usb_present: bool,
+    pub laser_detected: bool,
+    pub laser_version: Option<Vec<u8>>,
+    pub checked_at_unix: u64,
+    pub state: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
 }
 
 #[derive(Clone)]
@@ -119,7 +163,9 @@ pub(crate) struct App {
     pub run_trace_max_bytes: usize,
     pub hat_audio_input: bool,
     pub hat_audio_output: bool,
+    pub ups_health_url: Option<String>,
     pub hat_display: bool,
+    pub hat_display_available: AtomicBool,
     pub audio_analyzer_url: Option<String>,
     pub audio_analyzer_token: Option<String>,
     pub state: Mutex<State>,
@@ -127,6 +173,7 @@ pub(crate) struct App {
     pub hat_display_activity_ms: AtomicU64,
     pub executor: SyncSender<DeviceCommand>,
     pub stopper: Mutex<Option<Box<dyn Stop>>>,
+    pub device_probe_gate: Mutex<()>,
 }
 
 pub(crate) enum DeviceCommand { Run(Attempt, Option<Arc<Mutex<TraceFileState>>>, bool), Reset(SyncSender<()>) }
@@ -147,6 +194,57 @@ fn open(app: &App) -> laser::Result<Box<dyn Machine>> {
     match app.driver.as_str() {
         "k6" => k6::open(&app.port_path),
         _ => Ok(Box::new(laser::sim::Sim::default())),
+    }
+}
+
+fn probe_device(app: &App) -> DeviceHealth {
+    let _gate = app.device_probe_gate.lock().unwrap_or_else(|error| error.into_inner());
+    if app.driver == "sim" {
+        return DeviceHealth {
+            driver: app.driver.clone(),
+            port_path: app.port_path.clone(),
+            usb_present: false,
+            laser_detected: false,
+            laser_version: None,
+            checked_at_unix: now(),
+            state: "simulator",
+            error: None,
+        };
+    }
+    let usb_present = std::path::Path::new(&app.port_path).exists();
+    if !usb_present {
+        return DeviceHealth {
+            driver: app.driver.clone(),
+            port_path: app.port_path.clone(),
+            usb_present: false,
+            laser_detected: false,
+            laser_version: None,
+            checked_at_unix: now(),
+            state: "usb-missing",
+            error: Some(format!("serial device {} is absent", app.port_path)),
+        };
+    }
+    match k6::probe(&app.port_path) {
+        Ok(version) => DeviceHealth {
+            driver: app.driver.clone(),
+            port_path: app.port_path.clone(),
+            usb_present: true,
+            laser_detected: true,
+            laser_version: Some(vec![version.0, version.1, version.2]),
+            checked_at_unix: now(),
+            state: "ready",
+            error: None,
+        },
+        Err(error) => DeviceHealth {
+            driver: app.driver.clone(),
+            port_path: app.port_path.clone(),
+            usb_present: true,
+            laser_detected: false,
+            laser_version: None,
+            checked_at_unix: now(),
+            state: "laser-unresponsive",
+            error: Some(error.to_string()),
+        },
     }
 }
 
@@ -180,6 +278,9 @@ fn hat_state(
 
 fn current_hat_state(app: &App) -> HatState {
     let state = app.state.lock().unwrap_or_else(|error| error.into_inner());
+    if app.driver == "k6" && state.device.state != "ready" {
+        return HatState::Offline;
+    }
     hat_state(
         state.workflow.phase(),
         !app.simulated.load(Ordering::SeqCst),
@@ -194,7 +295,25 @@ fn current_hat_state(app: &App) -> HatState {
 
 fn current_hat_led(app: &App, state: HatState) -> Rgb {
     let state_lock = app.state.lock().unwrap_or_else(|error| error.into_inner());
-    state_lock.hat_led_test.unwrap_or_else(|| state.led())
+    if let Some(test_led) = state_lock.hat_led_test {
+        return test_led;
+    }
+    let diagnostics_active = state_lock
+        .hat_diagnostics_active_until_ms
+        .is_some_and(|expires| now_ms() < expires);
+    if diagnostics_active && matches!(
+        state,
+        HatState::Ready { .. } | HatState::ReviewLoaded { .. } | HatState::BurnPending { .. }
+    ) {
+        Rgb { red: false, green: false, blue: false }
+    } else {
+        state.led()
+    }
+}
+
+fn current_hat_led_blink(app: &App, state: HatState) -> bool {
+    let state_lock = app.state.lock().unwrap_or_else(|error| error.into_inner());
+    state_lock.hat_led_test.is_none() && state.blink_led()
 }
 
 fn hat_backlight_enabled(state: HatState, elapsed_secs: u64, off_secs: u64) -> bool {
@@ -217,6 +336,7 @@ fn start_hat_display(
     std::thread::spawn(move || {
         let mut previous = state;
         let mut previous_led = current_hat_led(&app, state);
+        let mut previous_blink = false;
         let mut previous_activity_ms = app.hat_display_activity_ms.load(Ordering::SeqCst);
         let mut previous_backlight = true;
         loop {
@@ -236,9 +356,16 @@ fn start_hat_display(
                 }
             }
             let led = current_hat_led(&app, state);
-            if led != previous_led {
-                display.set_led(led);
-                previous_led = led;
+            let blink = current_hat_led_blink(&app, state);
+            let visible_led = if blink && now_ms() / 1_000 % 2 == 1 {
+                Rgb { red: false, green: false, blue: false }
+            } else {
+                led
+            };
+            if visible_led != previous_led || blink != previous_blink {
+                display.set_led(visible_led);
+                previous_led = visible_led;
+                previous_blink = blink;
             }
 
             let activity_ms = app.hat_display_activity_ms.load(Ordering::SeqCst);
@@ -299,7 +426,9 @@ pub fn serve(cfg: Config) -> Result<SocketAddr, String> {
         run_trace_max_bytes: cfg.run_trace_max_bytes.max(1024),
         hat_audio_input: cfg.hat_audio_input,
         hat_audio_output: cfg.hat_audio_output,
+        ups_health_url: cfg.ups_health_url,
         hat_display: cfg.hat_display,
+        hat_display_available: AtomicBool::new(false),
         audio_analyzer_url: cfg.audio_analyzer_url,
         audio_analyzer_token: cfg.audio_analyzer_token,
         state: Mutex::new(State::default()),
@@ -307,7 +436,17 @@ pub fn serve(cfg: Config) -> Result<SocketAddr, String> {
         hat_display_activity_ms: AtomicU64::new(now_ms()),
         executor,
         stopper: Mutex::new(None),
+        device_probe_gate: Mutex::new(()),
     });
+    {
+        let status = probe_device(&app);
+        eprintln!("K6 health: {} (USB={}, version={:?}){}",
+            status.state,
+            status.usb_present,
+            status.laser_version,
+            status.error.as_deref().map(|error| format!(": {error}")).unwrap_or_default());
+        app.state.lock().unwrap_or_else(|error| error.into_inner()).device = status;
+    }
     let worker_app = app.clone();
     std::thread::spawn(move || {
         let mut machine = None;
@@ -321,6 +460,8 @@ pub fn serve(cfg: Config) -> Result<SocketAddr, String> {
                 DeviceCommand::Run(attempt, trace_sink, trace_raster) => {
                     let started = now();
                     let operation_started = Instant::now();
+                    let _device_probe_guard = worker_app.device_probe_gate.lock()
+                        .unwrap_or_else(|error| error.into_inner());
                     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| execute(&worker_app, &attempt.work, &mut machine, trace_sink.clone(), trace_raster)))
                         .unwrap_or_else(|_| Err("execution panicked; confirm physical rest before further work".into()));
                     if result.is_err() {
@@ -360,12 +501,101 @@ pub fn serve(cfg: Config) -> Result<SocketAddr, String> {
             }
         }
     });
+    let power_app = app.clone();
+    std::thread::spawn(move || loop {
+        let status = match power_app.ups_health_url.as_deref() {
+            Some(url) => ureq::get(url)
+                .timeout(std::time::Duration::from_secs(3))
+                .call()
+                .map_err(|error| error.to_string())
+                .and_then(|response| response.into_string().map_err(|error| error.to_string()))
+                .and_then(|body| serde_json::from_str(&body).map_err(|error| error.to_string()))
+                .unwrap_or_else(|error| json!({
+                    "available":false,
+                    "battery_percent":null,
+                    "battery_voltage_v":null,
+                    "external_power":null,
+                    "error":error,
+                    "note":"Pi host power-health API is unavailable"
+                })),
+            None => json!({
+                "available":false,
+                "battery_percent":null,
+                "battery_voltage_v":null,
+                "external_power":null,
+                "note":"UPS_HEALTH_URL is not configured"
+            }),
+        };
+        power_app.state.lock().unwrap_or_else(|error| error.into_inner()).power = Some(status);
+        std::thread::sleep(std::time::Duration::from_secs(10));
+    });
+    let device_app = app.clone();
+    std::thread::spawn(move || loop {
+        let (running, previous) = {
+            let state = device_app.state.lock()
+                .unwrap_or_else(|error| error.into_inner());
+            (state.workflow.running(), state.device.clone())
+        };
+        if running {
+            if device_app.driver != "sim"
+                && !std::path::Path::new(&device_app.port_path).exists()
+            {
+                let status = DeviceHealth {
+                    usb_present: false,
+                    laser_detected: false,
+                    laser_version: None,
+                    checked_at_unix: now(),
+                    state: "usb-missing",
+                    error: Some(format!("serial device {} disappeared", device_app.port_path)),
+                    ..previous
+                };
+                device_app.simulated.store(true, Ordering::SeqCst);
+                device_app.cancel_requested.store(true, Ordering::SeqCst);
+                device_app.state.lock()
+                    .unwrap_or_else(|error| error.into_inner())
+                    .device = status;
+            }
+            std::thread::sleep(std::time::Duration::from_secs(1));
+            continue;
+        }
+        let status = probe_device(&device_app);
+        if !status.laser_detected
+            && !device_app.simulated.load(Ordering::SeqCst)
+        {
+            device_app.simulated.store(true, Ordering::SeqCst);
+            device_app.cancel_requested.store(true, Ordering::SeqCst);
+            log(&device_app, json!({
+                "event":"mode",
+                "mode":"simulator",
+                "reason":"K6 laser lost during health check",
+                "device":status.clone(),
+                "at":now()
+            }));
+        }
+        if previous.state != status.state
+            || previous.usb_present != status.usb_present
+            || previous.laser_version != status.laser_version
+        {
+            eprintln!("K6 health: {} (USB={}, version={:?}){}",
+                status.state,
+                status.usb_present,
+                status.laser_version,
+                status.error.as_deref().map(|error| format!(": {error}")).unwrap_or_default());
+            log(&device_app, json!({"event":"device_health","device":status.clone(),"at":now()}));
+        }
+        device_app.state.lock().unwrap_or_else(|error| error.into_inner()).device = status;
+        std::thread::sleep(std::time::Duration::from_secs(10));
+    });
     if let Some(url) = hat_display_url {
-        start_hat_display(
+        if let Err(error) = start_hat_display(
             app.clone(),
             url,
             cfg.hat_display_off_secs,
-        )?;
+        ) {
+            eprintln!("optional LAFVIN HAT unavailable; continuing without it: {error}");
+        } else {
+            app.hat_display_available.store(true, Ordering::SeqCst);
+        }
     }
     let retry_app = app.clone();
     std::thread::spawn(move || loop {
@@ -407,6 +637,10 @@ fn read_body(req: &mut Request, max_bytes: usize) -> Result<String, (u16, &'stat
 }
 
 fn handle(app: &Arc<App>, mut req: Request) {
+    if req.method() == &Method::Get && req.url() == "/api/hat/microphone-test.wav" {
+        hat_microphone_recording(app, req);
+        return;
+    }
     if req.method() != &Method::Get
         || (req.url() != "/api/state" && req.url() != "/api/health")
     {
@@ -561,6 +795,18 @@ fn handle(app: &Arc<App>, mut req: Request) {
             let _ = req.respond(Response::from_data(include_bytes!("../assets/vsr-logo.png").to_vec()).with_header(content_type));
             return;
         }
+        (Method::Get, "/assets/laser-symbol.svg") => {
+            let content_type = Header::from_bytes("Content-Type", "image/svg+xml").unwrap();
+            let cache = Header::from_bytes("Cache-Control", "public, max-age=86400").unwrap();
+            let _ = req.respond(Response::from_data(include_bytes!("../assets/laser-symbol.svg").to_vec()).with_header(content_type).with_header(cache));
+            return;
+        }
+        (Method::Get, "/assets/iso-7010-m004.svg") => {
+            let content_type = Header::from_bytes("Content-Type", "image/svg+xml").unwrap();
+            let cache = Header::from_bytes("Cache-Control", "public, max-age=86400").unwrap();
+            let _ = req.respond(Response::from_data(include_bytes!("../assets/iso-7010-m004.svg").to_vec()).with_header(content_type).with_header(cache));
+            return;
+        }
         (Method::Get, "/manifest.webmanifest") => {
             let content_type = Header::from_bytes("Content-Type", "application/manifest+json; charset=utf-8").unwrap();
             let _ = req.respond(Response::from_string(include_str!("../manifest.webmanifest")).with_header(content_type));
@@ -573,13 +819,18 @@ fn handle(app: &Arc<App>, mut req: Request) {
         }
         (Method::Get, "/api/machine") => (200, machine(&app.info)),
         (Method::Get, "/api/health") => (200, health(app)),
-        (Method::Get, "/api/config") => (200, json!({"debug":app.debug,"hat_display":app.hat_display,"hat_audio_input":app.hat_audio_input,"hat_audio_output":app.hat_audio_output})),
+        (Method::Get, "/api/power") => (200, app.state.lock().unwrap_or_else(|error| error.into_inner()).power.clone().unwrap_or(json!({"available":false,"battery_percent":null,"battery_voltage_v":null,"external_power":null,"reason":"power probe has not completed"}))),
+        (Method::Get, "/api/config") => (200, json!({"debug":app.debug,"hat_display":app.hat_display_available.load(Ordering::SeqCst),"hat_display_configured":app.hat_display,"hat_audio_input":app.hat_audio_input,"hat_audio_output":app.hat_audio_output})),
         (Method::Get, "/api/mode") => (200, mode(app)),
         (Method::Post, "/api/mode") => set_mode(app, &body),
         (Method::Post, "/api/hat/audio-test") => run_hat_audio_test(app),
         (Method::Post, "/api/hat/display-test") => run_hat_display_test(app),
         (Method::Post, "/api/hat/led-test") => run_hat_led_test(app, &body),
         (Method::Post, "/api/hat/microphone-test") => run_hat_microphone_test(app),
+        (Method::Delete, "/api/hat/microphone-test") => clear_hat_microphone_recording(app),
+        (Method::Post, "/api/hat/feedback") => submit_hat_feedback(app, &body),
+        (Method::Get, "/api/hat/feedback") => (200, json!(hat_feedback(app, 50))),
+        (Method::Post, "/api/hat/maintenance") => set_hat_maintenance(app, &body),
         (Method::Get, "/api/materials") => (200, materials_json(app)),
         (Method::Get, "/api/templates") => (200, json!(app.templates)),
         (Method::Get, "/api/assets") => (200, assets::catalogue()),
@@ -639,13 +890,15 @@ fn machine(i: &Info) -> Value {
 }
 
 fn health(app: &App) -> Value {
+    let device = app.state.lock().unwrap_or_else(|error| error.into_inner()).device.clone();
     json!({
-        "status": "healthy",
+        "status": if device.state == "ready" || device.state == "simulator" { "healthy" } else { "degraded" },
         "timestamp": now(),
         "model": app.info.model,
         "driver": app.driver,
         "simulated": app.simulated.load(Ordering::SeqCst),
         "port_path": app.port_path,
+        "device": device,
     })
 }
 
@@ -703,7 +956,7 @@ fn steps(app: &App) -> Value {
 
 fn state(app: &App) -> Value {
     let s = app.state.lock().unwrap();
-    json!({"phase":s.workflow.phase(), "attempt": s.workflow.attempt().map(Attempt::view), "running": s.workflow.running(), "progress": s.progress.map(progress_json), "band_timings": s.band_timings.iter().copied().map(progress_json).collect::<Vec<_>>(), "receive_trace": s.receive_trace, "outcome": s.workflow.outcome(), "mode": mode(app), "review_id":s.review.as_ref().map(|review| &review.id), "accepted_stages":s.review.as_ref().map(|review| &review.accepted), "hat_audio_test":s.hat_audio_test, "hat_microphone_test":s.hat_microphone_test, "hat_display_test":s.hat_display_test, "hat_led_test":s.hat_led_test.map(|rgb| json!({"red":rgb.red,"green":rgb.green,"blue":rgb.blue}))})
+    json!({"phase":s.workflow.phase(), "attempt": s.workflow.attempt().map(Attempt::view), "running": s.workflow.running(), "progress": s.progress.map(progress_json), "band_timings": s.band_timings.iter().copied().map(progress_json).collect::<Vec<_>>(), "receive_trace": s.receive_trace, "outcome": s.workflow.outcome(), "mode": mode_with_device(app, &s.device), "device": s.device, "review_id":s.review.as_ref().map(|review| &review.id), "accepted_stages":s.review.as_ref().map(|review| &review.accepted), "hat_audio_test":s.hat_audio_test, "hat_microphone_test":s.hat_microphone_test, "hat_microphone_playback":s.hat_microphone_wav.is_some() && s.hat_microphone_wav_at.is_some_and(|at| now().saturating_sub(at) < 60), "hat_display_test":s.hat_display_test, "hat_maintenance":s.hat_diagnostics_active_until_ms.is_some_and(|expires| now_ms() < expires), "hat_led_test":s.hat_led_test.map(|rgb| json!({"red":rgb.red,"green":rgb.green,"blue":rgb.blue}))})
 }
 
 fn clear_state(app: &App) -> (u16, Value) {
@@ -713,7 +966,9 @@ fn clear_state(app: &App) -> (u16, Value) {
     }
     let attempt_id = state.workflow.attempt().map(|attempt| attempt.record.id.clone());
     if let Err(error) = reset_device(app) { return (503, json!({"error":error})); }
+    let device = state.device.clone();
     *state = State::default();
+    state.device = device;
     app.cancel_requested.store(false, Ordering::SeqCst);
     drop(state);
     log(app, json!({"event":"clear","attempt_id":attempt_id,"at":now()}));
@@ -731,8 +986,15 @@ fn progress_json(progress: Progress) -> Value {
 }
 
 fn mode(app: &App) -> Value {
+    let device = app.state.lock().unwrap_or_else(|error| error.into_inner()).device.clone();
+    mode_with_device(app, &device)
+}
+
+fn mode_with_device(app: &App, device: &DeviceHealth) -> Value {
     let real = !app.simulated.load(Ordering::SeqCst);
-    json!({"real": real, "mode": if real { "real" } else { "simulator" }, "real_available": app.driver != "sim"})
+    let real_available = app.driver != "sim"
+        && (app.port_path.trim().is_empty() || device.laser_detected);
+    json!({"real": real, "mode": if real { "real" } else { "simulator" }, "real_available": real_available, "device_state": device.state})
 }
 
 #[derive(Deserialize)]
@@ -744,19 +1006,26 @@ fn set_mode(app: &App, body: &str) -> (u16, Value) {
         Ok(req) => req,
         Err(error) => return (400, json!({"error": error.to_string()})),
     };
+    if req.real && app.driver == "sim" {
+        return (400, json!({"error": "this installation has no real driver configured"}));
+    }
+    if req.real && !app.port_path.trim().is_empty() {
+        let status = probe_device(app);
+        app.state.lock().unwrap_or_else(|error| error.into_inner()).device = status.clone();
+        if !status.laser_detected {
+            return (503, json!({"error":"K6 laser is unavailable","device":status}));
+        }
+    }
     let mut state = app.state.lock().unwrap();
     if !state.workflow.idle() {
         return (409, json!({"error": "finish or skip the planned attempt before changing mode"}));
     }
-    if req.real && app.driver == "sim" {
-        return (400, json!({"error": "this installation has no real driver configured"}));
-    }
     if let Err(error) = reset_device(app) { return (503, json!({"error":error})); }
-    if mode(app)["real"] != req.real {
+    if mode_with_device(app, &state.device)["real"] != req.real {
         if let Some(review) = state.review.as_mut() { review.accepted.clear(); }
     }
     app.simulated.store(!req.real, Ordering::SeqCst);
-    let result = mode(app);
+    let result = mode_with_device(app, &state.device);
     log(app, json!({"event": "mode", "mode": result["mode"], "at": now()}));
     (200, result)
 }
@@ -826,6 +1095,56 @@ fn run_hat_audio_test(app: &Arc<App>) -> (u16, Value) {
     (202, json!({"hat_audio_test":true,"message":"Watch the HAT and listen for the short tone"}))
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct HatFeedbackReq {
+    test: String,
+    result: String,
+    #[serde(default)]
+    comment: String,
+}
+
+fn submit_hat_feedback(app: &Arc<App>, body: &str) -> (u16, Value) {
+    let request: HatFeedbackReq = match serde_json::from_str(body) {
+        Ok(request) => request,
+        Err(error) => return (400, json!({"error":error.to_string()})),
+    };
+    if !matches!(
+        request.test.as_str(),
+        "display" | "led-red" | "led-green" | "led-blue" | "led-off" | "microphone" | "audio"
+    ) {
+        return (400, json!({"error":"unknown HAT test"}));
+    }
+    if !matches!(request.result.as_str(), "pass" | "deviation" | "fail") {
+        return (400, json!({"error":"result must be pass, deviation or fail"}));
+    }
+    if request.result != "pass" && request.comment.trim().is_empty() {
+        return (400, json!({"error":"deviation and fail require a comment"}));
+    }
+    let entry = json!({
+        "event":"hat_test_feedback",
+        "test":request.test,
+        "result":request.result,
+        "comment":request.comment.trim(),
+        "mode":mode(app)["mode"],
+        "at":now()
+    });
+    log(app, entry.clone());
+    (201, entry)
+}
+
+fn hat_feedback(app: &App, limit: usize) -> Vec<Value> {
+    read_log(app)
+        .into_iter()
+        .filter(|entry| entry["event"] == "hat_test_feedback")
+        .rev()
+        .take(limit)
+        .collect::<Vec<_>>()
+        .into_iter()
+        .rev()
+        .collect()
+}
+
 fn hat_test_is_available(app: &Arc<App>) -> Result<(), (u16, Value)> {
     let state = app.state.lock().unwrap_or_else(|error| error.into_inner());
     if state.workflow.running() || !state.workflow.idle() {
@@ -842,7 +1161,7 @@ fn hat_test_is_available(app: &Arc<App>) -> Result<(), (u16, Value)> {
 }
 
 fn run_hat_display_test(app: &Arc<App>) -> (u16, Value) {
-    if !app.hat_display {
+    if !app.hat_display_available.load(Ordering::SeqCst) {
         return (503, json!({"error":"HAT_DISPLAY is disabled"}));
     }
     if let Err(result) = hat_test_is_available(app) {
@@ -866,7 +1185,7 @@ struct HatLedTestReq {
 }
 
 fn run_hat_led_test(app: &Arc<App>, body: &str) -> (u16, Value) {
-    if !app.hat_display {
+    if !app.hat_display_available.load(Ordering::SeqCst) {
         return (503, json!({"error":"HAT_DISPLAY is disabled"}));
     }
     let request: HatLedTestReq = match serde_json::from_str(body) {
@@ -876,10 +1195,8 @@ fn run_hat_led_test(app: &Arc<App>, body: &str) -> (u16, Value) {
     let color = match request.color.as_str() {
         "red" => Rgb { red: true, green: false, blue: false },
         "green" => Rgb { red: false, green: true, blue: false },
-        "amber" => Rgb { red: true, green: true, blue: false },
         "blue" => Rgb { red: false, green: false, blue: true },
-        "off" => Rgb { red: false, green: false, blue: false },
-        _ => return (400, json!({"error":"color must be red, green, amber, blue or off"})),
+        _ => return (400, json!({"error":"color must be red, green or blue"})),
     };
     if let Err(result) = hat_test_is_available(app) {
         return result;
@@ -900,13 +1217,19 @@ fn run_hat_microphone_test(app: &Arc<App>) -> (u16, Value) {
     if let Err(result) = hat_test_is_available(app) {
         return result;
     }
-    app.state.lock().unwrap_or_else(|error| error.into_inner()).hat_microphone_test = true;
+    {
+        let mut state = app.state.lock().unwrap_or_else(|error| error.into_inner());
+        state.hat_microphone_test = true;
+        state.hat_microphone_wav = None;
+        state.hat_microphone_wav_at = None;
+    }
     app.hat_display_activity_ms.store(now_ms(), Ordering::SeqCst);
     let app = app.clone();
     std::thread::spawn(move || {
         std::thread::sleep(std::time::Duration::from_millis(1500));
+        let capture_path = format!("/tmp/wainlux-hat-capture-{}.wav", now_ms());
         let result = std::process::Command::new("hat-audio-capture")
-            .args(["--seconds", "3"])
+            .args(["--seconds", "3", "--keep", &capture_path])
             .output()
             .map_err(|error| format!("start hat-audio-capture: {error}"))
             .and_then(|output| {
@@ -919,7 +1242,21 @@ fn run_hat_microphone_test(app: &Arc<App>) -> (u16, Value) {
                     ))
                 }
             });
-        app.state.lock().unwrap_or_else(|error| error.into_inner()).hat_microphone_test = false;
+        let wav = std::fs::read(&capture_path);
+        let _ = std::fs::remove_file(&capture_path);
+        let mut state = app.state.lock().unwrap_or_else(|error| error.into_inner());
+        state.hat_microphone_test = false;
+        let captured_at = now();
+        if let Ok(wav) = wav
+            .map_err(|error| error.to_string())
+            .and_then(|wav| hat_display::browser_wav(&wav))
+        {
+            if wav.len() <= 1_000_000 {
+                state.hat_microphone_wav = Some(wav);
+                state.hat_microphone_wav_at = Some(captured_at);
+            }
+        }
+        drop(state);
         app.hat_display_activity_ms.store(now_ms(), Ordering::SeqCst);
         match result {
             Ok(output) => eprintln!(
@@ -928,8 +1265,48 @@ fn run_hat_microphone_test(app: &Arc<App>) -> (u16, Value) {
             ),
             Err(error) => eprintln!("HAT microphone test failed: {error}"),
         }
+        let cleanup_app = app.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_secs(60));
+            let mut state = cleanup_app
+                .state
+                .lock()
+                .unwrap_or_else(|error| error.into_inner());
+            if state.hat_microphone_wav_at == Some(captured_at) {
+                state.hat_microphone_wav = None;
+                state.hat_microphone_wav_at = None;
+            }
+        });
     });
-    (202, json!({"hat_microphone_test":true,"message":"Watch SPEAK NOW and speak for three seconds after the prompt; results are logged by the service"}))
+    (202, json!({"hat_microphone_test":true,"message":"Watch SPEAK NOW and speak for three seconds after the prompt; playback will be available afterward"}))
+}
+
+fn hat_microphone_recording(app: &Arc<App>, req: Request) {
+    let state = app.state.lock().unwrap_or_else(|error| error.into_inner());
+    if state.hat_microphone_wav_at.is_some_and(|at| now().saturating_sub(at) >= 60) {
+        drop(state);
+        clear_hat_microphone_recording(app);
+        respond_json(req, 410, json!({"error":"HAT microphone sample expired"}));
+        return;
+    }
+    let Some(wav) = state.hat_microphone_wav.as_ref() else {
+        drop(state);
+        respond_json(req, 404, json!({"error":"no HAT microphone sample is available"}));
+        return;
+    };
+    let audio = Header::from_bytes("Content-Type", "audio/wav").unwrap();
+    let cache = Header::from_bytes("Cache-Control", "no-store").unwrap();
+    let _ = req.respond(Response::from_data(wav.clone()).with_header(audio).with_header(cache));
+}
+
+fn clear_hat_microphone_recording(app: &Arc<App>) -> (u16, Value) {
+    let mut state = app.state.lock().unwrap_or_else(|error| error.into_inner());
+    if state.hat_microphone_test {
+        return (409, json!({"error":"wait for the microphone test to finish"}));
+    }
+    state.hat_microphone_wav = None;
+    state.hat_microphone_wav_at = None;
+    (200, json!({"cleared":true}))
 }
 
 #[derive(Deserialize)]
@@ -1204,7 +1581,7 @@ fn plan(app: &App, body: &str) -> (u16, Value) {
         if stage.side == Some(job::Side::Back) && !req.placement_confirmed { return (409, json!({"error":"confirm the card is flipped and the back is placed correctly"})); }
         let prepared = match job::prepare(&stage, &app.info) { Ok(prepared) => Arc::new(prepared), Err(error) => return (400, json!({"error":error})) };
         let work = Work::Job(review.job.clone(), stage.clone(), prepared);
-        let record = AttemptRecord { id:format!("{}-{}",SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos(),stage.name), goal:stage.goal.clone(), machine:app.info.model.into(), mode:mode(app)["mode"].as_str().unwrap().into(), planned:now(), target:Target::Card { review_id:id, stage:req.stage, stage_name:stage.name.clone(), template:review.job.template.clone() } };
+        let record = AttemptRecord { id:format!("{}-{}",SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos(),stage.name), goal:stage.goal.clone(), machine:app.info.model.into(), mode:mode_with_device(app, &state.device)["mode"].as_str().unwrap().into(), planned:now(), target:Target::Card { review_id:id, stage:req.stage, stage_name:stage.name.clone(), template:review.job.template.clone() } };
         let planned = Attempt { record, work };
         let attempt = planned.view();
         state.review.as_mut().unwrap().accepted.retain(|index| *index < req.stage);
@@ -1226,7 +1603,7 @@ fn plan(app: &App, body: &str) -> (u16, Value) {
     let work = Work::Step(step, params, prepared);
     let mut s = app.state.lock().unwrap();
     if definition.requires_real && app.simulated.load(Ordering::SeqCst) { return (409, json!({"error":"this test requires Real mode"})); }
-    let record = AttemptRecord { id:format!("{}-{}", SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos(), serde_json::to_value(step).unwrap().as_str().unwrap()), goal, machine:app.info.model.into(), mode:mode(app)["mode"].as_str().unwrap().into(), planned:now(), target:Target::Test { step, material:req.material } };
+    let record = AttemptRecord { id:format!("{}-{}", SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos(), serde_json::to_value(step).unwrap().as_str().unwrap()), goal, machine:app.info.model.into(), mode:mode_with_device(app, &s.device)["mode"].as_str().unwrap().into(), planned:now(), target:Target::Test { step, material:req.material } };
     let planned = Attempt { record, work };
     let attempt = planned.view();
     if let Err(error) = s.workflow.plan(planned) { return (409, json!({"error":error})); }
@@ -1275,6 +1652,12 @@ fn run(app: &Arc<App>, body: &str) -> (u16, Value) {
             return (409, json!({"error": "plan first"}));
         };
         let a = &planned.record;
+        if a.mode == "real"
+            && !app.port_path.trim().is_empty()
+            && !s.device.laser_detected
+        {
+            return (503, json!({"error":"K6 laser is unavailable","device":s.device.clone()}));
+        }
         if req.attempt_id.as_deref().is_some_and(|attempt_id| attempt_id != a.id) {
             return (409, json!({"error":"attempt_id does not match the planned attempt"}));
         }

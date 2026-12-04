@@ -81,6 +81,7 @@ mod tests {
             run_trace_max_bytes: 4 * 1024 * 1024,
             hat_audio_input: false,
             hat_audio_output: false,
+            ups_health_url: None,
             hat_display: false,
             hat_display_url: None,
             hat_display_off_secs: 300,

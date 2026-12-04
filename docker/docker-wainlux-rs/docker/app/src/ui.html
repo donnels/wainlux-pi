@@ -20,8 +20,8 @@
     preference = allowed.includes(value) ? value : "system";
     document.documentElement.dataset.themePreference = preference;
     document.documentElement.dataset.theme = preference === "system" ? (media.matches ? "dark" : "light") : preference;
-    const picker = document.getElementById("theme");
-    if (picker) picker.value = preference;
+    const darkSwitch = document.getElementById("dark-theme-switch");
+    if (darkSwitch) darkSwitch.checked = document.documentElement.dataset.theme === "dark";
     if (remember) { try { localStorage.setItem(key, preference); } catch {} }
   };
   media.addEventListener("change", () => { if (preference === "system") setTheme("system", false); });
@@ -39,14 +39,42 @@
   .brand-logo { width:56px; height:40px; object-fit:contain; flex:0 0 auto; border-radius:3px; }
   .brand-copy { min-width:0; flex:1 1 210px; }
   .brand-name { color:var(--muted); font-size:12px; line-height:1.4; margin:0 0 4px; overflow-wrap:anywhere; }
-  .theme-control { margin:0; }
-  .appearance { position:relative; margin:0; }
-  .appearance>div { position:absolute; right:0; top:100%; min-width:230px; padding:16px; background:var(--panel); border:1px solid var(--line); box-shadow:0 4px 12px #0002; }
+  .header-actions { display:flex; align-items:center; gap:10px; margin-left:auto; }
+  .mode-toggle { display:flex; align-items:center; gap:9px; min-height:44px; margin:0; padding:0 10px; border:1px solid var(--line); border-radius:3px; background:var(--panel); white-space:nowrap; }
+  .mode-toggle small { display:block; color:var(--muted); font-size:9px; line-height:1; letter-spacing:.05em; }
+  .mode-toggle strong { display:block; font-size:12px; line-height:1.2; }
+  .mode-toggle[data-real=true] strong { color:var(--danger); }
+  .status-card { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:8px; min-height:44px; min-width:142px; margin:0; padding:6px 10px; color:var(--muted); background:var(--panel); border:1px solid var(--line); border-radius:8px; font-size:10px; line-height:1.25; text-align:left; }
+  .status-card strong { display:block; color:var(--ink); font-size:12px; white-space:nowrap; }
+  .status-copy { min-width:0; }
+  .status-indicator { display:block; width:12px; height:12px; border-radius:50%; background:var(--line); box-shadow:0 0 0 2px var(--panel),0 0 0 3px var(--line); }
+  #device-status[data-led=red] .status-indicator { background:#cc3333; box-shadow:0 0 0 2px var(--panel),0 0 0 3px #cc3333; }
+  #device-status[data-led=green] .status-indicator { background:#28a35c; box-shadow:0 0 0 2px var(--panel),0 0 0 3px #28a35c; }
+  #device-status[data-led=blue] .status-indicator { background:#2877cc; box-shadow:0 0 0 2px var(--panel),0 0 0 3px #2877cc; }
+  #device-status[data-blink=true] .status-indicator { animation:status-blink 1s steps(1,end) infinite; }
+  @keyframes status-blink { 0%,49% { opacity:1; } 50%,100% { opacity:.18; } }
+  #power-status .status-indicator { background:#28a35c; box-shadow:0 0 0 2px var(--panel),0 0 0 3px #28a35c; }
+  #power-status[data-unavailable=true] .status-indicator { background:#718394; box-shadow:0 0 0 2px var(--panel),0 0 0 3px #718394; }
+  .mode-toggle .switch { width:48px; }
+  #fullscreen { width:44px; min-width:44px; padding:8px; font-size:22px; line-height:1; }
+  #fullscreen span { display:block; font-size:20px; line-height:1; }
+  .settings-wrap { position:relative; }
+  .menu-button { width:44px; padding:8px; font-size:22px; line-height:1; }
+  .settings-menu { position:absolute; right:0; top:calc(100% + 8px); width:min(290px,calc(100vw - 32px)); padding:18px; background:var(--panel); border:1px solid var(--line); border-radius:10px; box-shadow:0 10px 30px #0003; z-index:30; }
+  .settings-menu h2 { font-size:15px; }
+  .settings-row { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:0; padding:12px 0; border-bottom:1px solid var(--line); }
+  .switch { position:relative; display:inline-block; width:48px; height:28px; flex:0 0 auto; }
+  .switch input { position:absolute; width:1px; height:1px; opacity:0; }
+  .switch-track { position:absolute; inset:0; border-radius:999px; background:var(--line); transition:background .15s ease; }
+  .switch-track::after { content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:white; box-shadow:0 1px 3px #0005; transition:transform .15s ease; }
+  .switch input:checked + .switch-track { background:var(--accent); }
+  .switch input:checked + .switch-track::after { transform:translateX(20px); }
+  .switch input:focus-visible + .switch-track { outline:3px solid var(--focus); outline-offset:3px; }
+  .settings-menu .field-label { margin:14px 0 0; }
   #clear-pi { padding:8px 10px; font-size:13px; color:var(--ink); background:transparent; border-color:var(--line); }
   h1 { margin:0; font-size:20px; } h2 { font-size:17px; margin:0 0 12px; } h3 { font-size:15px; }
   #reach { margin:4px 0 0; font-size:13px; }
   .spacer { flex:1; } main { max-width:1400px; margin:auto; padding:0 24px 24px; }
-  .mode-control { margin:0; min-width:150px; }
   .workflow { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:16px 0; border-bottom:1px solid var(--line); }
   .workflow ol { display:flex; flex-wrap:wrap; gap:20px; padding:0; margin:0; list-style:none; counter-reset:workflow; }
   .workflow li { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:13px; }
@@ -119,7 +147,6 @@
   #card-inputs>details>summary { font-size:13px; font-weight:bold; }
   #card-inputs>details>div { padding-top:12px; }
   summary { cursor:pointer; }
-  .appearance>summary { min-height:44px; align-content:center; }
   .preview-tools { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:10px; min-height:40px; }
   #laser-output { margin:18px 0; padding:16px 0; border-top:1px solid var(--line); }
   .output-stage { margin:12px 0 20px; }
@@ -131,6 +158,35 @@
   .tabs button { background:none; border:0; border-radius:0; border-bottom:3px solid transparent; }
   .tabs button[aria-selected=true] { border-bottom-color:var(--accent); color:var(--accent); }
   .workspace { display:grid; grid-template-columns:minmax(260px,340px) minmax(0,1fr); gap:32px; }
+  .test-scope { margin-bottom:24px; }
+  .pi-test-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+  .pi-test-card { min-height:104px; padding:16px; text-align:left; background:var(--panel); border:1px solid var(--line); border-radius:10px; }
+  .pi-test-card strong { display:block; font-size:15px; margin-bottom:5px; }
+  .pi-test-card small { display:block; color:var(--muted); font-weight:normal; line-height:1.35; }
+  .pi-test-card:hover { border-color:var(--accent); background:var(--paper); }
+  .pi-test-card[data-kind=red] { border-top:4px solid #cc3333; }
+  .pi-test-card[data-kind=green] { border-top:4px solid #28a35c; }
+  .pi-test-card[data-kind=blue] { border-top:4px solid #2877cc; }
+  .pi-test-card[data-kind=off] { border-top:4px solid var(--muted); }
+  .feedback-choices { display:flex; gap:10px; flex-wrap:wrap; margin:10px 0 14px; }
+  .feedback-choice { margin:0; }
+  .feedback-choice input { position:absolute; opacity:0; pointer-events:none; }
+  .feedback-choice span { display:grid; min-width:92px; min-height:44px; place-items:center; padding:9px 14px; border:1px solid var(--line); border-radius:8px; font-weight:bold; background:var(--panel); cursor:pointer; }
+  .feedback-choice input:checked + span { border-color:var(--accent); box-shadow:inset 0 0 0 2px var(--accent); color:var(--accent); }
+  .feedback-choice input:focus-visible + span { outline:3px solid var(--focus); outline-offset:3px; }
+  dialog { width:min(620px,calc(100vw - 32px)); padding:0; border:1px solid var(--line); border-radius:12px; color:var(--ink); background:var(--panel); box-shadow:0 20px 70px #0008; }
+  dialog::backdrop { background:#000a; }
+  .safety-dialog { padding:22px; }
+  .safety-dialog h2 { margin-bottom:14px; font-size:22px; }
+  .safety-symbols { display:flex; justify-content:center; gap:28px; margin:18px 0; }
+  .safety-symbol { width:124px; text-align:center; color:var(--muted); font-size:11px; font-weight:bold; }
+  .safety-symbol img { display:block; width:112px; height:112px; margin:0 auto 8px; object-fit:contain; background:white; border-radius:8px; }
+  .safety-facts { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; margin:16px 0; }
+  .safety-facts div { padding:10px; border-left:3px solid var(--danger); background:var(--paper); }
+  .safety-facts dt { color:var(--muted); font-size:11px; }
+  .safety-facts dd { margin:3px 0 0; font-size:14px; font-weight:bold; }
+  .dialog-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:18px; }
+  .dialog-actions .danger-confirm { background:var(--danger); color:#fff; border-color:var(--danger); }
   .row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
   .actions { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0; }
   .meta { color:var(--muted); font-size:12px; overflow-wrap:anywhere; }
@@ -163,7 +219,7 @@
   pre { white-space:pre-wrap; overflow-wrap:anywhere; font-size:12px; }
   footer { margin-top:28px; padding:12px 0; border-top:1px solid var(--line); color:var(--muted); font-size:12px; }
   details { margin-top:20px; } .hidden,[hidden] { display:none !important; }
-  @media(max-width:760px) { header { padding:calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 10px calc(16px + env(safe-area-inset-left)); gap:10px; } main { padding:0 16px calc(16px + env(safe-area-inset-bottom)); } .brand-copy { flex-basis:calc(100% - 76px); } .brand-name { font-size:10px; } .mode-control { flex:1; min-width:120px; } .appearance { position:static; } .appearance>div { left:16px; right:16px; top:100%; min-width:0; } #clear-pi { font-size:12px; padding:8px; } .workspace { grid-template-columns:minmax(0,1fr); gap:20px; } #card-scene { max-height:330px; } .workflow ol { gap:12px; } .workflow li { font-size:11px; gap:5px; } .workflow li::before { width:20px; height:20px; } .workflow { gap:8px; } .spacer { display:none; } .review-surface,#planned,#running,#judge { scroll-margin-top:180px; } }
+  @media(max-width:760px) { header { padding:calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 10px calc(16px + env(safe-area-inset-left)); gap:10px; } main { padding:0 16px calc(16px + env(safe-area-inset-bottom)); } .brand-copy { flex-basis:calc(100% - 76px); } .brand-name { font-size:10px; } .header-actions { width:100%; margin-left:0; flex-wrap:wrap; } .status-card { flex:1 1 142px; min-width:min(142px,calc(50% - 5px)); } .mode-toggle { margin-right:auto; } #fullscreen { display:inline-block; } .settings-menu { right:0; top:calc(100% + 8px); width:min(290px,calc(100vw - 32px)); } #clear-pi { font-size:12px; padding:8px; } .workspace { grid-template-columns:minmax(0,1fr); gap:20px; } #card-scene { max-height:330px; } .workflow ol { gap:12px; } .workflow li { font-size:11px; gap:5px; } .workflow li::before { width:20px; height:20px; } .workflow { gap:8px; } .spacer { display:none; } .review-surface,#planned,#running,#judge { scroll-margin-top:180px; } }
   @media(max-width:390px) { .workflow ol { gap:9px; } .brand-name { max-width:245px; } }
 </style>
 </head>
@@ -171,11 +227,41 @@
 <header>
   <img class="brand-logo" src="/assets/vsr-logo.png" width="80" height="52" alt="VSR">
   <div class="brand-copy"><p class="brand-name">Virtual Space &amp; Global Communications Research</p><h1 id="model">Laser</h1><p id="reach"></p></div>
-  <label class="mode-control">Machine mode <select id="mode" disabled><option value="simulator">Simulator</option><option value="real">Real laser</option></select></label>
-  <details class="appearance"><summary>Options</summary><div><label class="theme-control">Theme <select id="theme" onchange="setTheme(this.value)"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>Preview polarity<select id="preview-polarity" onchange="setPreviewPolarity(this.value)"><option value="dark">Dark marks on light</option><option value="light">Light marks on dark</option></select></label><button id="clear-pi" type="button" onclick="clearPi()" title="Discard the idle review and attempt; keep run history">Clear session</button></div></details>
-  <button id="fullscreen" type="button" onclick="toggleFullscreen()" aria-pressed="false">Full screen</button>
-  <button id="stop" onclick="requestStop()">STOP</button>
+  <div class="header-actions">
+    <span id="device-status" class="status-card"><span class="status-indicator" aria-hidden="true"></span><span class="status-copy"><strong>K6 ?</strong>checking</span></span>
+    <span id="power-status" class="status-card"><span class="status-indicator" aria-hidden="true"></span><span class="status-copy"><strong>UPS ?</strong>checking</span></span>
+    <label id="mode-control" class="mode-toggle" data-real="false"><span class="switch"><input id="real-laser-switch" type="checkbox" onchange="changeMachineMode(this.checked)" aria-label="Real laser"><span class="switch-track"></span></span><span><small>REAL LASER</small><strong id="mode-label">OFF</strong></span></label>
+    <div class="settings-wrap">
+      <button id="settings-button" class="menu-button" type="button" aria-label="Settings" aria-expanded="false" aria-controls="settings-menu" onclick="toggleSettingsMenu()">☰</button>
+      <section id="settings-menu" class="settings-menu" aria-label="Settings" hidden>
+        <h2>Settings</h2>
+        <label class="settings-row"><span>Dark appearance</span><span class="switch"><input id="dark-theme-switch" type="checkbox" onchange="toggleDarkTheme(this.checked)"><span class="switch-track"></span></span></label>
+        <label class="settings-row"><span>Light-on-dark preview</span><span class="switch"><input id="preview-polarity-switch" type="checkbox" onchange="setPreviewPolarity(this.checked ? 'light' : 'dark')"><span class="switch-track"></span></span></label>
+        <button id="clear-pi" type="button" onclick="clearPi(); closeSettingsMenu()" title="Discard the idle review and attempt; keep run history">Clear idle session</button>
+      </section>
+    </div>
+    <button id="fullscreen" type="button" onclick="toggleFullscreen()" aria-pressed="false" aria-label="Enter full screen" title="Full screen"><span aria-hidden="true">⤢</span></button>
+    <button id="stop" onclick="requestStop()">STOP</button>
+  </div>
 </header>
+<dialog id="real-laser-dialog" aria-labelledby="real-laser-title">
+  <form method="dialog" class="safety-dialog">
+    <h2 id="real-laser-title">Enable the real laser?</h2>
+    <p>Wainlux K6 Real mode can move the head and emit hazardous laser radiation. This switch enables the mode; each burn still requires its own confirmation.</p>
+    <div class="safety-symbols">
+      <div class="safety-symbol"><img src="/assets/laser-symbol.svg" alt="International laser radiation warning symbol"><span>LASER RADIATION</span></div>
+      <div class="safety-symbol"><img src="/assets/iso-7010-m004.svg" alt="ISO 7010 M004 mandatory eye protection symbol"><span>WEAR EYE PROTECTION</span></div>
+    </div>
+    <dl class="safety-facts">
+      <div><dt>Wainlux K6 rated power</dt><dd>3 W, vendor specification</dd></div>
+      <div><dt>Blue-violet optical band</dt><dd>445–455 nm verification range</dd></div>
+      <div><dt>Approximate frequency</dt><dd>659–674 THz</dd></div>
+      <div><dt>Required eyewear</dt><dd>Goggles rated for the full verification band</dd></div>
+    </dl>
+    <p class="meta">The current Wainlux K6 product specification does not publish a wavelength. Confirm the physical module/manual and use goggles whose label covers the stated band; do not infer eye safety from the 3 W nameplate rating. Reference: <a href="https://en.wikipedia.org/wiki/Laser_safety" target="_blank" rel="noopener">Laser safety</a>.</p>
+    <div class="dialog-actions"><button value="cancel" type="submit">Keep laser OFF</button><button value="enable" type="submit" class="danger-confirm">Enable Real laser</button></div>
+  </form>
+</dialog>
 <main>
 <div class="workflow" aria-label="Operator workflow"><ol><li data-workflow-step="0" aria-current="step">Prepare</li><li data-workflow-step="1">Review &amp; place</li><li data-workflow-step="2">Run</li><li data-workflow-step="3">Inspect</li></ol><span id="machine-mode" class="mode-badge">Connecting</span></div>
 <div id="status" role="status" aria-live="polite">Connecting...</div>
@@ -223,6 +309,7 @@
   </div>
 </section>
 <section id="tests" role="tabpanel" aria-labelledby="tab-tests" hidden>
+<nav class="tabs test-scope" role="tablist" aria-label="Test target"><button id="tab-laser-tests" role="tab" aria-selected="true" onclick="testScope('laser')">Laser / K6 tests</button><button id="tab-pi-tests" role="tab" aria-selected="false" onclick="testScope('pi')">Pi / HAT tests</button></nav>
 <div class="workspace test-workspace">
   <section id="setup">
     <label>Step <select id="step"></select></label>
@@ -241,10 +328,23 @@
     <img id="test-pattern-image" alt="Expected test pattern preview" hidden>
     <p id="test-pattern-empty" class="meta" hidden>This step has no raster pattern; use the stated goal to observe its result.</p>
     <p id="test-preview-note">The image is the requested/schematic pattern, not a camera image or burn result. QR previews visibly encode the supplied test text; use synthetic data.</p>
-    <fieldset id="hat-test-controls" hidden><legend>HAT hardware tests</legend><p class="meta">These diagnostic tests never open the laser connection or start a job.</p><div class="actions"><button id="hat-display-test" type="button" onclick="testHat('display')">Display</button><button id="hat-led-red" type="button" onclick="testHat('led',{color:'red'})">LED red</button><button id="hat-led-green" type="button" onclick="testHat('led',{color:'green'})">LED green</button><button id="hat-led-amber" type="button" onclick="testHat('led',{color:'amber'})">LED amber</button><button id="hat-led-blue" type="button" onclick="testHat('led',{color:'blue'})">LED blue</button><button id="hat-led-off" type="button" onclick="testHat('led',{color:'off'})">LED off</button><button id="hat-microphone-test" type="button" onclick="testHat('microphone')" hidden>Microphone</button><button id="hat-audio-test" type="button" onclick="testHat('audio')" hidden>Speaker</button></div><span id="hat-test-status" class="meta" role="status"></span></fieldset>
     <details id="timing-example"><summary>Archived exploratory audio report</summary><p class="meta">This earlier 2 mm frame report includes exploratory sound annotations and is not the current analysis method, a benchmark, or evidence of laser motion. Current uploads show the recording, sync match, run logs, and measured timings only.</p><iframe id="timing-example-frame" title="Archived self-contained audio report example" data-src="/examples/audio-analysis" loading="lazy"></iframe></details>
   </section>
 </div>
+<section id="pi-test-controls" hidden>
+  <div class="section-heading"><h2>Pi / HAT diagnostics</h2><p class="meta">No laser port or laser job is used.</p></div>
+  <div class="pi-test-grid" id="pi-test-grid">
+    <button class="pi-test-card" data-test="display" type="button" onclick="runHatTest('display')"><strong>Display</strong><small>Show RGB test pattern</small></button>
+    <button class="pi-test-card" data-test="led-red" data-kind="red" type="button" onclick="runHatTest('led-red')"><strong>RGB red</strong><small>Hold red LED</small></button>
+    <button class="pi-test-card" data-test="led-green" data-kind="green" type="button" onclick="runHatTest('led-green')"><strong>RGB green</strong><small>Hold green LED</small></button>
+    <button class="pi-test-card" data-test="led-blue" data-kind="blue" type="button" onclick="runHatTest('led-blue')"><strong>RGB blue</strong><small>Hold blue LED</small></button>
+    <button class="pi-test-card" data-test="microphone" type="button" onclick="runHatTest('microphone')"><strong>Microphone</strong><small>Capture and play in browser</small></button>
+    <button class="pi-test-card" data-test="audio" type="button" onclick="runHatTest('audio')"><strong>Speaker</strong><small>Bounded LISTEN NOW tone; may report unavailable</small></button>
+  </div>
+  <span id="hat-test-status" class="meta" role="status"></span>
+  <div id="hat-microphone-playback" hidden><p class="meta">One-shot browser playback; the sample expires after one minute.</p><audio id="hat-microphone-audio" controls preload="none"></audio><button type="button" onclick="discardHatMicrophoneSample()">Discard sample</button></div>
+  <fieldset id="hat-test-feedback" hidden><legend>Operator result</legend><div class="feedback-choices"><label class="feedback-choice" title="The expected behavior was observed."><input type="radio" name="hat-feedback-result" value="pass" checked><span>Pass</span></label><label class="feedback-choice" title="The test ran, but behavior differed from the expected result."><input type="radio" name="hat-feedback-result" value="deviation"><span>Deviation</span></label><label class="feedback-choice" title="The test did not run or the expected behavior did not occur."><input type="radio" name="hat-feedback-result" value="fail"><span>Fail</span></label></div><label>Comment <input id="hat-feedback-comment" type="text" maxlength="500" placeholder="What did you observe?"></label><button type="button" onclick="submitHatFeedback()">Record result</button></fieldset>
+</section>
 </section>
 
 <section id="analysis" role="tabpanel" aria-labelledby="tab-analysis" hidden>
@@ -337,6 +437,7 @@ let activeTemplate = null;
 let selectedSide = "front";
 const changedFields = new Set();
 let testPreviewTimer = null, testPreviewGeneration = 0;
+let activeHatTest = null, hatTestScope = "laser";
 let powerSweepOriginInitialized = false;
 let analysisSelectedAttemptId = null;
 let analysisRuns = [], analysisEntries = [];
@@ -357,7 +458,7 @@ const secretFields = [];
 function setPreviewPolarity(value) {
   const polarity = value === "light" ? "light" : "dark";
   document.documentElement.dataset.previewPolarity = polarity;
-  $("preview-polarity").value = polarity;
+  $("preview-polarity-switch").checked = polarity === "light";
 }
 function installSecretFields(root = document) {
   for (const field of root.querySelectorAll("[data-secret]:not([data-secret-ready])")) {
@@ -378,6 +479,136 @@ function installSecretFields(root = document) {
     field.addEventListener("input", () => { if (mask) mask.value = field.value ? "hidden" : ""; });
     secretFields.push(item); updateSecret(item);
   }
+}
+function testScope(scope) {
+  hatTestScope = scope;
+  const laser = scope === "laser";
+  $("setup").hidden = !laser;
+  $("test-preview").hidden = !laser;
+  $("pi-test-controls").hidden = laser;
+  $("tab-laser-tests").setAttribute("aria-selected", laser);
+  $("tab-pi-tests").setAttribute("aria-selected", !laser);
+  setHatMaintenance(!laser);
+}
+async function runHatTest(selected) {
+  activeHatTest = selected;
+  $("hat-test-feedback").hidden = true;
+  if (selected.startsWith("led-")) {
+    await testHat("led", {color:selected.slice(4)});
+  } else {
+    await testHat(selected);
+  }
+}
+async function submitHatFeedback() {
+  if (!activeHatTest) {
+    $("hat-test-status").textContent = " Run a Pi test first";
+    return;
+  }
+  try {
+    const result = await api("/api/hat/feedback", {
+      test: activeHatTest,
+      result: document.querySelector('input[name="hat-feedback-result"]:checked').value,
+      comment: $("hat-feedback-comment").value
+    });
+    $("hat-test-status").textContent = ` Recorded ${result.result} for ${result.test}`;
+    $("hat-test-feedback").hidden = true;
+    $("hat-feedback-comment").value = "";
+    document.querySelector('input[name="hat-feedback-result"][value="pass"]').checked = true;
+  } catch (error) {
+    $("hat-test-status").textContent = ` ${error.message}`;
+  }
+}
+function toggleSettingsMenu() {
+  const menu = $("settings-menu"), opening = menu.hidden;
+  menu.hidden = !opening;
+  $("settings-button").setAttribute("aria-expanded", String(opening));
+}
+function closeSettingsMenu() {
+  $("settings-menu").hidden = true;
+  $("settings-button").setAttribute("aria-expanded", "false");
+}
+document.addEventListener("pointerdown", event => {
+  if (!$("settings-menu").hidden
+      && !event.target.closest(".settings-wrap")) closeSettingsMenu();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeSettingsMenu();
+});
+function toggleDarkTheme(dark) {
+  setTheme(dark ? "dark" : "light");
+}
+async function changeMachineMode(real) {
+  if (real && !await confirmRealLaser()) {
+    $("real-laser-switch").checked = false;
+    return;
+  }
+  await action(async () => {
+    modeInfo = await api("/api/mode", {real});
+    message(real ? "Real laser enabled. Idle." : "Simulator enabled. Idle.");
+    controls();
+  });
+}
+async function refreshPowerStatus() {
+  const holder = $("power-status");
+  try {
+    const power = await api("/api/power");
+    if (!power.available) {
+      holder.dataset.unavailable = "true";
+      holder.querySelector(".status-copy").innerHTML = "<strong>UPS unavailable</strong>telemetry not detected";
+      holder.title = power.error || power.note || "UPS telemetry unavailable";
+      return;
+    }
+    const percent = Number(power.battery_percent);
+    const voltage = Number(power.battery_voltage_v);
+    holder.dataset.unavailable = "false";
+    holder.querySelector(".status-copy").innerHTML = `<strong>Battery ${Math.round(percent)}%</strong>${voltage.toFixed(2)} V · mains unknown`;
+    holder.title = power.note || "";
+  } catch (error) {
+    holder.dataset.unavailable = "true";
+    holder.querySelector(".status-copy").innerHTML = "<strong>UPS unavailable</strong>connection error";
+    holder.title = error.message;
+  }
+}
+function refreshDeviceStatus(device) {
+  const holder = $("device-status");
+  const copy = holder.querySelector(".status-copy");
+  const real = Boolean(state?.mode?.real || modeInfo.real);
+  const running = Boolean(state?.running);
+  if (!device || !device.state) {
+    copy.innerHTML = "<strong>K6 unknown</strong>probe pending";
+    holder.dataset.led = "off"; holder.dataset.blink = "false";
+    holder.title = "K6 health probe has not completed";
+    return;
+  }
+  if (device.state === "ready") {
+    const version = Array.isArray(device.laser_version) ? device.laser_version.join(".") : "version read";
+    copy.innerHTML = `<strong>K6 detected</strong>USB · firmware ${version}`;
+    holder.dataset.led = running && real ? "red" : real ? "green" : "green";
+    holder.dataset.blink = String(running && real);
+    holder.title = `Read-only VERSION probe succeeded for ${device.port_path}`;
+  } else if (device.state === "usb-missing") {
+    copy.innerHTML = "<strong>K6 USB missing</strong>service remains online";
+    holder.dataset.led = "red"; holder.dataset.blink = "false";
+    holder.title = device.error || `No serial device at ${device.port_path}`;
+  } else if (device.state === "simulator") {
+    copy.innerHTML = "<strong>Simulator driver</strong>no K6 required";
+    holder.dataset.led = "green"; holder.dataset.blink = "false";
+  } else {
+    copy.innerHTML = "<strong>K6 not responding</strong>USB present · laser may be off";
+    holder.dataset.led = "red"; holder.dataset.blink = "false";
+    holder.title = device.error || "The serial bridge is present but VERSION did not respond";
+  }
+}
+function confirmRealLaser() {
+  const dialog = $("real-laser-dialog");
+  return new Promise(resolve => {
+    const finish = () => {
+      dialog.removeEventListener("close", finish);
+      resolve(dialog.returnValue === "enable");
+    };
+    dialog.addEventListener("close", finish);
+    dialog.showModal();
+  });
 }
 function updateSecret(item) {
   if (item.field.definition?.revealable === false) item.revealed = false;
@@ -477,16 +708,57 @@ async function action(work) {
 }
 async function testHat(kind, payload = {}) {
   const status = $("hat-test-status");
-  status.textContent = ` Running HAT ${kind} test`;
+  status.textContent = ` Expected: ${hatExpected(activeHatTest || kind)}. Running HAT ${kind} test…`;
   try {
     await api(`/api/hat/${kind}-test`, payload);
-    await new Promise(resolve => setTimeout(resolve, 4500));
+    await new Promise(resolve => setTimeout(resolve, kind === "microphone" ? 5500 : 4500));
+    if (kind === "microphone") await loadHatMicrophoneSample();
     status.textContent = " Test complete";
+    $("hat-test-feedback").hidden = false;
   } catch (error) {
-    status.textContent = ` ${error.message}`;
+    status.textContent = ` Failed or unavailable: ${error.message}. Record the result below.`;
+  } finally {
+    $("hat-test-feedback").hidden = false;
   }
 }
+function hatExpected(test) {
+  return ({
+    display: "RGB test pattern appears for four seconds",
+    "led-red": "LED is off before, red for four seconds, then off",
+    "led-green": "LED is off before, green for four seconds, then off",
+    "led-blue": "LED is off before, blue for four seconds, then off",
+    microphone: "SPEAK NOW appears, then browser playback is available",
+    audio: "LISTEN NOW appears and a short tone is audible",
+  })[test] || "test-specific hardware result";
+}
+async function setHatMaintenance(active) {
+  try {
+    await api("/api/hat/maintenance", {active});
+  } catch (error) {
+    $("hat-test-status").textContent = ` Maintenance mode unavailable: ${error.message}`;
+  }
+}
+async function loadHatMicrophoneSample() {
+  const response = await fetch("/api/hat/microphone-test.wav", {cache:"no-store"});
+  if (!response.ok) throw new Error("Microphone sample is not available");
+  const audio = $("hat-microphone-audio");
+  if (audio.dataset.url) URL.revokeObjectURL(audio.dataset.url);
+  const url = URL.createObjectURL(await response.blob());
+  audio.dataset.url = url;
+  audio.src = url;
+  $("hat-microphone-playback").hidden = false;
+}
+async function discardHatMicrophoneSample() {
+  await api("/api/hat/microphone-test", {}, "DELETE");
+  const audio = $("hat-microphone-audio");
+  audio.pause();
+  if (audio.dataset.url) URL.revokeObjectURL(audio.dataset.url);
+  audio.removeAttribute("src");
+  $("hat-microphone-playback").hidden = true;
+  $("hat-test-status").textContent = " Sample discarded";
+}
 function tab(name) {
+  if (hatTestScope === "pi" && name !== "tests") setHatMaintenance(false);
   for (const id of ["cards","tests","analysis"]) { $(id).hidden = id !== name; $("tab-" + id).setAttribute("aria-selected", id === name); $("tab-" + id).tabIndex = id === name ? 0 : -1; }
   if (name === "analysis") loadAnalysis().catch(error => { $("analysis-status").textContent = error.message; });
 }
@@ -653,24 +925,26 @@ function controls() {
   $("card-inputs").disabled = false;
   for (const field of $("card-inputs").querySelectorAll("input,select,textarea")) field.disabled = working || frozen || active || (field.definition && !field.definition.editable);
   $("preview-card").disabled = working || frozen || active || !activeTemplate;
-  $("mode").disabled = working || frozen || active;
+  $("real-laser-switch").disabled = working || frozen || active || !modeInfo.real_available;
   $("debug-capture").hidden = !debugEnabled || !modeInfo.real;
   $("raster-trace").disabled = working || active || !debugEnabled || !modeInfo.real;
   $("clear-pi").disabled = working || Boolean(state?.running);
-  $("start-attempt").disabled = working || Boolean(state?.running || state?.outcome);
+  const realUnavailable = modeInfo.real && !modeInfo.real_available;
+  $("start-attempt").disabled = working || realUnavailable || Boolean(state?.running || state?.outcome);
   const recordingAttempt = plannedAttempt || state?.attempt;
   const recordingEnabled = attemptRequires("requires_recording_ack", recordingAttempt) || Boolean((recordingAttempt?.review_id || prepared?.review_id) && activeTemplate?.audio_recording_enabled);
   $("audio-recording-ack").hidden = !modeInfo.real || Boolean(state?.running || state?.outcome) || !recordingEnabled;
   $("audio-recording-started").disabled = working || Boolean(state?.running || state?.outcome);
   $("setup").inert = working || active;
-  $("mode").value = modeInfo.mode || "simulator";
-  $("mode").options[1].disabled = !modeInfo.real_available;
+  $("real-laser-switch").checked = modeInfo.real;
+  $("mode-control").dataset.real = String(modeInfo.real);
+  $("mode-label").textContent = modeInfo.real ? "ON" : "OFF";
   $("audio-sync-cue-control").hidden = !modeInfo.real;
   $("burn-guide").textContent = modeInfo.real ? "Burn markings" : "Simulate markings";
   $("burn-card").textContent = (modeInfo.real ? "Burn " : "Simulate ") + ($("side-control").hidden ? "card" : selectedSide);
-  $("burn-guide").disabled = working || active || frozen || !prepared || !prepared.preview.stages.some(stage => stage.name === "guide");
+  $("burn-guide").disabled = working || active || frozen || realUnavailable || !prepared || !prepared.preview.stages.some(stage => stage.name === "guide");
   $("burn-guide").hidden = Boolean(prepared) && guideIndex < 0;
-  $("burn-card").disabled = working || active || stopped || !prepared || !guideAccepted || !$("card-placed").checked;
+  $("burn-card").disabled = working || active || stopped || realUnavailable || !prepared || !guideAccepted || !$("card-placed").checked;
   $("placement-check").hidden = !prepared || active || !guideAccepted;
   $("placement-heading").textContent = "Card placement";
   const index = prepared?.preview.stages.findIndex(stage => stage.name !== "guide" && (stage.side || "front") === selectedSide) ?? -1;
@@ -692,7 +966,9 @@ function renderWorkflow(view) {
   for (const item of document.querySelectorAll("[data-workflow-step]")) {
     if (Number(item.dataset.workflowStep) === step) item.setAttribute("aria-current", "step"); else item.removeAttribute("aria-current");
   }
-  $("machine-mode").textContent = modeInfo.real ? "REAL LASER" : "SIMULATION";
+  $("machine-mode").textContent = modeInfo.real
+    ? (modeInfo.real_available ? "REAL LASER" : "REAL: K6 UNAVAILABLE")
+    : "SIMULATION";
   document.documentElement.dataset.machineMode = modeInfo.real ? "real" : "simulator";
 }
 function renderTemplate(template, projection = null) {
@@ -894,10 +1170,11 @@ function isStandaloneApp() {
 function updateFullscreenControl() {
   const button = $("fullscreen"), standalone = isStandaloneApp();
   const active = document.fullscreenElement === document.documentElement;
-  button.textContent = standalone ? "Full-screen app" : active ? "Exit full screen" : "Full screen";
+  button.innerHTML = `<span aria-hidden="true">${standalone || active ? "⤡" : "⤢"}</span>`;
   button.disabled = standalone;
   button.setAttribute("aria-pressed", String(standalone || active));
-  button.title = standalone ? "This home-screen app already uses the full screen." : "";
+  button.setAttribute("aria-label", standalone ? "Full-screen app" : active ? "Exit full screen" : "Enter full screen");
+  button.title = standalone ? "This home-screen app already uses the full screen." : active ? "Exit full screen" : "Full screen";
 }
 async function toggleFullscreen() {
   if (isStandaloneApp()) return;
@@ -1176,7 +1453,7 @@ async function skip() {
   if (comment && comment.trim() && await post("/api/verdict", {status: "skipped", comment})) location.reload();
 }
 async function poll() {
-  const s = await api("/api/state"); state = s; modeInfo = s.mode;
+  const s = await api("/api/state"); state = s; modeInfo = s.mode; refreshDeviceStatus(s.device);
   if (!s.running && !s.attempt) { frozen = false; ownedAttempt = null; phase = null; }
   if (prepared && Array.isArray(s.accepted_stages)) prepared.preview.accepted_stages = s.accepted_stages;
   if (s.review_id && loadedReviewId !== s.review_id) {
@@ -1260,9 +1537,25 @@ async function init() {
   const config = await api("/api/config");
   debugEnabled = config?.debug !== false;
   $("debug-capture").hidden = !debugEnabled;
-  $("hat-test-controls").hidden = config?.hat_display !== true;
-  $("hat-microphone-test").hidden = config?.hat_audio_input !== true;
-  $("hat-audio-test").hidden = config?.hat_audio_output !== true;
+  if (config?.hat_audio_input !== true) document.querySelector('[data-test="microphone"]').hidden = true;
+  $("dark-theme-switch").checked = document.documentElement.dataset.theme === "dark";
+  $("preview-polarity-switch").checked = document.documentElement.dataset.previewPolarity === "light";
+  $("tab-pi-tests").hidden = config?.hat_display !== true;
+  $("pi-test-controls").hidden = true;
+  testScope("laser");
+  setInterval(() => {
+    if (hatTestScope === "pi") setHatMaintenance(true);
+  }, 30000);
+  window.addEventListener("pagehide", () => {
+    if (hatTestScope === "pi") {
+      fetch("/api/hat/maintenance", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:'{"active":false}',
+        keepalive:true
+      });
+    }
+  });
   await checkAudioAnalyzer(true);
   const d = await (await fetch("/api/steps")).json();
   const m = d.machine;
@@ -1313,16 +1606,10 @@ async function init() {
     const frame = $("analysis-report-frame");
     if (event.currentTarget.open && !frame.hasAttribute("src")) frame.src = frame.dataset.src;
   });
-  $("mode").addEventListener("change", event => {
-    const real = event.currentTarget.value === "real";
-    action(async () => {
-    if (real && !confirm("Enable the real laser? Burns will still require a separate confirmation.")) return;
-    modeInfo = await api("/api/mode", {real});
-    message(real ? "Real laser enabled. Idle." : "Simulator enabled. Idle.");
-    });
-  });
   await refreshLog(); await poll();
-  if (!state.attempt) message("Simulator" === $("mode").selectedOptions[0].textContent ? "Simulator. Idle." : "Real laser. Idle.");
+  await refreshPowerStatus();
+  setInterval(() => refreshPowerStatus().catch(() => {}), 10000);
+  if (!state.attempt) message(modeInfo.real ? "Real laser. Idle." : "Simulator. Idle.");
   setInterval(() => poll().catch(error => { $("burn-guide").disabled = true; $("burn-card").disabled = true; message("Connection lost: " + error.message, true); }), 1000);
 }
 installSecretFields();

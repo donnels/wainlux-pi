@@ -104,6 +104,22 @@ paths:
           $ref: '#/components/responses/Problem'
         '409':
           $ref: '#/components/responses/Problem'
+  /api/power:
+    get:
+      operationId: getPower
+      summary: Get UPS Lite battery telemetry
+      description: Read-only CW2015 status at I2C address 0x62. External power is currently null because its documented input conflicts with the HAT display reset GPIO.
+      responses:
+        '200':
+          description: Power telemetry or explicit unavailable state
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                properties:
+                  available: {type: boolean}
+                  gauge: {type: string, nullable: true, enum: [CW2015, MAX17040]}
   /api/hat/audio-test:
     post:
       operationId: testHatAudio
@@ -137,7 +153,7 @@ paths:
               type: object
               required: [color]
               properties:
-                color: {type: string, enum: [red, green, amber, blue, off]}
+                color: {type: string, enum: [red, green, blue]}
       responses:
         '202': {description: LED test accepted}
         '400': {$ref: '#/components/responses/Problem'}
@@ -152,6 +168,66 @@ paths:
         '202': {description: Microphone test accepted}
         '409': {$ref: '#/components/responses/Problem'}
         '503': {$ref: '#/components/responses/Problem'}
+  /api/hat/maintenance:
+    post:
+      operationId: setHatMaintenance
+      summary: Enter or leave a bounded Pi HAT maintenance session
+      description: While active and idle, the Ready status LED is off so individual LED diagnostics are observable. Automatically expires after 120 seconds without renewal.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [active]
+              properties:
+                active: {type: boolean}
+      responses:
+        '200': {description: Maintenance state updated}
+        '409': {$ref: '#/components/responses/Problem'}
+        '503': {$ref: '#/components/responses/Problem'}
+    delete:
+      operationId: discardHatMicrophoneTestRecording
+      summary: Discard the one-shot HAT microphone recording
+      responses:
+        '200': {description: Recording discarded}
+        '409': {$ref: '#/components/responses/Problem'}
+  /api/hat/microphone-test.wav:
+    get:
+      operationId: getHatMicrophoneTestRecording
+      summary: Get the one-shot HAT microphone recording
+      description: Available for browser playback for 60 seconds; not persisted.
+      responses:
+        '200':
+          description: WAV recording
+          content:
+            audio/wav:
+              schema: {type: string, format: binary}
+        '404': {$ref: '#/components/responses/Problem'}
+        '410': {$ref: '#/components/responses/Problem'}
+  /api/hat/feedback:
+    post:
+      operationId: submitHatTestFeedback
+      summary: Record operator feedback for one Pi HAT diagnostic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [test, result]
+              properties:
+                test: {type: string}
+                result: {type: string, enum: [pass, deviation, fail]}
+                comment: {type: string}
+      responses:
+        '201': {description: HAT feedback recorded}
+        '400': {$ref: '#/components/responses/Problem'}
+    get:
+      operationId: listHatTestFeedback
+      summary: List recorded Pi HAT diagnostic feedback
+      responses:
+        '200': {description: HAT feedback events}
   /api/materials:
     get:
       operationId: listMaterials
@@ -837,21 +913,37 @@ components:
           items: {type: object, additionalProperties: true}
     Health:
       type: object
-      required: [status, timestamp, model, driver, simulated, port_path]
+      required: [status, timestamp, model, driver, simulated, port_path, device]
       properties:
-        status: {type: string, enum: [healthy]}
+        status: {type: string, enum: [healthy, degraded]}
         timestamp: {type: integer, description: Unix timestamp in seconds}
         model: {type: string}
         driver: {type: string}
         simulated: {type: boolean}
         port_path: {type: string}
+        device: {$ref: '#/components/schemas/DeviceHealth'}
     Mode:
       type: object
-      required: [real, mode, real_available]
+      required: [real, mode, real_available, device_state]
       properties:
         real: {type: boolean}
         mode: {type: string, enum: [real, simulator]}
         real_available: {type: boolean}
+        device_state: {type: string, enum: [simulator, unknown, usb-missing, laser-unresponsive, ready]}
+    DeviceHealth:
+      type: object
+      required: [driver, port_path, usb_present, laser_detected, laser_version, checked_at_unix, state]
+      properties:
+        driver: {type: string}
+        port_path: {type: string}
+        usb_present: {type: boolean}
+        laser_detected: {type: boolean}
+        laser_version:
+          type: [array, 'null']
+          items: {type: integer, minimum: 0, maximum: 255}
+        checked_at_unix: {type: integer, minimum: 0}
+        state: {type: string, enum: [simulator, unknown, usb-missing, laser-unresponsive, ready]}
+        error: {type: string}
     Job:
       type: object
       description: Typed job content; detailed template bindings are in the service README.
@@ -960,6 +1052,7 @@ components:
             receive_trace: {type: [object, 'null'], additionalProperties: true}
           additionalProperties: true
         mode: {$ref: '#/components/schemas/Mode'}
+        device: {$ref: '#/components/schemas/DeviceHealth'}
         review_id: {type: [string, 'null']}
         accepted_stages:
           type: array
