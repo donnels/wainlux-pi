@@ -1,0 +1,33 @@
+@startuml
+!include style-plantuml.puml
+title SPARE: power and shutdown state model
+
+[*] --> Unknown
+Unknown --> Healthy : detector present\nand reading plausible
+Unknown --> Degraded : telemetry unavailable
+Healthy --> Advisory : verified power loss\nor warning threshold
+Healthy --> Healthy : normal samples
+Advisory --> Draining : drain threshold\nor profile trigger
+Advisory --> Healthy : power restored\noperator retains control
+Draining --> Quiesced : all acknowledgements received\nor no active protected work
+Draining --> DrainFailed : timeout / application error
+Quiesced --> Shutdown : shutdown threshold\nor profile deadline
+Quiesced --> Advisory : power restored\noperator re-enables work
+DrainFailed --> Shutdown : bounded fail-safe deadline\n(no operator login required)
+Shutdown --> Halted : stop applications, flush,\nthen halt OS
+Halted --> [*]
+Degraded --> Healthy : telemetry recovers
+Degraded --> [*] : operator intervention
+
+note right of Unknown
+  No percentage is invented.
+  Unknown is safer than "power OK".
+  Threshold values are owned by ADR-035.
+end note
+
+note right of DrainFailed
+  SPARE never claims clean shutdown
+  unless application quiescence and
+  host shutdown preconditions succeeded.
+end note
+@enduml

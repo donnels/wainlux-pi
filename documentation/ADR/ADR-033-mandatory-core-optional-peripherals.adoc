@@ -1,0 +1,29 @@
+= ADR-033: Mandatory Core and Optional Peripherals
+
+== Status
+Accepted for the Rust K6 service.
+
+== Context
+
+The service has acquired optional operator peripherals: the LAFVIN display/audio HAT, Pi diagnostics, UPS telemetry and external clients such as MCP or NeoCV. A missing optional device must not prevent the Pi from running the mandatory HTTP API, browser UI and K6 workflow. Treating every attached board as part of the base deployment would make the same image less portable and could stop operation because a display, microphone or UPS was absent.
+
+== Decision
+
+* The mandatory hardware boundary is the Raspberry Pi host and, for Real mode, the Wainlux K6 laser and its USB serial connection. The Simulator remains hardware-independent.
+* The browser UI is the primary operator interface. The HTTP API is mandatory and is the common contract for browser, CLI, MCP, NeoCV and future clients.
+* The HAT, microphone, speaker, RGB LED, UPS Lite, camera and helper peripherals are optional capabilities. A failed optional capability is explicit and logged; it does not stop the service.
+* The base Compose file maps only the K6 serial device. Optional devices live in independent override files or host-owned health services. `compose.optional-hat.yaml` and `compose.optional-power.yaml` are not merged into the base deployment automatically and can be selected independently.
+* HAT initialization reports configured versus available capability. HAT UI and maintenance controls appear only when the capability is actually available.
+* The UPS is represented first as a reusable Pi-host health service. The reader auto-detects UPS Lite v1.3/CW2015 and v1.2/MAX17040; containers consume its HTTP endpoint and do not share `/dev/i2c-1`.
+* MCP is a first-class integration with its own lifecycle and tools, but it is not required for browser/API/K6 operation. NeoCV and other producers are peers; they must use the same review/plan/run/verdict boundaries.
+* Power loss or hardware failure records an interrupted/unverified state. The service never resumes a failed or interrupted burn automatically.
+
+== Consequences
+
+* A plain Pi plus K6 can start and operate without the HAT or UPS.
+* The laser service starts before the K6 USB serial bridge is attached. Missing USB is degraded capability, not a container startup failure. A read-only firmware VERSION probe separates USB presence from a powered/responding laser.
+* Optional feature UI must be capability-gated, not inferred from configuration alone.
+* Optional Compose overrides and host services are installed only where the hardware exists.
+* Common power/device health APIs can be consumed by microscope, UPS and other helper containers without granting each direct hardware access.
+* `MCP` remains operationally independent; its failure cannot remove the primary UI or API.
+* The mandatory K6 worker, review boundary and no-auto-resume policy remain unchanged.

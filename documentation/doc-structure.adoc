@@ -1,0 +1,44 @@
+= Documentation Structure and Graph Checks
+ifndef::single-page[]
+:imagesdir: images
+endif::single-page[]
+
+Documentation is checked as a dependency graph. This is separate from prose rendering: a document can render successfully while including the same source twice, linking through the wrong architectural level, or leaving an image unbound.
+
+== Graph Semantics
+
+* `include` edges form the publication graph and must be acyclic.
+* `image` edges connect rendered content to image assets.
+* `link`, `xref` and repository Markdown links form navigational references.
+* A generated PNG/SVG is associated with the same-basename PlantUML/EDN source.
+* Duplicate references are reported with both source file and target. They are warnings because one source can intentionally reference the same target in conditional standalone/single-page sections.
+* Missing targets and include cycles fail the check.
+* Disconnected documents and assets are reported for review. Known presentation helpers and intentionally standalone artifacts are declared explicitly.
+
+== Normative Direction
+
+The `REQ/ADR -> HLD -> LLD` order from `documentation-map.adoc` is checked for links:
+
+* downstream design may reference upstream authority;
+* upstream requirement/decision artifacts should not depend on lower-level implementation detail;
+* publication indexes may include or list anything;
+* a later HLD/LLD is the destination for implementation material extracted from an older ADR.
+
+== Generated Artifacts
+
+`./scripts/check_documentation_graph.py` writes:
+
+* `documentation/doc-graph.json`: machine-readable nodes, edges, missing targets, cycles, duplicates and disconnected content;
+* `documentation/images/doc-structure.plantuml`: graph view with disconnected and duplicate targets highlighted.
+
+.Documentation source, include, reference, image and generated-output graph
+image::doc-structure.png[Documentation dependency graph,align=center,width=95%]
+
+.Render the complete documentation structure diagram
+[source,bash]
+----
+./scripts/check_documentation_graph.py --write-graph
+./scripts/generate_diagrams.sh
+----
+
+The JSON report is review evidence for Atlas or CI; the PlantUML graph is the human view. Neither replaces the rendered documentation consistency test.

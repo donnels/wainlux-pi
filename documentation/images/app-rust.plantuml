@@ -14,6 +14,7 @@ package "Trusted Operator Host (amd64)" {
 }
 
 package "Pi Zero W host (armv6)" {
+  component "SPARE\nRust pi-health component\nHTTP :8093 on docker0" as PowerHealth
   component "app\nHTTP API + review/run/verdict" as App
   component "workflow\ntyped attempt lifecycle" as Workflow
   component "prepared program\nshared raster artifacts" as Prepared
@@ -27,6 +28,8 @@ package "Pi Zero W host (armv6)" {
   component "k6\nserial protocol driver" as K6
   folder "materials.toml\ntests.toml\nuse-cases/*.toml" as Config
   database "DATA_DIR/runs.jsonl\nDATA_DIR/jobs/<id>/" as Log
+  component "LAFVIN HAT\nST7789, GPIO, WM8960" as Hat
+  component "UPS detector profile\nread-only I2C telemetry" as Ups
 }
 
 node "Wainlux K6" as Device #fff/red
@@ -36,6 +39,10 @@ Browser --> App : HTTP :8081
 Producer --> App : HTTP API
 MCP --> App : HTTP API\nread-only / preview
 App --> Analyzer : HTTP :8090\nlog/trace/audio upload
+App --> PowerHealth : HTTP host gateway\npower health
+PowerHealth --> App : future authenticated DRAIN\nper ADR-035 profile
+PowerHealth --> Ups : /dev/i2c-1
+App --> Hat : SPI/GPIO/ALSA\ndisplay and diagnostics
 App --> Compose : compose stages
 App --> Workflow : guarded transitions
 App --> Prepared : prepare once
@@ -54,6 +61,17 @@ note bottom of App
   Default traces omit DATA raster bytes.
   One worker owns the device.
   STOP does not wait in its command queue.
+  Pi/HAT diagnostics are maintenance-only and
+  never substitute for operator burn verdicts.
+end note
+note bottom of PowerHealth
+  Host-owned SPARE health API is reusable by
+  microscope, Cortex and helper containers.
+  Shutdown remains disabled in this build.
+  Future host halt follows ADR-035
+  after the profile drain state.
+  External-power input is unknown while
+  the HAT uses the documented UPS GPIO4 pin.
 end note
 note bottom of MCP
   Read-only Streamable HTTP service.

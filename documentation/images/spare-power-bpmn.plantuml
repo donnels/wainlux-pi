@@ -1,0 +1,65 @@
+@startuml
+!include style-plantuml.puml
+title SPARE: BPMN-style power event and continuity process
+
+|Power / UPS|
+start
+:Detect mains loss or\nbattery threshold;
+
+|SPARE|
+if (Warning threshold\nor verified mains loss?) then (yes)
+  :Record WARNING;
+  :Notify local console,\nAPI and optional MQTT;
+  if (Drain threshold\nor profile trigger?) then (yes)
+    :Request protected apps to drain;
+    :Start bounded acknowledgement timer;
+
+    |Protected application|
+    :Reject new work;
+    :Use application-defined safe stop;
+    :Persist interrupted state;
+    if (Quiescent?) then (yes)
+      :Acknowledge QUIESCED;
+    else (no)
+      :Report DRAINING or REFUSED;
+    endif
+
+    |SPARE|
+    if (All applications quiesced?) then (yes)
+      :Record QUIESCED;
+    else (deadline)
+      :Record DRAIN_FAILED\nwith named application;
+    endif
+
+    |Systemd host|
+    if (Shutdown threshold\nor host deadline?) then (yes)
+      :Terminate services\nthrough supervisor;
+      :Flush storage;
+      :Power off automatically;
+      stop
+    else (wait)
+      :Continue warning and monitoring;
+    endif
+  else (not yet)
+    :Continue normal operation\nwith elevated risk;
+  endif
+else (no)
+  :Remain healthy;
+endif
+
+|SPARE|
+if (Power restored before halt?) then (yes)
+  :Remain stopped for stateful work;
+  :Require operator-controlled new work;
+else (no)
+  :Continue policy;
+endif
+
+note right
+  MQTT is an optional observer/control path.
+  It is never a timer, acknowledgement source
+  or prerequisite for orderly shutdown.
+  Thresholds and outcomes are owned by ADR-035.
+end note
+stop
+@enduml

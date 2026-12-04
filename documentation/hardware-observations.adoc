@@ -19,7 +19,37 @@ Sean Donnellan triggered and verified the physical tests summarized here. This p
 | Bamboo NFC card: 85.45 x 53.72 mm | Physically measured; configured as `bamboo-ntag215-light`.
 | Card material settings: power 1000, depth 10 | Current configured profile. Safe depth and NFC survival remain material-specific acceptance checks.
 | Backing board dimensions | Not measured. `backing-first` dimensions are a planning placeholder, not a physical measurement.
+| Rated optical power: 3 W | Current Wainlux K6 product specification link:https://www.wainlux.com/products/wainlux-k6-mini-laser-engraving-machine[WAINLUX K6 Mini Laser Engraving Machine]. The same retained specification does not publish wavelength or laser class.
+| Eye-protection verification band: 445–455 nm blue-violet; approximately 659–674 THz | Conservative operating UI warning band, not an exact vendor wavelength statement. Verify the physical laser module/manual and use goggles whose label covers the full band before Real-mode work.
 |===
+
+== Real-mode Safety Boundary
+
+Enabling Real mode is an operator safety decision, not a laser command. The browser displays the internationally recognized laser-radiation symbol and ISO 7010 M004 (`Wear eye protection`) and requires explicit confirmation before it asks the Pi service to switch mode. The Pi service remains the sole component that owns the USB serial device and can issue K6 commands.
+
+The retained `documentation/images/laser-symbol.svg` is the Wikimedia Commons link:https://commons.wikimedia.org/wiki/File:Laser-symbol.svg[Laser-symbol.svg] by WolfWings, released as public-domain/ineligible for copyright. The retained `docker/docker-wainlux-rs/docker/app/assets/iso-7010-m004.svg` is the ISO-authored Wikimedia Commons link:https://commons.wikimedia.org/wiki/File:ISO_7010_M004.svg[ISO 7010 M004] file, dated 1 May 2011 and released into the public domain by its copyright holder.
+
+Safety overview and controls are cross-referenced to link:https://en.wikipedia.org/wiki/Laser_safety[Wikipedia: Laser safety]. The warning dialog is software guidance and does not replace the physical K6 enclosure, labeled eyewear, operator attendance or applicable machine controls.
+
+== K6 USB and Firmware Startup Detection
+
+On 2026-12-03 the Pi rebooted while the K6 serial bridge was absent. Docker previously treated the device mapping as a mandatory container-start prerequisite and left `laser-app` stopped because `/dev/ttyUSB0` did not exist. The new Compose model binds `/dev` dynamically and limits access with character-device cgroup rules, so the API starts without USB and reports `usb_present=false`, `laser_detected=false`, `state=usb-missing`.
+
+After the CP210x bridge was reconnected, USB enumeration created `/dev/ttyUSB0`, but the controller did not return firmware VERSION bytes. The service correctly reported `usb_present=true`, `laser_detected=false`, `state=laser-unresponsive`. A direct safe `STOP -> VERSION` shell probe also returned zero bytes. This observation verifies the distinction between the USB-UART bridge being present and the powered K6 controller answering. It does not establish why the controller was non-responsive or claim a hardware fault.
+
+The HAT status LED treats connectivity failure and active operation separately: missing/unresponsive laser is solid red; an active Real operation blinks red one second on and one second off. Loss of K6 detection forces the Real-mode switch off and retains an interrupted state; the service does not automatically resume work.
+
+== UPS Lite v1.3
+
+The UPS Lite v1.3 reference uses a CW2015 fuel gauge at I2C address `0x62`, while the v1.2 reference uses a MAX17040 at `0x36`. Both document GPIO4 for external-power detection. The Pi's HAT display owns GPIO4 as its reset line, so external-power detection is not wired into the service. Reassigning or probing GPIO4 would conflict with the display and is not permitted.
+
+The host owns a read-only auto-detecting UPS power-health API on the Docker bridge; the laser container consumes it through `UPS_HEALTH_URL` instead of receiving `/dev/i2c-1`. The Pi service re-exposes the latest result at `GET /api/power`.
+
+On the inspected Pi, full scans of `/dev/i2c-0`, `i2c-1`, `i2c-2`, `i2c-10` and `i2c-11` show no device at `0x62`, but they show an unclaimed response at `0x36` on bus 1. Direct reads at `0x36` returned VCELL `0xD060`, SOC `0x61A9`, mode `0x0000` and config `0x9700`. In the MAX17040 layout, that is approximately 4.17 V and 97.7 percent, coherent with a nearly full single-cell battery. This is strong evidence that the physically installed UPS is exposing the v1.2/MAX17040 telemetry interface, despite the user's v1.3 description. The board therefore provides 5 V power and readable telemetry; it is not detected as a CW2015.
+
+The health endpoint auto-detects `0x62` first and then `0x36`, and reports the gauge model. External-power remains `null` until a non-conflicting input is identified. Power loss, battery state and laser errors are diagnostic only: interrupted jobs are never resumed automatically.
+
+The UART is already enabled at boot and `/dev/ttyS0` is currently owned by `serial-getty`; the kernel command line also declares it as the serial console. The serial console is therefore available as an operator access path, but it is not a UPS telemetry protocol and must not be opened by the laser container.
 
 == Pi Camera Feasibility
 

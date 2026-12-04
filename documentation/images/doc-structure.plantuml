@@ -1,0 +1,678 @@
+@startuml
+!include style-plantuml.puml
+title Documentation dependency graph
+left to right direction
+skinparam componentStyle rectangle
+skinparam ArrowColor<<doc_include>> #1565c0
+skinparam ArrowColor<<image_ref>> #2e7d32
+skinparam ArrowColor<<generated_pair>> #757575
+skinparam ArrowColor<<xref>> #6a1b9a
+skinparam ArrowColor<<link>> #ef6c00
+skinparam ArrowColor<<markdown_link>> #00838f
+
+package "repository" {
+  rectangle "CLEAN_ROOM.adoc" as n_832854a6c96f_CLEAN_ROOM_adoc <<document>> #ffd79a
+  rectangle "DEVELOPMENT.adoc" as n_20404c439851_DEVELOPMENT_adoc <<document>> #dfe7ef
+  rectangle "LICENSE" as n_0398ccd0f492_LICENSE <<source>> #ffd79a
+  rectangle "README.asciidoc" as n_9a11a64d2e9c_README_asciidoc <<document>> #dfe7ef
+  package "cli" {
+    rectangle "README.adoc" as n_5117fdcb8a11_cli_README_adoc <<document>> #ffd79a
+  }
+  package "docker" {
+    rectangle "IMAGES.adoc" as n_e2b27497c5c9_docker_IMAGES_adoc <<document>> #dfe7ef
+    rectangle "README.adoc" as n_0479595dc430_docker_README_adoc <<document>> #dfe7ef
+    package "docker-asciidoctor" {
+      rectangle "README.adoc" as n_8310ed35fe77_docker_docker_asciidoctor_RE <<document>> #dfe7ef
+    }
+    package "docker-audio-analysis" {
+      rectangle "README.adoc" as n_511ea4b40d64_docker_docker_audio_analysis <<document>> #dfe7ef
+    }
+    package "docker-bytefield" {
+      rectangle "README.adoc" as n_45ba3f37199e_docker_docker_bytefield_READ <<document>> #dfe7ef
+    }
+    package "docker-ghidra-mcp" {
+      rectangle "README.adoc" as n_fb96b2271cf7_docker_docker_ghidra_mcp_REA <<document>> #dfe7ef
+    }
+    package "docker-mcp" {
+      rectangle "README.adoc" as n_f8eb6ff8ac32_docker_docker_mcp_README_ado <<document>> #dfe7ef
+    }
+    package "docker-plantuml" {
+      rectangle "README.adoc" as n_512340748f0f_docker_docker_plantuml_READM <<document>> #dfe7ef
+    }
+    package "docker-rust-toolchain" {
+      rectangle "README.adoc" as n_837790f3656b_docker_docker_rust_toolchain <<document>> #dfe7ef
+    }
+    package "docker-trivy" {
+      rectangle "README.adoc" as n_8f9657b46039_docker_docker_trivy_README_a <<document>> #dfe7ef
+    }
+    package "docker-wainlux-rs" {
+      rectangle "README.adoc" as n_9708bd04cb4e_docker_docker_wainlux_rs_REA <<document>> #dfe7ef
+      package "docker" {
+        package "app" {
+          rectangle "api.adoc" as n_74d99be6e809_docker_docker_wainlux_rs_doc <<document>> #ffd79a
+          package "assets" {
+            package "test-patterns" {
+              rectangle "vertical-comparison.svg" as n_53fbdada4614_docker_docker_wainlux_rs_doc <<source>> #dfe7ef
+            }
+          }
+          package "src" {
+            rectangle "lib.rs" as n_12c2b12fd469_docker_docker_wainlux_rs_doc <<source>> #dfe7ef
+            rectangle "ui.html" as n_dbe236e61e74_docker_docker_wainlux_rs_doc <<source>> #dfe7ef
+          }
+        }
+        package "k6" {
+          package "src" {
+            rectangle "device.rs" as n_c4b063e1fdac_docker_docker_wainlux_rs_doc <<source>> #dfe7ef
+          }
+        }
+      }
+    }
+  }
+  package "documentation" {
+    rectangle "GETTING_STARTED.adoc" as n_630d65b87a3a_documentation_GETTING_STARTE <<document>> #ffd79a
+    rectangle "README.adoc" as n_882c881866a8_documentation_README_adoc <<document>> #dfe7ef
+    rectangle "doc-structure.adoc" as n_f7cfd5cda5dc_documentation_doc_structure_ <<document>> #dfe7ef
+    rectangle "documentation-map.adoc" as n_a7d50029dfea_documentation_documentation_ <<document>> #dfe7ef
+    rectangle "doing-debugging.adoc" as n_b0ee7c1d8469_documentation_doing_debuggin <<document>> #ffd79a
+    rectangle "hardware-observations.adoc" as n_e60c46bf23a1_documentation_hardware_obser <<document>> #ffd79a
+    rectangle "images" as n_e6a9fa7933c5_documentation_images <<source>> #dfe7ef
+    rectangle "next-steps.adoc" as n_9c2c1eed1edc_documentation_next_steps_ado <<document>> #ffd79a
+    rectangle "nfc-cards.adoc" as n_3696339b9ca4_documentation_nfc_cards_adoc <<document>> #ffd79a
+    rectangle "reference-k6_protocol.adoc" as n_6649251329ca_documentation_reference_k6_p <<document>> #ffd79a
+    rectangle "software-design.adoc" as n_ae5fea80a637_documentation_software_desig <<document>> #dfe7ef
+    rectangle "spare-enterprise-context.adoc" as n_6d7651c9f375_documentation_spare_enterpri <<document>> #dfe7ef
+    rectangle "unverified-protocol-experiments.adoc" as n_af1a9545dda0_documentation_unverified_pro <<document>> #ffd79a
+    package "ADR" {
+      rectangle "ADR-002-serial-communication.adoc" as n_97aff353164b_documentation_ADR_ADR_002_se <<document>> #dfe7ef
+      rectangle "ADR-006-clean-room.adoc" as n_59d200cf7398_documentation_ADR_ADR_006_cl <<document>> #dfe7ef
+      rectangle "ADR-007-asciidoc.adoc" as n_1db7611abb1a_documentation_ADR_ADR_007_as <<document>> #dfe7ef
+      rectangle "ADR-010-bytefield-diagrams.adoc" as n_352b736d93a6_documentation_ADR_ADR_010_by <<document>> #dfe7ef
+      rectangle "ADR-013-simulator-testing.adoc" as n_3133675b75df_documentation_ADR_ADR_013_si <<document>> #dfe7ef
+      rectangle "ADR-019-http-review-boundary.adoc" as n_982344dce472_documentation_ADR_ADR_019_ht <<document>> #ffd79a
+      rectangle "ADR-021-rust-core.adoc" as n_07e9ef474c3e_documentation_ADR_ADR_021_ru <<document>> #dfe7ef
+      rectangle "ADR-022-build-packaging.adoc" as n_287c7a25217f_documentation_ADR_ADR_022_bu <<document>> #ffd79a
+      rectangle "ADR-025-placement.adoc" as n_4d827679ba73_documentation_ADR_ADR_025_pl <<document>> #ffd79a
+      rectangle "ADR-026-mcp-hub.adoc" as n_f7f4bf20cd39_documentation_ADR_ADR_026_mc <<document>> #dfe7ef
+      rectangle "ADR-027-audio-end-detection.adoc" as n_6d49628339a5_documentation_ADR_ADR_027_au <<document>> #ffd79a
+      rectangle "ADR-028-distributed-audio-analysis.adoc" as n_4310d2515d28_documentation_ADR_ADR_028_di <<document>> #dfe7ef
+      rectangle "ADR-029-container-security.adoc" as n_bb8f97b52e36_documentation_ADR_ADR_029_co <<document>> #dfe7ef
+      rectangle "ADR-030-image-catalog.adoc" as n_50ff5a7802b1_documentation_ADR_ADR_030_im <<document>> #dfe7ef
+      rectangle "ADR-031-mcp-job-log-tools.adoc" as n_2c17e3e01e4b_documentation_ADR_ADR_031_mc <<document>> #dfe7ef
+      rectangle "ADR-032-run-artifact-retention.adoc" as n_ee3305a54465_documentation_ADR_ADR_032_ru <<document>> #dfe7ef
+      rectangle "ADR-033-mandatory-core-optional-peripherals.adoc" as n_8ff543fa4ee4_documentation_ADR_ADR_033_ma <<document>> #dfe7ef
+      rectangle "ADR-034-rust-host-health-service.adoc" as n_ab4dc06baa4b_documentation_ADR_ADR_034_ru <<document>> #dfe7ef
+      rectangle "ADR-035-spare-graceful-power-policy.adoc" as n_8e6def5d9b01_documentation_ADR_ADR_035_sp <<document>> #dfe7ef
+      rectangle "ADR-036-spare-mqtt-enterprise-plane.adoc" as n_e40f17e2a4cd_documentation_ADR_ADR_036_sp <<document>> #dfe7ef
+      rectangle "README.adoc" as n_476c9ddc6b4e_documentation_ADR_README_ado <<document>> #dfe7ef
+    }
+    package "REQ" {
+      rectangle "FR-001-burn-raster-image.adoc" as n_dd0a6d8d7e00_documentation_REQ_FR_001_bur <<document>> #dfe7ef
+      rectangle "FR-002-generate-wifi-qr.adoc" as n_b21a850c072a_documentation_REQ_FR_002_gen <<document>> #dfe7ef
+      rectangle "FR-003-progress-and-timing.adoc" as n_c65d96a9c36b_documentation_REQ_FR_003_pro <<document>> #dfe7ef
+      rectangle "FR-007-emergency-stop.adoc" as n_b7bf563a7398_documentation_REQ_FR_007_eme <<document>> #dfe7ef
+      rectangle "FR-009-calibration-patterns.adoc" as n_e1ed4a64ca4a_documentation_REQ_FR_009_cal <<document>> #dfe7ef
+      rectangle "FR-011-placement.adoc" as n_609afb885b52_documentation_REQ_FR_011_pla <<document>> #dfe7ef
+      rectangle "FR-013.adoc" as n_58b1ffc8874a_documentation_REQ_FR_013_ado <<document>> #dfe7ef
+      rectangle "FR-015-laser-test-ladder.adoc" as n_82f83a1842ff_documentation_REQ_FR_015_las <<document>> #dfe7ef
+      rectangle "FR-016-qr-cards.adoc" as n_78a96a6fbad6_documentation_REQ_FR_016_qr_ <<document>> #dfe7ef
+      rectangle "FR-017-end-detection.adoc" as n_5f0d7baa68c5_documentation_REQ_FR_017_end <<document>> #ffd79a
+      rectangle "FR-018-spare-power-event-protection.adoc" as n_ef8176cd5a36_documentation_REQ_FR_018_spa <<document>> #dfe7ef
+      rectangle "NFR-005-run-history.adoc" as n_30df1ea83bf4_documentation_REQ_NFR_005_ru <<document>> #dfe7ef
+      rectangle "NFR-006-optional-peripherals.adoc" as n_fd255acab048_documentation_REQ_NFR_006_op <<document>> #dfe7ef
+      rectangle "NFR-007-spare-power-resilience.adoc" as n_7183076a0772_documentation_REQ_NFR_007_sp <<document>> #dfe7ef
+      rectangle "NFR-008-spare-mqtt-enterprise.adoc" as n_99826c305d65_documentation_REQ_NFR_008_sp <<document>> #dfe7ef
+      rectangle "README.adoc" as n_5968301d435c_documentation_REQ_README_ado <<document>> #dfe7ef
+    }
+    package "images" {
+      rectangle "README-include.adoc" as n_adee2def3dcf_documentation_images_README_ <<document>> #dfe7ef
+      rectangle "README.adoc" as n_984c71a01f90_documentation_images_README_ <<document>> #dfe7ef
+      rectangle "app-api.plantuml" as n_7553fdeb5371_documentation_images_app_api <<source>> #dfe7ef
+      rectangle "app-api.png" as n_054334563699_documentation_images_app_api <<source>> #ffd79a
+      rectangle "app-api.svg" as n_e1fdda52f817_documentation_images_app_api <<source>> #dfe7ef
+      rectangle "app-rust.plantuml" as n_88eda34aca5e_documentation_images_app_rus <<source>> #dfe7ef
+      rectangle "app-rust.png" as n_6b08ceeaf43f_documentation_images_app_rus <<source>> #ffd79a
+      rectangle "app-rust.svg" as n_d138c5fd280b_documentation_images_app_rus <<source>> #dfe7ef
+      rectangle "app-topo.plantuml" as n_a18b011d8109_documentation_images_app_top <<source>> #dfe7ef
+      rectangle "app-topo.png" as n_8b40eb9ae347_documentation_images_app_top <<source>> #ffd79a
+      rectangle "app-topo.svg" as n_c54fee3622f0_documentation_images_app_top <<source>> #dfe7ef
+      rectangle "arch-cmp.plantuml" as n_5519f3a2bbfd_documentation_images_arch_cm <<source>> #dfe7ef
+      rectangle "arch-cmp.png" as n_4b4f7df39789_documentation_images_arch_cm <<source>> #ffd79a
+      rectangle "arch-cmp.svg" as n_26837ea51978_documentation_images_arch_cm <<source>> #dfe7ef
+      rectangle "arch-ctx.plantuml" as n_dc996db2b575_documentation_images_arch_ct <<source>> #dfe7ef
+      rectangle "arch-ctx.png" as n_9ce732c10143_documentation_images_arch_ct <<source>> #ffd79a
+      rectangle "arch-ctx.svg" as n_7e1f88f28755_documentation_images_arch_ct <<source>> #dfe7ef
+      rectangle "arch-dec.plantuml" as n_08ab2375b6e8_documentation_images_arch_de <<source>> #dfe7ef
+      rectangle "arch-dec.png" as n_19ff07dae023_documentation_images_arch_de <<source>> #ffd79a
+      rectangle "arch-dec.svg" as n_21d8def5602d_documentation_images_arch_de <<source>> #dfe7ef
+      rectangle "arch-dep.plantuml" as n_e71e03a6a1f9_documentation_images_arch_de <<source>> #dfe7ef
+      rectangle "arch-dep.png" as n_d37bd386d50a_documentation_images_arch_de <<source>> #ffd79a
+      rectangle "arch-dep.svg" as n_1f22127622a4_documentation_images_arch_de <<source>> #dfe7ef
+      rectangle "biz-wfl-job.plantuml" as n_d650f6e6b771_documentation_images_biz_wfl <<source>> #dfe7ef
+      rectangle "biz-wfl-job.png" as n_52855563ab8b_documentation_images_biz_wfl <<source>> #ffd79a
+      rectangle "biz-wfl-job.svg" as n_6ac99ffe6d5b_documentation_images_biz_wfl <<source>> #dfe7ef
+      rectangle "capt-20260127-124112.jpg" as n_2aacef239d59_documentation_images_capt_20 <<source>> #ffd79a
+      rectangle "capt-20260127-124223.jpg" as n_10bfe4235118_documentation_images_capt_20 <<source>> #ffd79a
+      rectangle "capt-20260127-124337.jpg" as n_55cbd469c8a2_documentation_images_capt_20 <<source>> #ffd79a
+      rectangle "capt-2426611769506763096.jpg" as n_4964babd2b88_documentation_images_capt_24 <<source>> #ffd79a
+      rectangle "capt-recovery-qr.png" as n_9bf3c56a9007_documentation_images_capt_re <<source>> #ffd79a
+      rectangle "capt-ui-simulator.png" as n_46d17fb5c0ac_documentation_images_capt_ui <<source>> #ffd79a
+      rectangle "doc-container-promotion.plantuml" as n_fbafa39abc05_documentation_images_doc_con <<source>> #dfe7ef
+      rectangle "doc-container-promotion.png" as n_cd6ad7142dc9_documentation_images_doc_con <<source>> #ffd79a
+      rectangle "doc-container-promotion.svg" as n_429428a729d4_documentation_images_doc_con <<source>> #dfe7ef
+      rectangle "doc-docker-dir-structure.plantuml" as n_57af6cdcfbe7_documentation_images_doc_doc <<source>> #dfe7ef
+      rectangle "doc-docker-dir-structure.png" as n_176a09188823_documentation_images_doc_doc <<source>> #dfe7ef
+      rectangle "doc-docker-dir-structure.svg" as n_dd77014726d8_documentation_images_doc_doc <<source>> #dfe7ef
+      rectangle "doc-hierarchy.plantuml" as n_ffab5cfb323f_documentation_images_doc_hie <<source>> #dfe7ef
+      rectangle "doc-hierarchy.png" as n_33fd3d3f8ddf_documentation_images_doc_hie <<source>> #dfe7ef
+      rectangle "doc-hierarchy.svg" as n_914310d99216_documentation_images_doc_hie <<source>> #dfe7ef
+      rectangle "doc-structure.plantuml" as n_b2e90b3ceeef_documentation_images_doc_str <<source>> #dfe7ef
+      rectangle "doc-structure.png" as n_b2e9d1a78aaa_documentation_images_doc_str <<source>> #ffd79a
+      rectangle "doc-structure.svg" as n_e8d38cc9d58d_documentation_images_doc_str <<source>> #dfe7ef
+      rectangle "hw-cyd-28-tft.jpg" as n_79a05e566fc0_documentation_images_hw_cyd_ <<source>> #ffd79a
+      rectangle "hw-nfc-reader-hw147-back.jpg" as n_daa03997bd33_documentation_images_hw_nfc_ <<source>> #ffd79a
+      rectangle "hw-nfc-reader-hw147-front.jpg" as n_af50b49587d8_documentation_images_hw_nfc_ <<source>> #ffd79a
+      rectangle "laser-symbol.png" as n_3f786c0f090a_documentation_images_laser_s <<source>> #dfe7ef
+      rectangle "laser-symbol.svg" as n_b08adc80d3d1_documentation_images_laser_s <<source>> #dfe7ef
+      rectangle "prot-rx-08-error.edn" as n_4d17f6e0f477_documentation_images_prot_rx <<source>> #dfe7ef
+      rectangle "prot-rx-08-error.png" as n_f4b4264247c7_documentation_images_prot_rx <<source>> #ffd79a
+      rectangle "prot-rx-08-error.svg" as n_3d1e2f1903be_documentation_images_prot_rx <<source>> #dfe7ef
+      rectangle "prot-rx-09-ack.edn" as n_22cd9061a76e_documentation_images_prot_rx <<source>> #dfe7ef
+      rectangle "prot-rx-09-ack.png" as n_2ae5d0e6d25f_documentation_images_prot_rx <<source>> #ffd79a
+      rectangle "prot-rx-09-ack.svg" as n_cf13ea04a46d_documentation_images_prot_rx <<source>> #dfe7ef
+      rectangle "prot-rx-heartbeat.edn" as n_72dbb15ca3af_documentation_images_prot_rx <<source>> #dfe7ef
+      rectangle "prot-rx-heartbeat.png" as n_283a5768e619_documentation_images_prot_rx <<source>> #ffd79a
+      rectangle "prot-rx-heartbeat.svg" as n_8582ed3d10d8_documentation_images_prot_rx <<source>> #dfe7ef
+      rectangle "prot-rx-status.edn" as n_9d200bbf83e4_documentation_images_prot_rx <<source>> #dfe7ef
+      rectangle "prot-rx-status.png" as n_8f2af47fcfda_documentation_images_prot_rx <<source>> #ffd79a
+      rectangle "prot-rx-status.svg" as n_240dc97a8587_documentation_images_prot_rx <<source>> #dfe7ef
+      rectangle "prot-rx-version.edn" as n_bccc4afa0c0a_documentation_images_prot_rx <<source>> #dfe7ef
+      rectangle "prot-rx-version.png" as n_be9bc7669d40_documentation_images_prot_rx <<source>> #ffd79a
+      rectangle "prot-rx-version.svg" as n_9d2388de9aa0_documentation_images_prot_rx <<source>> #dfe7ef
+      rectangle "prot-tx-0a-connect.edn" as n_5bd3a24b6e0c_documentation_images_prot_tx <<source>> #dfe7ef
+      rectangle "prot-tx-0a-connect.png" as n_f57cc9cadfb6_documentation_images_prot_tx <<source>> #ffd79a
+      rectangle "prot-tx-0a-connect.svg" as n_d3977cb1c4b8_documentation_images_prot_tx <<source>> #dfe7ef
+      rectangle "prot-tx-16-stop.edn" as n_5170f0cb5dd6_documentation_images_prot_tx <<source>> #dfe7ef
+      rectangle "prot-tx-16-stop.png" as n_7b177ea60d9c_documentation_images_prot_tx <<source>> #ffd79a
+      rectangle "prot-tx-16-stop.svg" as n_1c8b2c60df67_documentation_images_prot_tx <<source>> #dfe7ef
+      rectangle "prot-tx-17-home.edn" as n_fc1ddd479635_documentation_images_prot_tx <<source>> #dfe7ef
+      rectangle "prot-tx-17-home.png" as n_618ce85c3ca8_documentation_images_prot_tx <<source>> #ffd79a
+      rectangle "prot-tx-17-home.svg" as n_5f3281f4063b_documentation_images_prot_tx <<source>> #dfe7ef
+      rectangle "prot-tx-20-bounds.edn" as n_745ee5b460be_documentation_images_prot_tx <<source>> #dfe7ef
+      rectangle "prot-tx-20-bounds.png" as n_f34f0cb0c0a4_documentation_images_prot_tx <<source>> #ffd79a
+      rectangle "prot-tx-20-bounds.svg" as n_f492331f8d05_documentation_images_prot_tx <<source>> #dfe7ef
+      rectangle "prot-tx-21-framing.edn" as n_fb56ba9ad305_documentation_images_prot_tx <<source>> #dfe7ef
+      rectangle "prot-tx-21-framing.png" as n_1e3164e21969_documentation_images_prot_tx <<source>> #ffd79a
+      rectangle "prot-tx-21-framing.svg" as n_6faa46624edf_documentation_images_prot_tx <<source>> #dfe7ef
+      rectangle "prot-tx-22-data.edn" as n_c42118c8ffe3_documentation_images_prot_tx <<source>> #dfe7ef
+      rectangle "prot-tx-22-data.png" as n_a2cebb1b259f_documentation_images_prot_tx <<source>> #ffd79a
+      rectangle "prot-tx-22-data.svg" as n_a81e26b4e749_documentation_images_prot_tx <<source>> #dfe7ef
+      rectangle "prot-tx-23-job-header.edn" as n_d59cf7f369de_documentation_images_prot_tx <<source>> #dfe7ef
+      rectangle "prot-tx-23-job-header.png" as n_74b7d1710490_documentation_images_prot_tx <<source>> #ffd79a
+      rectangle "prot-tx-23-job-header.svg" as n_39c075edc9a8_documentation_images_prot_tx <<source>> #dfe7ef
+      rectangle "prot-tx-24-init.edn" as n_35aa90cb3cd4_documentation_images_prot_tx <<source>> #dfe7ef
+      rectangle "prot-tx-24-init.png" as n_db20c2d692fc_documentation_images_prot_tx <<source>> #ffd79a
+      rectangle "prot-tx-24-init.svg" as n_ab0f2f259801_documentation_images_prot_tx <<source>> #dfe7ef
+      rectangle "prot-tx-ff-version.edn" as n_c9659e824f6a_documentation_images_prot_tx <<source>> #dfe7ef
+      rectangle "prot-tx-ff-version.png" as n_86b8f8c2442f_documentation_images_prot_tx <<source>> #ffd79a
+      rectangle "prot-tx-ff-version.svg" as n_9b289f46b466_documentation_images_prot_tx <<source>> #dfe7ef
+      rectangle "spare-power-bpmn.plantuml" as n_aa0a32d8aa27_documentation_images_spare_p <<source>> #dfe7ef
+      rectangle "spare-power-bpmn.png" as n_7df967495361_documentation_images_spare_p <<source>> #dfe7ef
+      rectangle "spare-power-bpmn.svg" as n_e1ba4463fbc7_documentation_images_spare_p <<source>> #dfe7ef
+      rectangle "spare-power-sequence.plantuml" as n_af5e5eee61ac_documentation_images_spare_p <<source>> #dfe7ef
+      rectangle "spare-power-sequence.png" as n_93b17f759f43_documentation_images_spare_p <<source>> #dfe7ef
+      rectangle "spare-power-sequence.svg" as n_72fb75f46b6d_documentation_images_spare_p <<source>> #dfe7ef
+      rectangle "spare-power-state.plantuml" as n_09c5bd8ac347_documentation_images_spare_p <<source>> #dfe7ef
+      rectangle "spare-power-state.png" as n_3beb759ef75e_documentation_images_spare_p <<source>> #dfe7ef
+      rectangle "spare-power-state.svg" as n_9200da9bc185_documentation_images_spare_p <<source>> #dfe7ef
+      rectangle "style-plantuml.puml" as n_281a4ded3093_documentation_images_style_p <<source>> #ffd79a
+      rectangle "test-analysis-timeline.png" as n_bb85e13ee286_documentation_images_test_an <<source>> #dfe7ef
+      rectangle "test-analysis-timeline.svg" as n_04df2fff2804_documentation_images_test_an <<source>> #dfe7ef
+      rectangle "test-audio.plantuml" as n_c36ab4838c57_documentation_images_test_au <<source>> #dfe7ef
+      rectangle "test-audio.png" as n_1b141e1dd8d5_documentation_images_test_au <<source>> #ffd79a
+      rectangle "test-audio.svg" as n_802c012de1f9_documentation_images_test_au <<source>> #dfe7ef
+      rectangle "test-card-guide.png" as n_1925460570d4_documentation_images_test_ca <<source>> #ffd79a
+      rectangle "test-card-guide.svg" as n_df669e6ebade_documentation_images_test_ca <<source>> #dfe7ef
+      rectangle "test-card-items.png" as n_141768dbf56b_documentation_images_test_ca <<source>> #ffd79a
+      rectangle "test-card-items.svg" as n_deaa60af0dd4_documentation_images_test_ca <<source>> #dfe7ef
+      rectangle "test-card-placement.png" as n_881498b5b988_documentation_images_test_ca <<source>> #ffd79a
+      rectangle "test-card-placement.svg" as n_75119693db35_documentation_images_test_ca <<source>> #dfe7ef
+      rectangle "test-case-07a-limit-stairs.png" as n_ed505ed2c9f6_documentation_images_test_ca <<source>> #ffd79a
+      rectangle "test-case-07a-limit-stairs.svg" as n_d61c130ca06e_documentation_images_test_ca <<source>> #dfe7ef
+      rectangle "test-case-07c-seven-squares.png" as n_89cb88379ee3_documentation_images_test_ca <<source>> #ffd79a
+      rectangle "test-case-07c-seven-squares.svg" as n_3253414a9e24_documentation_images_test_ca <<source>> #dfe7ef
+      rectangle "test-case-08-blank-rows.png" as n_be1569809142_documentation_images_test_ca <<source>> #ffd79a
+      rectangle "test-case-08-blank-rows.svg" as n_7ffd8dd84621_documentation_images_test_ca <<source>> #dfe7ef
+      rectangle "test-case-09-corners.png" as n_cecc79549fc1_documentation_images_test_ca <<source>> #ffd79a
+      rectangle "test-case-09-corners.svg" as n_dd0f79154ca2_documentation_images_test_ca <<source>> #dfe7ef
+      rectangle "test-ladder.png" as n_2f50d1e8bc08_documentation_images_test_la <<source>> #ffd79a
+      rectangle "test-ladder.svg" as n_72d4b482650b_documentation_images_test_la <<source>> #dfe7ef
+      rectangle "test-power-sweep.png" as n_f885cfcaf437_documentation_images_test_po <<source>> #ffd79a
+      rectangle "test-power-sweep.svg" as n_adb9b8aa75c2_documentation_images_test_po <<source>> #dfe7ef
+      rectangle "test-recovery.plantuml" as n_5c7df61c616e_documentation_images_test_re <<source>> #dfe7ef
+      rectangle "test-recovery.png" as n_db6a36dc1b94_documentation_images_test_re <<source>> #ffd79a
+      rectangle "test-recovery.svg" as n_9a0d1dae2ec4_documentation_images_test_re <<source>> #dfe7ef
+      rectangle "test-seq-audio.plantuml" as n_9f43f3211250_documentation_images_test_se <<source>> #dfe7ef
+      rectangle "test-seq-audio.png" as n_461dad6e9ef2_documentation_images_test_se <<source>> #ffd79a
+      rectangle "test-seq-audio.svg" as n_2079017cb1cb_documentation_images_test_se <<source>> #dfe7ef
+      rectangle "test-seq-ghidra.plantuml" as n_f631af9e1a02_documentation_images_test_se <<source>> #dfe7ef
+      rectangle "test-seq-ghidra.png" as n_3766cdd9a956_documentation_images_test_se <<source>> #ffd79a
+      rectangle "test-seq-ghidra.svg" as n_78785ce86b2b_documentation_images_test_se <<source>> #dfe7ef
+      rectangle "test-seq-stage.plantuml" as n_f188ffc3f687_documentation_images_test_se <<source>> #dfe7ef
+      rectangle "test-seq-stage.png" as n_1f889ad71240_documentation_images_test_se <<source>> #ffd79a
+      rectangle "test-seq-stage.svg" as n_df8b9121ea55_documentation_images_test_se <<source>> #dfe7ef
+    }
+    package "includes" {
+      rectangle "include-formatting-book-header.adoc" as n_76ce5e8594ff_documentation_includes_inclu <<document>> #dfe7ef
+      rectangle "include-formatting-content-html-pdf.adoc" as n_87743ad3db97_documentation_includes_inclu <<document>> #dfe7ef
+      rectangle "include-glossary.adoc" as n_1d14235425e6_documentation_includes_inclu <<document>> #dfe7ef
+      rectangle "include-license.adoc" as n_da1a98c619d3_documentation_includes_inclu <<document>> #dfe7ef
+      rectangle "include-standalone-header.adoc" as n_8d2a90502199_documentation_includes_inclu <<document>> #ffd79a
+      rectangle "include-steamdeck-flatpack-warning.adoc" as n_b330ed4aaf6a_documentation_includes_inclu <<document>> #dfe7ef
+      rectangle "laser-warning.svg" as n_d7795e67ccf6_documentation_includes_laser <<source>> #ffd79a
+    }
+  }
+  package "pi-health" {
+    rectangle "README.adoc" as n_c30eb46e167e_pi_health_README_adoc <<document>> #dfe7ef
+  }
+  package "scripts" {
+    rectangle "README.adoc" as n_c796ba1f7b8a_scripts_README_adoc <<document>> #ffd79a
+  }
+}
+  n_20404c439851_DEVELOPMENT_adoc --> n_74d99be6e809_docker_docker_wainlux_rs_doc <<link>> : link
+  n_20404c439851_DEVELOPMENT_adoc --> n_287c7a25217f_documentation_ADR_ADR_022_bu <<link>> : link
+  n_20404c439851_DEVELOPMENT_adoc --> n_630d65b87a3a_documentation_GETTING_STARTE <<link>> : link
+  n_20404c439851_DEVELOPMENT_adoc --> n_c796ba1f7b8a_scripts_README_adoc <<link>> : link
+  n_9a11a64d2e9c_README_asciidoc --> n_832854a6c96f_CLEAN_ROOM_adoc <<doc_include>> : include
+  n_9a11a64d2e9c_README_asciidoc --> n_20404c439851_DEVELOPMENT_adoc <<doc_include>> : include
+  n_9a11a64d2e9c_README_asciidoc --> n_5117fdcb8a11_cli_README_adoc <<doc_include>> : include
+  n_9a11a64d2e9c_README_asciidoc --> n_0479595dc430_docker_README_adoc <<doc_include>> : include
+  n_9a11a64d2e9c_README_asciidoc --> n_882c881866a8_documentation_README_adoc <<doc_include>> : include
+  n_9a11a64d2e9c_README_asciidoc ..> n_4b4f7df39789_documentation_images_arch_cm <<image_ref>> : image-ref
+  n_9a11a64d2e9c_README_asciidoc ..> n_9ce732c10143_documentation_images_arch_ct <<image_ref>> : image-ref
+  n_9a11a64d2e9c_README_asciidoc ..> n_19ff07dae023_documentation_images_arch_de <<image_ref>> : image-ref
+  n_9a11a64d2e9c_README_asciidoc ..> n_d37bd386d50a_documentation_images_arch_de <<image_ref>> : image-ref
+  n_9a11a64d2e9c_README_asciidoc ..> n_52855563ab8b_documentation_images_biz_wfl <<image_ref>> : image-ref
+  n_9a11a64d2e9c_README_asciidoc --> n_76ce5e8594ff_documentation_includes_inclu <<doc_include>> : include
+  n_9a11a64d2e9c_README_asciidoc --> n_87743ad3db97_documentation_includes_inclu <<doc_include>> : include
+  n_9a11a64d2e9c_README_asciidoc --> n_1d14235425e6_documentation_includes_inclu <<doc_include>> : include
+  n_9a11a64d2e9c_README_asciidoc --> n_da1a98c619d3_documentation_includes_inclu <<doc_include>> : include
+  n_9a11a64d2e9c_README_asciidoc ..> n_d7795e67ccf6_documentation_includes_laser <<image_ref>> : image-ref
+  n_9a11a64d2e9c_README_asciidoc --> n_c796ba1f7b8a_scripts_README_adoc <<doc_include>> : include
+  n_5117fdcb8a11_cli_README_adoc --> n_0398ccd0f492_LICENSE <<link>> : link
+  n_5117fdcb8a11_cli_README_adoc --> n_74d99be6e809_docker_docker_wainlux_rs_doc <<link>> : link
+  n_5117fdcb8a11_cli_README_adoc --> n_3696339b9ca4_documentation_nfc_cards_adoc <<link>> : link
+  n_e2b27497c5c9_docker_IMAGES_adoc ..> n_cd6ad7142dc9_documentation_images_doc_con <<image_ref>> : image-ref
+  n_0479595dc430_docker_README_adoc --> n_e2b27497c5c9_docker_IMAGES_adoc <<link>> : link
+  n_0479595dc430_docker_README_adoc --> n_8310ed35fe77_docker_docker_asciidoctor_RE <<doc_include>> : include
+  n_0479595dc430_docker_README_adoc --> n_511ea4b40d64_docker_docker_audio_analysis <<doc_include>> : include
+  n_0479595dc430_docker_README_adoc --> n_45ba3f37199e_docker_docker_bytefield_READ <<doc_include>> : include
+  n_0479595dc430_docker_README_adoc --> n_fb96b2271cf7_docker_docker_ghidra_mcp_REA <<doc_include>> : include
+  n_0479595dc430_docker_README_adoc --> n_f8eb6ff8ac32_docker_docker_mcp_README_ado <<doc_include>> : include
+  n_0479595dc430_docker_README_adoc --> n_512340748f0f_docker_docker_plantuml_READM <<doc_include>> : include
+  n_0479595dc430_docker_README_adoc --> n_837790f3656b_docker_docker_rust_toolchain <<doc_include>> : include
+  n_0479595dc430_docker_README_adoc --> n_8f9657b46039_docker_docker_trivy_README_a <<doc_include>> : include
+  n_0479595dc430_docker_README_adoc --> n_9708bd04cb4e_docker_docker_wainlux_rs_REA <<doc_include>> : include
+  n_0479595dc430_docker_README_adoc --> n_630d65b87a3a_documentation_GETTING_STARTE <<link>> : link
+  n_0479595dc430_docker_README_adoc --> n_8d2a90502199_documentation_includes_inclu <<doc_include>> : include
+  n_45ba3f37199e_docker_docker_bytefield_READ --> n_e6a9fa7933c5_documentation_images <<link>> : link
+  n_9708bd04cb4e_docker_docker_wainlux_rs_REA --> n_74d99be6e809_docker_docker_wainlux_rs_doc <<doc_include>> : include
+  n_97aff353164b_documentation_ADR_ADR_002_se --> n_6649251329ca_documentation_reference_k6_p <<link>> : link
+  n_59d200cf7398_documentation_ADR_ADR_006_cl --> n_832854a6c96f_CLEAN_ROOM_adoc <<link>> : link
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_832854a6c96f_CLEAN_ROOM_adoc <<link>> : link
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_97aff353164b_documentation_ADR_ADR_002_se <<doc_include>> : include
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_97aff353164b_documentation_ADR_ADR_002_se <<link>> : link
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_59d200cf7398_documentation_ADR_ADR_006_cl <<doc_include>> : include
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_59d200cf7398_documentation_ADR_ADR_006_cl <<link>> : link
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_1db7611abb1a_documentation_ADR_ADR_007_as <<doc_include>> : include
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_1db7611abb1a_documentation_ADR_ADR_007_as <<link>> : link
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_352b736d93a6_documentation_ADR_ADR_010_by <<doc_include>> : include
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_352b736d93a6_documentation_ADR_ADR_010_by <<link>> : link
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_3133675b75df_documentation_ADR_ADR_013_si <<doc_include>> : include
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_3133675b75df_documentation_ADR_ADR_013_si <<link>> : link
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_982344dce472_documentation_ADR_ADR_019_ht <<doc_include>> : include
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_982344dce472_documentation_ADR_ADR_019_ht <<link>> : link
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_07e9ef474c3e_documentation_ADR_ADR_021_ru <<doc_include>> : include
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_07e9ef474c3e_documentation_ADR_ADR_021_ru <<link>> : link
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_287c7a25217f_documentation_ADR_ADR_022_bu <<doc_include>> : include
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_287c7a25217f_documentation_ADR_ADR_022_bu <<link>> : link
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_4d827679ba73_documentation_ADR_ADR_025_pl <<doc_include>> : include
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_4d827679ba73_documentation_ADR_ADR_025_pl <<link>> : link
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_f7f4bf20cd39_documentation_ADR_ADR_026_mc <<doc_include>> : include
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_f7f4bf20cd39_documentation_ADR_ADR_026_mc <<link>> : link
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_6d49628339a5_documentation_ADR_ADR_027_au <<doc_include>> : include
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_6d49628339a5_documentation_ADR_ADR_027_au <<link>> : link
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_4310d2515d28_documentation_ADR_ADR_028_di <<doc_include>> : include
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_4310d2515d28_documentation_ADR_ADR_028_di <<link>> : link
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_bb8f97b52e36_documentation_ADR_ADR_029_co <<doc_include>> : include
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_bb8f97b52e36_documentation_ADR_ADR_029_co <<link>> : link
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_50ff5a7802b1_documentation_ADR_ADR_030_im <<doc_include>> : include
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_50ff5a7802b1_documentation_ADR_ADR_030_im <<link>> : link
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_2c17e3e01e4b_documentation_ADR_ADR_031_mc <<doc_include>> : include
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_2c17e3e01e4b_documentation_ADR_ADR_031_mc <<link>> : link
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_ee3305a54465_documentation_ADR_ADR_032_ru <<doc_include>> : include
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_ee3305a54465_documentation_ADR_ADR_032_ru <<link>> : link
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_8ff543fa4ee4_documentation_ADR_ADR_033_ma <<doc_include>> : include
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_8ff543fa4ee4_documentation_ADR_ADR_033_ma <<link>> : link
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_ab4dc06baa4b_documentation_ADR_ADR_034_ru <<doc_include>> : include
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_ab4dc06baa4b_documentation_ADR_ADR_034_ru <<link>> : link
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_8e6def5d9b01_documentation_ADR_ADR_035_sp <<doc_include>> : include
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_8e6def5d9b01_documentation_ADR_ADR_035_sp <<link>> : link
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_e40f17e2a4cd_documentation_ADR_ADR_036_sp <<doc_include>> : include
+  n_476c9ddc6b4e_documentation_ADR_README_ado --> n_e40f17e2a4cd_documentation_ADR_ADR_036_sp <<link>> : link
+  n_630d65b87a3a_documentation_GETTING_STARTE --> n_74d99be6e809_docker_docker_wainlux_rs_doc <<link>> : link
+  n_630d65b87a3a_documentation_GETTING_STARTE --> n_12c2b12fd469_docker_docker_wainlux_rs_doc <<link>> : link
+  n_630d65b87a3a_documentation_GETTING_STARTE --> n_dbe236e61e74_docker_docker_wainlux_rs_doc <<link>> : link
+  n_630d65b87a3a_documentation_GETTING_STARTE --> n_c4b063e1fdac_docker_docker_wainlux_rs_doc <<link>> : link
+  n_630d65b87a3a_documentation_GETTING_STARTE --> n_8d2a90502199_documentation_includes_inclu <<doc_include>> : include
+  n_882c881866a8_documentation_README_adoc --> n_476c9ddc6b4e_documentation_ADR_README_ado <<doc_include>> : include
+  n_882c881866a8_documentation_README_adoc --> n_630d65b87a3a_documentation_GETTING_STARTE <<doc_include>> : include
+  n_882c881866a8_documentation_README_adoc --> n_5968301d435c_documentation_REQ_README_ado <<doc_include>> : include
+  n_882c881866a8_documentation_README_adoc --> n_f7cfd5cda5dc_documentation_doc_structure_ <<doc_include>> : include
+  n_882c881866a8_documentation_README_adoc --> n_a7d50029dfea_documentation_documentation_ <<doc_include>> : include
+  n_882c881866a8_documentation_README_adoc --> n_b0ee7c1d8469_documentation_doing_debuggin <<doc_include>> : include
+  n_882c881866a8_documentation_README_adoc --> n_e60c46bf23a1_documentation_hardware_obser <<doc_include>> : include
+  n_882c881866a8_documentation_README_adoc --> n_984c71a01f90_documentation_images_README_ <<doc_include>> : include
+  n_882c881866a8_documentation_README_adoc ..> n_054334563699_documentation_images_app_api <<image_ref>> : image-ref
+  n_882c881866a8_documentation_README_adoc ..> n_6b08ceeaf43f_documentation_images_app_rus <<image_ref>> : image-ref
+  n_882c881866a8_documentation_README_adoc ..> n_8b40eb9ae347_documentation_images_app_top <<image_ref>> : image-ref
+  n_882c881866a8_documentation_README_adoc ..> n_9ce732c10143_documentation_images_arch_ct <<image_ref>> : image-ref
+  n_882c881866a8_documentation_README_adoc ..> n_46d17fb5c0ac_documentation_images_capt_ui <<image_ref>> : image-ref
+  n_882c881866a8_documentation_README_adoc ..> n_1b141e1dd8d5_documentation_images_test_au <<image_ref>> : image-ref
+  n_882c881866a8_documentation_README_adoc ..> n_1925460570d4_documentation_images_test_ca <<image_ref>> : image-ref
+  n_882c881866a8_documentation_README_adoc ..> n_141768dbf56b_documentation_images_test_ca <<image_ref>> : image-ref
+  n_882c881866a8_documentation_README_adoc ..> n_881498b5b988_documentation_images_test_ca <<image_ref>> : image-ref
+  n_882c881866a8_documentation_README_adoc ..> n_461dad6e9ef2_documentation_images_test_se <<image_ref>> : image-ref
+  n_882c881866a8_documentation_README_adoc ..> n_3766cdd9a956_documentation_images_test_se <<image_ref>> : image-ref
+  n_882c881866a8_documentation_README_adoc ..> n_1f889ad71240_documentation_images_test_se <<image_ref>> : image-ref
+  n_882c881866a8_documentation_README_adoc --> n_8d2a90502199_documentation_includes_inclu <<doc_include>> : include
+  n_882c881866a8_documentation_README_adoc --> n_9c2c1eed1edc_documentation_next_steps_ado <<doc_include>> : include
+  n_882c881866a8_documentation_README_adoc --> n_3696339b9ca4_documentation_nfc_cards_adoc <<doc_include>> : include
+  n_882c881866a8_documentation_README_adoc --> n_6649251329ca_documentation_reference_k6_p <<doc_include>> : include
+  n_882c881866a8_documentation_README_adoc --> n_ae5fea80a637_documentation_software_desig <<doc_include>> : include
+  n_882c881866a8_documentation_README_adoc --> n_6d7651c9f375_documentation_spare_enterpri <<doc_include>> : include
+  n_882c881866a8_documentation_README_adoc --> n_af1a9545dda0_documentation_unverified_pro <<doc_include>> : include
+  n_882c881866a8_documentation_README_adoc --> n_c30eb46e167e_pi_health_README_adoc <<doc_include>> : include
+  n_c65d96a9c36b_documentation_REQ_FR_003_pro --> n_b0ee7c1d8469_documentation_doing_debuggin <<link>> : link
+  n_609afb885b52_documentation_REQ_FR_011_pla --> n_4d827679ba73_documentation_ADR_ADR_025_pl <<link>> : link
+  n_78a96a6fbad6_documentation_REQ_FR_016_qr_ --> n_982344dce472_documentation_ADR_ADR_019_ht <<link>> : link
+  n_5f0d7baa68c5_documentation_REQ_FR_017_end --> n_6d49628339a5_documentation_ADR_ADR_027_au <<link>> : link
+  n_5f0d7baa68c5_documentation_REQ_FR_017_end --> n_9c2c1eed1edc_documentation_next_steps_ado <<link>> : link
+  n_5968301d435c_documentation_REQ_README_ado --> n_dd0a6d8d7e00_documentation_REQ_FR_001_bur <<doc_include>> : include
+  n_5968301d435c_documentation_REQ_README_ado --> n_dd0a6d8d7e00_documentation_REQ_FR_001_bur <<link>> : link
+  n_5968301d435c_documentation_REQ_README_ado --> n_b21a850c072a_documentation_REQ_FR_002_gen <<doc_include>> : include
+  n_5968301d435c_documentation_REQ_README_ado --> n_b21a850c072a_documentation_REQ_FR_002_gen <<link>> : link
+  n_5968301d435c_documentation_REQ_README_ado --> n_c65d96a9c36b_documentation_REQ_FR_003_pro <<doc_include>> : include
+  n_5968301d435c_documentation_REQ_README_ado --> n_c65d96a9c36b_documentation_REQ_FR_003_pro <<link>> : link
+  n_5968301d435c_documentation_REQ_README_ado --> n_b7bf563a7398_documentation_REQ_FR_007_eme <<doc_include>> : include
+  n_5968301d435c_documentation_REQ_README_ado --> n_b7bf563a7398_documentation_REQ_FR_007_eme <<link>> : link
+  n_5968301d435c_documentation_REQ_README_ado --> n_e1ed4a64ca4a_documentation_REQ_FR_009_cal <<doc_include>> : include
+  n_5968301d435c_documentation_REQ_README_ado --> n_e1ed4a64ca4a_documentation_REQ_FR_009_cal <<link>> : link
+  n_5968301d435c_documentation_REQ_README_ado --> n_609afb885b52_documentation_REQ_FR_011_pla <<doc_include>> : include
+  n_5968301d435c_documentation_REQ_README_ado --> n_609afb885b52_documentation_REQ_FR_011_pla <<link>> : link
+  n_5968301d435c_documentation_REQ_README_ado --> n_58b1ffc8874a_documentation_REQ_FR_013_ado <<doc_include>> : include
+  n_5968301d435c_documentation_REQ_README_ado --> n_58b1ffc8874a_documentation_REQ_FR_013_ado <<link>> : link
+  n_5968301d435c_documentation_REQ_README_ado --> n_82f83a1842ff_documentation_REQ_FR_015_las <<doc_include>> : include
+  n_5968301d435c_documentation_REQ_README_ado --> n_82f83a1842ff_documentation_REQ_FR_015_las <<link>> : link
+  n_5968301d435c_documentation_REQ_README_ado --> n_78a96a6fbad6_documentation_REQ_FR_016_qr_ <<doc_include>> : include
+  n_5968301d435c_documentation_REQ_README_ado --> n_78a96a6fbad6_documentation_REQ_FR_016_qr_ <<link>> : link
+  n_5968301d435c_documentation_REQ_README_ado --> n_5f0d7baa68c5_documentation_REQ_FR_017_end <<doc_include>> : include
+  n_5968301d435c_documentation_REQ_README_ado --> n_5f0d7baa68c5_documentation_REQ_FR_017_end <<link>> : link
+  n_5968301d435c_documentation_REQ_README_ado --> n_ef8176cd5a36_documentation_REQ_FR_018_spa <<doc_include>> : include
+  n_5968301d435c_documentation_REQ_README_ado --> n_ef8176cd5a36_documentation_REQ_FR_018_spa <<link>> : link
+  n_5968301d435c_documentation_REQ_README_ado --> n_30df1ea83bf4_documentation_REQ_NFR_005_ru <<doc_include>> : include
+  n_5968301d435c_documentation_REQ_README_ado --> n_30df1ea83bf4_documentation_REQ_NFR_005_ru <<link>> : link
+  n_5968301d435c_documentation_REQ_README_ado --> n_fd255acab048_documentation_REQ_NFR_006_op <<doc_include>> : include
+  n_5968301d435c_documentation_REQ_README_ado --> n_fd255acab048_documentation_REQ_NFR_006_op <<link>> : link
+  n_5968301d435c_documentation_REQ_README_ado --> n_7183076a0772_documentation_REQ_NFR_007_sp <<doc_include>> : include
+  n_5968301d435c_documentation_REQ_README_ado --> n_7183076a0772_documentation_REQ_NFR_007_sp <<link>> : link
+  n_5968301d435c_documentation_REQ_README_ado --> n_99826c305d65_documentation_REQ_NFR_008_sp <<doc_include>> : include
+  n_5968301d435c_documentation_REQ_README_ado --> n_99826c305d65_documentation_REQ_NFR_008_sp <<link>> : link
+  n_f7cfd5cda5dc_documentation_doc_structure_ ..> n_b2e9d1a78aaa_documentation_images_doc_str <<image_ref>> : image-ref
+  n_b0ee7c1d8469_documentation_doing_debuggin --> n_6d49628339a5_documentation_ADR_ADR_027_au <<link>> : link
+  n_b0ee7c1d8469_documentation_doing_debuggin --> n_5f0d7baa68c5_documentation_REQ_FR_017_end <<link>> : link
+  n_e60c46bf23a1_documentation_hardware_obser ..> n_53fbdada4614_docker_docker_wainlux_rs_doc <<image_ref>> : image-ref
+  n_e60c46bf23a1_documentation_hardware_obser ..> n_2aacef239d59_documentation_images_capt_20 <<image_ref>> : image-ref
+  n_e60c46bf23a1_documentation_hardware_obser ..> n_10bfe4235118_documentation_images_capt_20 <<image_ref>> : image-ref
+  n_e60c46bf23a1_documentation_hardware_obser ..> n_55cbd469c8a2_documentation_images_capt_20 <<image_ref>> : image-ref
+  n_e60c46bf23a1_documentation_hardware_obser ..> n_4964babd2b88_documentation_images_capt_24 <<image_ref>> : image-ref
+  n_e60c46bf23a1_documentation_hardware_obser ..> n_1925460570d4_documentation_images_test_ca <<image_ref>> : image-ref
+  n_e60c46bf23a1_documentation_hardware_obser ..> n_ed505ed2c9f6_documentation_images_test_ca <<image_ref>> : image-ref
+  n_e60c46bf23a1_documentation_hardware_obser ..> n_89cb88379ee3_documentation_images_test_ca <<image_ref>> : image-ref
+  n_e60c46bf23a1_documentation_hardware_obser ..> n_be1569809142_documentation_images_test_ca <<image_ref>> : image-ref
+  n_e60c46bf23a1_documentation_hardware_obser ..> n_cecc79549fc1_documentation_images_test_ca <<image_ref>> : image-ref
+  n_e60c46bf23a1_documentation_hardware_obser ..> n_2f50d1e8bc08_documentation_images_test_la <<image_ref>> : image-ref
+  n_adee2def3dcf_documentation_images_README_ --> n_e60c46bf23a1_documentation_hardware_obser <<link>> : link
+  n_984c71a01f90_documentation_images_README_ --> n_adee2def3dcf_documentation_images_README_ <<doc_include>> : include
+  n_984c71a01f90_documentation_images_README_ ..> n_054334563699_documentation_images_app_api <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_6b08ceeaf43f_documentation_images_app_rus <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_8b40eb9ae347_documentation_images_app_top <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_4b4f7df39789_documentation_images_arch_cm <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_9ce732c10143_documentation_images_arch_ct <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_19ff07dae023_documentation_images_arch_de <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_d37bd386d50a_documentation_images_arch_de <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_52855563ab8b_documentation_images_biz_wfl <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_2aacef239d59_documentation_images_capt_20 <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_10bfe4235118_documentation_images_capt_20 <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_55cbd469c8a2_documentation_images_capt_20 <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_4964babd2b88_documentation_images_capt_24 <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_9bf3c56a9007_documentation_images_capt_re <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_46d17fb5c0ac_documentation_images_capt_ui <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_cd6ad7142dc9_documentation_images_doc_con <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_176a09188823_documentation_images_doc_doc <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_33fd3d3f8ddf_documentation_images_doc_hie <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_b2e9d1a78aaa_documentation_images_doc_str <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_79a05e566fc0_documentation_images_hw_cyd_ <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_daa03997bd33_documentation_images_hw_nfc_ <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_af50b49587d8_documentation_images_hw_nfc_ <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_3f786c0f090a_documentation_images_laser_s <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_f4b4264247c7_documentation_images_prot_rx <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_2ae5d0e6d25f_documentation_images_prot_rx <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_283a5768e619_documentation_images_prot_rx <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_8f2af47fcfda_documentation_images_prot_rx <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_be9bc7669d40_documentation_images_prot_rx <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_f57cc9cadfb6_documentation_images_prot_tx <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_7b177ea60d9c_documentation_images_prot_tx <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_618ce85c3ca8_documentation_images_prot_tx <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_f34f0cb0c0a4_documentation_images_prot_tx <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_1e3164e21969_documentation_images_prot_tx <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_a2cebb1b259f_documentation_images_prot_tx <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_74b7d1710490_documentation_images_prot_tx <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_db20c2d692fc_documentation_images_prot_tx <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_86b8f8c2442f_documentation_images_prot_tx <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_7df967495361_documentation_images_spare_p <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_93b17f759f43_documentation_images_spare_p <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_3beb759ef75e_documentation_images_spare_p <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_bb85e13ee286_documentation_images_test_an <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_1b141e1dd8d5_documentation_images_test_au <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_1925460570d4_documentation_images_test_ca <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_141768dbf56b_documentation_images_test_ca <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_881498b5b988_documentation_images_test_ca <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_ed505ed2c9f6_documentation_images_test_ca <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_89cb88379ee3_documentation_images_test_ca <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_be1569809142_documentation_images_test_ca <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_cecc79549fc1_documentation_images_test_ca <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_2f50d1e8bc08_documentation_images_test_la <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_f885cfcaf437_documentation_images_test_po <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_db6a36dc1b94_documentation_images_test_re <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_461dad6e9ef2_documentation_images_test_se <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_3766cdd9a956_documentation_images_test_se <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_1f889ad71240_documentation_images_test_se <<image_ref>> : image-ref
+  n_7553fdeb5371_documentation_images_app_api ..> n_054334563699_documentation_images_app_api <<generated_pair>> : generated
+  n_7553fdeb5371_documentation_images_app_api ..> n_e1fdda52f817_documentation_images_app_api <<generated_pair>> : generated
+  n_7553fdeb5371_documentation_images_app_api --> n_281a4ded3093_documentation_images_style_p <<doc_include>> : include
+  n_e1fdda52f817_documentation_images_app_api ..> n_054334563699_documentation_images_app_api <<generated_pair>> : asset-pair
+  n_88eda34aca5e_documentation_images_app_rus ..> n_6b08ceeaf43f_documentation_images_app_rus <<generated_pair>> : generated
+  n_88eda34aca5e_documentation_images_app_rus ..> n_d138c5fd280b_documentation_images_app_rus <<generated_pair>> : generated
+  n_88eda34aca5e_documentation_images_app_rus --> n_281a4ded3093_documentation_images_style_p <<doc_include>> : include
+  n_d138c5fd280b_documentation_images_app_rus ..> n_6b08ceeaf43f_documentation_images_app_rus <<generated_pair>> : asset-pair
+  n_a18b011d8109_documentation_images_app_top ..> n_8b40eb9ae347_documentation_images_app_top <<generated_pair>> : generated
+  n_a18b011d8109_documentation_images_app_top ..> n_c54fee3622f0_documentation_images_app_top <<generated_pair>> : generated
+  n_a18b011d8109_documentation_images_app_top --> n_281a4ded3093_documentation_images_style_p <<doc_include>> : include
+  n_c54fee3622f0_documentation_images_app_top ..> n_8b40eb9ae347_documentation_images_app_top <<generated_pair>> : asset-pair
+  n_5519f3a2bbfd_documentation_images_arch_cm ..> n_4b4f7df39789_documentation_images_arch_cm <<generated_pair>> : generated
+  n_5519f3a2bbfd_documentation_images_arch_cm ..> n_26837ea51978_documentation_images_arch_cm <<generated_pair>> : generated
+  n_5519f3a2bbfd_documentation_images_arch_cm --> n_281a4ded3093_documentation_images_style_p <<doc_include>> : include
+  n_26837ea51978_documentation_images_arch_cm ..> n_4b4f7df39789_documentation_images_arch_cm <<generated_pair>> : asset-pair
+  n_dc996db2b575_documentation_images_arch_ct ..> n_9ce732c10143_documentation_images_arch_ct <<generated_pair>> : generated
+  n_dc996db2b575_documentation_images_arch_ct ..> n_7e1f88f28755_documentation_images_arch_ct <<generated_pair>> : generated
+  n_dc996db2b575_documentation_images_arch_ct --> n_281a4ded3093_documentation_images_style_p <<doc_include>> : include
+  n_7e1f88f28755_documentation_images_arch_ct ..> n_9ce732c10143_documentation_images_arch_ct <<generated_pair>> : asset-pair
+  n_08ab2375b6e8_documentation_images_arch_de ..> n_19ff07dae023_documentation_images_arch_de <<generated_pair>> : generated
+  n_08ab2375b6e8_documentation_images_arch_de ..> n_21d8def5602d_documentation_images_arch_de <<generated_pair>> : generated
+  n_08ab2375b6e8_documentation_images_arch_de --> n_281a4ded3093_documentation_images_style_p <<doc_include>> : include
+  n_21d8def5602d_documentation_images_arch_de ..> n_19ff07dae023_documentation_images_arch_de <<generated_pair>> : asset-pair
+  n_e71e03a6a1f9_documentation_images_arch_de ..> n_d37bd386d50a_documentation_images_arch_de <<generated_pair>> : generated
+  n_e71e03a6a1f9_documentation_images_arch_de ..> n_1f22127622a4_documentation_images_arch_de <<generated_pair>> : generated
+  n_e71e03a6a1f9_documentation_images_arch_de --> n_281a4ded3093_documentation_images_style_p <<doc_include>> : include
+  n_1f22127622a4_documentation_images_arch_de ..> n_d37bd386d50a_documentation_images_arch_de <<generated_pair>> : asset-pair
+  n_d650f6e6b771_documentation_images_biz_wfl ..> n_52855563ab8b_documentation_images_biz_wfl <<generated_pair>> : generated
+  n_d650f6e6b771_documentation_images_biz_wfl ..> n_6ac99ffe6d5b_documentation_images_biz_wfl <<generated_pair>> : generated
+  n_d650f6e6b771_documentation_images_biz_wfl --> n_281a4ded3093_documentation_images_style_p <<doc_include>> : include
+  n_6ac99ffe6d5b_documentation_images_biz_wfl ..> n_52855563ab8b_documentation_images_biz_wfl <<generated_pair>> : asset-pair
+  n_fbafa39abc05_documentation_images_doc_con ..> n_cd6ad7142dc9_documentation_images_doc_con <<generated_pair>> : generated
+  n_fbafa39abc05_documentation_images_doc_con ..> n_429428a729d4_documentation_images_doc_con <<generated_pair>> : generated
+  n_fbafa39abc05_documentation_images_doc_con --> n_281a4ded3093_documentation_images_style_p <<doc_include>> : include
+  n_429428a729d4_documentation_images_doc_con ..> n_cd6ad7142dc9_documentation_images_doc_con <<generated_pair>> : asset-pair
+  n_57af6cdcfbe7_documentation_images_doc_doc ..> n_176a09188823_documentation_images_doc_doc <<generated_pair>> : generated
+  n_57af6cdcfbe7_documentation_images_doc_doc ..> n_dd77014726d8_documentation_images_doc_doc <<generated_pair>> : generated
+  n_57af6cdcfbe7_documentation_images_doc_doc --> n_281a4ded3093_documentation_images_style_p <<doc_include>> : include
+  n_dd77014726d8_documentation_images_doc_doc ..> n_176a09188823_documentation_images_doc_doc <<generated_pair>> : asset-pair
+  n_ffab5cfb323f_documentation_images_doc_hie ..> n_33fd3d3f8ddf_documentation_images_doc_hie <<generated_pair>> : generated
+  n_ffab5cfb323f_documentation_images_doc_hie ..> n_914310d99216_documentation_images_doc_hie <<generated_pair>> : generated
+  n_ffab5cfb323f_documentation_images_doc_hie --> n_281a4ded3093_documentation_images_style_p <<doc_include>> : include
+  n_914310d99216_documentation_images_doc_hie ..> n_33fd3d3f8ddf_documentation_images_doc_hie <<generated_pair>> : asset-pair
+  n_b2e90b3ceeef_documentation_images_doc_str ..> n_b2e9d1a78aaa_documentation_images_doc_str <<generated_pair>> : generated
+  n_b2e90b3ceeef_documentation_images_doc_str ..> n_e8d38cc9d58d_documentation_images_doc_str <<generated_pair>> : generated
+  n_b2e90b3ceeef_documentation_images_doc_str --> n_281a4ded3093_documentation_images_style_p <<doc_include>> : include
+  n_e8d38cc9d58d_documentation_images_doc_str ..> n_b2e9d1a78aaa_documentation_images_doc_str <<generated_pair>> : asset-pair
+  n_b08adc80d3d1_documentation_images_laser_s ..> n_3f786c0f090a_documentation_images_laser_s <<generated_pair>> : asset-pair
+  n_4d17f6e0f477_documentation_images_prot_rx ..> n_f4b4264247c7_documentation_images_prot_rx <<generated_pair>> : generated
+  n_4d17f6e0f477_documentation_images_prot_rx ..> n_3d1e2f1903be_documentation_images_prot_rx <<generated_pair>> : generated
+  n_3d1e2f1903be_documentation_images_prot_rx ..> n_f4b4264247c7_documentation_images_prot_rx <<generated_pair>> : asset-pair
+  n_22cd9061a76e_documentation_images_prot_rx ..> n_2ae5d0e6d25f_documentation_images_prot_rx <<generated_pair>> : generated
+  n_22cd9061a76e_documentation_images_prot_rx ..> n_cf13ea04a46d_documentation_images_prot_rx <<generated_pair>> : generated
+  n_cf13ea04a46d_documentation_images_prot_rx ..> n_2ae5d0e6d25f_documentation_images_prot_rx <<generated_pair>> : asset-pair
+  n_72dbb15ca3af_documentation_images_prot_rx ..> n_283a5768e619_documentation_images_prot_rx <<generated_pair>> : generated
+  n_72dbb15ca3af_documentation_images_prot_rx ..> n_8582ed3d10d8_documentation_images_prot_rx <<generated_pair>> : generated
+  n_8582ed3d10d8_documentation_images_prot_rx ..> n_283a5768e619_documentation_images_prot_rx <<generated_pair>> : asset-pair
+  n_9d200bbf83e4_documentation_images_prot_rx ..> n_8f2af47fcfda_documentation_images_prot_rx <<generated_pair>> : generated
+  n_9d200bbf83e4_documentation_images_prot_rx ..> n_240dc97a8587_documentation_images_prot_rx <<generated_pair>> : generated
+  n_240dc97a8587_documentation_images_prot_rx ..> n_8f2af47fcfda_documentation_images_prot_rx <<generated_pair>> : asset-pair
+  n_bccc4afa0c0a_documentation_images_prot_rx ..> n_be9bc7669d40_documentation_images_prot_rx <<generated_pair>> : generated
+  n_bccc4afa0c0a_documentation_images_prot_rx ..> n_9d2388de9aa0_documentation_images_prot_rx <<generated_pair>> : generated
+  n_9d2388de9aa0_documentation_images_prot_rx ..> n_be9bc7669d40_documentation_images_prot_rx <<generated_pair>> : asset-pair
+  n_5bd3a24b6e0c_documentation_images_prot_tx ..> n_f57cc9cadfb6_documentation_images_prot_tx <<generated_pair>> : generated
+  n_5bd3a24b6e0c_documentation_images_prot_tx ..> n_d3977cb1c4b8_documentation_images_prot_tx <<generated_pair>> : generated
+  n_d3977cb1c4b8_documentation_images_prot_tx ..> n_f57cc9cadfb6_documentation_images_prot_tx <<generated_pair>> : asset-pair
+  n_5170f0cb5dd6_documentation_images_prot_tx ..> n_7b177ea60d9c_documentation_images_prot_tx <<generated_pair>> : generated
+  n_5170f0cb5dd6_documentation_images_prot_tx ..> n_1c8b2c60df67_documentation_images_prot_tx <<generated_pair>> : generated
+  n_1c8b2c60df67_documentation_images_prot_tx ..> n_7b177ea60d9c_documentation_images_prot_tx <<generated_pair>> : asset-pair
+  n_fc1ddd479635_documentation_images_prot_tx ..> n_618ce85c3ca8_documentation_images_prot_tx <<generated_pair>> : generated
+  n_fc1ddd479635_documentation_images_prot_tx ..> n_5f3281f4063b_documentation_images_prot_tx <<generated_pair>> : generated
+  n_5f3281f4063b_documentation_images_prot_tx ..> n_618ce85c3ca8_documentation_images_prot_tx <<generated_pair>> : asset-pair
+  n_745ee5b460be_documentation_images_prot_tx ..> n_f34f0cb0c0a4_documentation_images_prot_tx <<generated_pair>> : generated
+  n_745ee5b460be_documentation_images_prot_tx ..> n_f492331f8d05_documentation_images_prot_tx <<generated_pair>> : generated
+  n_f492331f8d05_documentation_images_prot_tx ..> n_f34f0cb0c0a4_documentation_images_prot_tx <<generated_pair>> : asset-pair
+  n_fb56ba9ad305_documentation_images_prot_tx ..> n_1e3164e21969_documentation_images_prot_tx <<generated_pair>> : generated
+  n_fb56ba9ad305_documentation_images_prot_tx ..> n_6faa46624edf_documentation_images_prot_tx <<generated_pair>> : generated
+  n_6faa46624edf_documentation_images_prot_tx ..> n_1e3164e21969_documentation_images_prot_tx <<generated_pair>> : asset-pair
+  n_c42118c8ffe3_documentation_images_prot_tx ..> n_a2cebb1b259f_documentation_images_prot_tx <<generated_pair>> : generated
+  n_c42118c8ffe3_documentation_images_prot_tx ..> n_a81e26b4e749_documentation_images_prot_tx <<generated_pair>> : generated
+  n_a81e26b4e749_documentation_images_prot_tx ..> n_a2cebb1b259f_documentation_images_prot_tx <<generated_pair>> : asset-pair
+  n_d59cf7f369de_documentation_images_prot_tx ..> n_74b7d1710490_documentation_images_prot_tx <<generated_pair>> : generated
+  n_d59cf7f369de_documentation_images_prot_tx ..> n_39c075edc9a8_documentation_images_prot_tx <<generated_pair>> : generated
+  n_39c075edc9a8_documentation_images_prot_tx ..> n_74b7d1710490_documentation_images_prot_tx <<generated_pair>> : asset-pair
+  n_35aa90cb3cd4_documentation_images_prot_tx ..> n_db20c2d692fc_documentation_images_prot_tx <<generated_pair>> : generated
+  n_35aa90cb3cd4_documentation_images_prot_tx ..> n_ab0f2f259801_documentation_images_prot_tx <<generated_pair>> : generated
+  n_ab0f2f259801_documentation_images_prot_tx ..> n_db20c2d692fc_documentation_images_prot_tx <<generated_pair>> : asset-pair
+  n_c9659e824f6a_documentation_images_prot_tx ..> n_86b8f8c2442f_documentation_images_prot_tx <<generated_pair>> : generated
+  n_c9659e824f6a_documentation_images_prot_tx ..> n_9b289f46b466_documentation_images_prot_tx <<generated_pair>> : generated
+  n_9b289f46b466_documentation_images_prot_tx ..> n_86b8f8c2442f_documentation_images_prot_tx <<generated_pair>> : asset-pair
+  n_aa0a32d8aa27_documentation_images_spare_p ..> n_7df967495361_documentation_images_spare_p <<generated_pair>> : generated
+  n_aa0a32d8aa27_documentation_images_spare_p ..> n_e1ba4463fbc7_documentation_images_spare_p <<generated_pair>> : generated
+  n_aa0a32d8aa27_documentation_images_spare_p --> n_281a4ded3093_documentation_images_style_p <<doc_include>> : include
+  n_e1ba4463fbc7_documentation_images_spare_p ..> n_7df967495361_documentation_images_spare_p <<generated_pair>> : asset-pair
+  n_af5e5eee61ac_documentation_images_spare_p ..> n_93b17f759f43_documentation_images_spare_p <<generated_pair>> : generated
+  n_af5e5eee61ac_documentation_images_spare_p ..> n_72fb75f46b6d_documentation_images_spare_p <<generated_pair>> : generated
+  n_af5e5eee61ac_documentation_images_spare_p --> n_281a4ded3093_documentation_images_style_p <<doc_include>> : include
+  n_72fb75f46b6d_documentation_images_spare_p ..> n_93b17f759f43_documentation_images_spare_p <<generated_pair>> : asset-pair
+  n_09c5bd8ac347_documentation_images_spare_p ..> n_3beb759ef75e_documentation_images_spare_p <<generated_pair>> : generated
+  n_09c5bd8ac347_documentation_images_spare_p ..> n_9200da9bc185_documentation_images_spare_p <<generated_pair>> : generated
+  n_09c5bd8ac347_documentation_images_spare_p --> n_281a4ded3093_documentation_images_style_p <<doc_include>> : include
+  n_9200da9bc185_documentation_images_spare_p ..> n_3beb759ef75e_documentation_images_spare_p <<generated_pair>> : asset-pair
+  n_04df2fff2804_documentation_images_test_an ..> n_bb85e13ee286_documentation_images_test_an <<generated_pair>> : asset-pair
+  n_c36ab4838c57_documentation_images_test_au --> n_281a4ded3093_documentation_images_style_p <<doc_include>> : include
+  n_c36ab4838c57_documentation_images_test_au ..> n_1b141e1dd8d5_documentation_images_test_au <<generated_pair>> : generated
+  n_c36ab4838c57_documentation_images_test_au ..> n_802c012de1f9_documentation_images_test_au <<generated_pair>> : generated
+  n_802c012de1f9_documentation_images_test_au ..> n_1b141e1dd8d5_documentation_images_test_au <<generated_pair>> : asset-pair
+  n_df669e6ebade_documentation_images_test_ca ..> n_1925460570d4_documentation_images_test_ca <<generated_pair>> : asset-pair
+  n_deaa60af0dd4_documentation_images_test_ca ..> n_141768dbf56b_documentation_images_test_ca <<generated_pair>> : asset-pair
+  n_75119693db35_documentation_images_test_ca ..> n_881498b5b988_documentation_images_test_ca <<generated_pair>> : asset-pair
+  n_d61c130ca06e_documentation_images_test_ca ..> n_ed505ed2c9f6_documentation_images_test_ca <<generated_pair>> : asset-pair
+  n_3253414a9e24_documentation_images_test_ca ..> n_89cb88379ee3_documentation_images_test_ca <<generated_pair>> : asset-pair
+  n_7ffd8dd84621_documentation_images_test_ca ..> n_be1569809142_documentation_images_test_ca <<generated_pair>> : asset-pair
+  n_dd0f79154ca2_documentation_images_test_ca ..> n_cecc79549fc1_documentation_images_test_ca <<generated_pair>> : asset-pair
+  n_72d4b482650b_documentation_images_test_la ..> n_2f50d1e8bc08_documentation_images_test_la <<generated_pair>> : asset-pair
+  n_adb9b8aa75c2_documentation_images_test_po ..> n_f885cfcaf437_documentation_images_test_po <<generated_pair>> : asset-pair
+  n_5c7df61c616e_documentation_images_test_re --> n_281a4ded3093_documentation_images_style_p <<doc_include>> : include
+  n_5c7df61c616e_documentation_images_test_re ..> n_db6a36dc1b94_documentation_images_test_re <<generated_pair>> : generated
+  n_5c7df61c616e_documentation_images_test_re ..> n_9a0d1dae2ec4_documentation_images_test_re <<generated_pair>> : generated
+  n_9a0d1dae2ec4_documentation_images_test_re ..> n_db6a36dc1b94_documentation_images_test_re <<generated_pair>> : asset-pair
+  n_9f43f3211250_documentation_images_test_se --> n_281a4ded3093_documentation_images_style_p <<doc_include>> : include
+  n_9f43f3211250_documentation_images_test_se ..> n_461dad6e9ef2_documentation_images_test_se <<generated_pair>> : generated
+  n_9f43f3211250_documentation_images_test_se ..> n_2079017cb1cb_documentation_images_test_se <<generated_pair>> : generated
+  n_2079017cb1cb_documentation_images_test_se ..> n_461dad6e9ef2_documentation_images_test_se <<generated_pair>> : asset-pair
+  n_f631af9e1a02_documentation_images_test_se --> n_281a4ded3093_documentation_images_style_p <<doc_include>> : include
+  n_f631af9e1a02_documentation_images_test_se ..> n_3766cdd9a956_documentation_images_test_se <<generated_pair>> : generated
+  n_f631af9e1a02_documentation_images_test_se ..> n_78785ce86b2b_documentation_images_test_se <<generated_pair>> : generated
+  n_78785ce86b2b_documentation_images_test_se ..> n_3766cdd9a956_documentation_images_test_se <<generated_pair>> : asset-pair
+  n_f188ffc3f687_documentation_images_test_se --> n_281a4ded3093_documentation_images_style_p <<doc_include>> : include
+  n_f188ffc3f687_documentation_images_test_se ..> n_1f889ad71240_documentation_images_test_se <<generated_pair>> : generated
+  n_f188ffc3f687_documentation_images_test_se ..> n_df8b9121ea55_documentation_images_test_se <<generated_pair>> : generated
+  n_df8b9121ea55_documentation_images_test_se ..> n_1f889ad71240_documentation_images_test_se <<generated_pair>> : asset-pair
+  n_87743ad3db97_documentation_includes_inclu ..> n_d7795e67ccf6_documentation_includes_laser <<image_ref>> : image-ref
+  n_da1a98c619d3_documentation_includes_inclu --> n_832854a6c96f_CLEAN_ROOM_adoc <<link>> : link
+  n_da1a98c619d3_documentation_includes_inclu --> n_0398ccd0f492_LICENSE <<doc_include>> : include
+  n_9c2c1eed1edc_documentation_next_steps_ado --> n_5117fdcb8a11_cli_README_adoc <<markdown_link>> : markdown-link
+  n_9c2c1eed1edc_documentation_next_steps_ado --> n_74d99be6e809_docker_docker_wainlux_rs_doc <<markdown_link>> : markdown-link
+  n_9c2c1eed1edc_documentation_next_steps_ado ..> n_79a05e566fc0_documentation_images_hw_cyd_ <<image_ref>> : image-ref
+  n_9c2c1eed1edc_documentation_next_steps_ado ..> n_daa03997bd33_documentation_images_hw_nfc_ <<image_ref>> : image-ref
+  n_9c2c1eed1edc_documentation_next_steps_ado ..> n_af50b49587d8_documentation_images_hw_nfc_ <<image_ref>> : image-ref
+  n_9c2c1eed1edc_documentation_next_steps_ado ..> n_b08adc80d3d1_documentation_images_laser_s <<image_ref>> : image-ref
+  n_9c2c1eed1edc_documentation_next_steps_ado ..> n_f885cfcaf437_documentation_images_test_po <<image_ref>> : image-ref
+  n_9c2c1eed1edc_documentation_next_steps_ado --> n_3696339b9ca4_documentation_nfc_cards_adoc <<markdown_link>> : markdown-link
+  n_9c2c1eed1edc_documentation_next_steps_ado --> n_af1a9545dda0_documentation_unverified_pro <<link>> : link
+  n_3696339b9ca4_documentation_nfc_cards_adoc --> n_0398ccd0f492_LICENSE <<link>> : link
+  n_3696339b9ca4_documentation_nfc_cards_adoc --> n_5117fdcb8a11_cli_README_adoc <<link>> : link
+  n_3696339b9ca4_documentation_nfc_cards_adoc ..> n_9bf3c56a9007_documentation_images_capt_re <<image_ref>> : image-ref
+  n_3696339b9ca4_documentation_nfc_cards_adoc --> n_5c7df61c616e_documentation_images_test_re <<link>> : link
+  n_3696339b9ca4_documentation_nfc_cards_adoc ..> n_db6a36dc1b94_documentation_images_test_re <<image_ref>> : image-ref
+  n_6649251329ca_documentation_reference_k6_p --> n_e60c46bf23a1_documentation_hardware_obser <<link>> : link
+  n_6649251329ca_documentation_reference_k6_p ..> n_f4b4264247c7_documentation_images_prot_rx <<image_ref>> : image-ref
+  n_6649251329ca_documentation_reference_k6_p ..> n_2ae5d0e6d25f_documentation_images_prot_rx <<image_ref>> : image-ref
+  n_6649251329ca_documentation_reference_k6_p ..> n_283a5768e619_documentation_images_prot_rx <<image_ref>> : image-ref
+  n_6649251329ca_documentation_reference_k6_p ..> n_8f2af47fcfda_documentation_images_prot_rx <<image_ref>> : image-ref
+  n_6649251329ca_documentation_reference_k6_p ..> n_be9bc7669d40_documentation_images_prot_rx <<image_ref>> : image-ref
+  n_6649251329ca_documentation_reference_k6_p ..> n_f57cc9cadfb6_documentation_images_prot_tx <<image_ref>> : image-ref
+  n_6649251329ca_documentation_reference_k6_p ..> n_7b177ea60d9c_documentation_images_prot_tx <<image_ref>> : image-ref
+  n_6649251329ca_documentation_reference_k6_p ..> n_618ce85c3ca8_documentation_images_prot_tx <<image_ref>> : image-ref
+  n_6649251329ca_documentation_reference_k6_p ..> n_f34f0cb0c0a4_documentation_images_prot_tx <<image_ref>> : image-ref
+  n_6649251329ca_documentation_reference_k6_p ..> n_1e3164e21969_documentation_images_prot_tx <<image_ref>> : image-ref
+  n_6649251329ca_documentation_reference_k6_p ..> n_a2cebb1b259f_documentation_images_prot_tx <<image_ref>> : image-ref
+  n_6649251329ca_documentation_reference_k6_p ..> n_74b7d1710490_documentation_images_prot_tx <<image_ref>> : image-ref
+  n_6649251329ca_documentation_reference_k6_p ..> n_db20c2d692fc_documentation_images_prot_tx <<image_ref>> : image-ref
+  n_6649251329ca_documentation_reference_k6_p ..> n_86b8f8c2442f_documentation_images_prot_tx <<image_ref>> : image-ref
+  n_c30eb46e167e_pi_health_README_adoc --> n_630d65b87a3a_documentation_GETTING_STARTE <<link>> : link
+  n_c796ba1f7b8a_scripts_README_adoc --> n_630d65b87a3a_documentation_GETTING_STARTE <<link>> : link
+  n_c796ba1f7b8a_scripts_README_adoc --> n_b0ee7c1d8469_documentation_doing_debuggin <<link>> : link
+  n_c796ba1f7b8a_scripts_README_adoc --> n_8d2a90502199_documentation_includes_inclu <<doc_include>> : include
+  n_c796ba1f7b8a_scripts_README_adoc --> n_b330ed4aaf6a_documentation_includes_inclu <<doc_include>> : include
+  n_c796ba1f7b8a_scripts_README_adoc --> n_b330ed4aaf6a_documentation_includes_inclu <<link>> : link
+
+legend bottom
+  red = disconnected from entrypoint
+  orange = referenced by multiple files
+  blue = include, green = image, grey = generated pair
+  purple = xref, orange = link, cyan = Markdown link
+end legend
+@enduml

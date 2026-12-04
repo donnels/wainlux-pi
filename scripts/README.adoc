@@ -6,15 +6,26 @@ ifdef::flag-book[]
 :localdir: ./scripts
 endif::flag-book[]
 ifndef::flag-book[]
+ifndef::single-page[]
 include::../documentation/includes/include-standalone-header.adoc[]
 :imagesdir: ../documentation/images
 :localdir: .
+endif::single-page[]
 endif::flag-book[]
 //SWD
 
 Repository maintenance and documentation utilities.
 
 == Commands
+
+.Check documentation includes, links, images, duplicates and architectural direction
+[source,bash]
+----
+./scripts/check_documentation_graph.py --check-generated
+./scripts/check_documentation_graph.py --write-graph
+----
+
+The first form validates the committed graph. The write form regenerates the JSON report and PlantUML source used by the documentation graph diagram. `./scripts/generate_diagrams.sh` refreshes both graph artifacts and their rendered PNG/SVG outputs.
 
 Run these commands from the repository root:
 

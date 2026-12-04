@@ -6,9 +6,11 @@ ifdef::flag-book[]
 :localdir: ./documentation
 endif::flag-book[]
 ifndef::flag-book[]
+ifndef::single-page[]
 include::includes/include-standalone-header.adoc[]
 :imagesdir: images
 :localdir: .
+endif::single-page[]
 endif::flag-book[]
 
 Current documentation for the Rust K6 service on Pi Zero W. Protocol observations are evidence, not descriptions of vendor code.
@@ -68,6 +70,14 @@ include::GETTING_STARTED.adoc[leveloffset=+1]
 
 include::software-design.adoc[leveloffset=+1]
 
+[[documentation-map]]
+include::documentation-map.adoc[leveloffset=+1]
+
+include::doc-structure.adoc[leveloffset=+1]
+
+[[pi-health]]
+include::../pi-health/README.adoc[leveloffset=+1]
+
 [[protocol-reference]]
 include::reference-k6_protocol.adoc[leveloffset=+1]
 
@@ -75,6 +85,8 @@ include::unverified-protocol-experiments.adoc[leveloffset=+1]
 
 [[hardware-observations]]
 include::hardware-observations.adoc[leveloffset=+1]
+[[spare-enterprise-context]]
+include::spare-enterprise-context.adoc[leveloffset=+1]
 
 include::nfc-cards.adoc[leveloffset=+1]
 
@@ -100,4 +112,3 @@ ifdef::flag-book[]
 :imagesdir: {imagesdir-saved}
 :localdir: {localdir-saved}
 endif::flag-book[]
-

@@ -1,0 +1,52 @@
+@startuml
+!include style-plantuml.puml
+title SPARE: graceful power-loss sequence
+
+actor "Power/UPS" as UPS
+participant "SPARE policy" as Spare
+participant "Protected application\n(example: printer, laser, controller)" as App
+database "Application data" as Data
+participant "systemd host" as Host
+participant "Enterprise broker\n(optional MQTT)" as MQTT
+actor "Operator / OOB console" as Operator
+
+UPS -> Spare: verified power loss\nor profile warning threshold
+Spare -> Operator: record POWER_ADVISORY\n(LED, log, API, console)
+Spare --> MQTT: optional WARNING telemetry\nbroker may be unavailable
+Spare -> App: reduce or reject new work
+UPS -> Spare: profile drain threshold
+Spare -> App: DRAIN request\nno new work; enter safe-stop path
+App -> App: reject new work\ninvoke application-defined stop
+App -> Data: persist interrupted state
+App --> Spare: draining / quiesced + reason
+Spare --> MQTT: optional DRAIN / application outcome
+
+alt application quiesces
+  Spare -> Operator: applications quiesced
+  alt power returns
+    UPS -> Spare: external power restored
+    Spare -> App: remain stopped; operator re-enables operation
+  else profile shutdown threshold
+    Spare --> MQTT: optional SHUTTING_DOWN intent
+    Spare -> Host: ordered shutdown request
+    Host -> App: SIGTERM; bounded stop timeout
+    Host -> Data: flush files and filesystems
+    Host -> Host: halt before UPS expires
+  end
+else acknowledgement or deadline failure
+  Spare -> Operator: DRAIN_FAILED with component
+  Spare --> MQTT: optional DRAIN_FAILED event
+  note right of Spare
+    SPARE records the application failure.
+    It does not certify that a
+    third-party stop was successful.
+  end note
+  Spare -> Host: automatic profile fail-safe shutdown\n(no login or broker required)
+end
+
+note over App,Host
+  Recovery semantics belong to the protected
+  application; SPARE does not request resume.
+  MQTT is optional; local safety timing continues offline.
+end note
+@enduml

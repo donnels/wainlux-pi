@@ -21,6 +21,7 @@ wbsDiagram {
 ++ documentation/README.adoc <<main>>
 +++ GETTING_STARTED.adoc <<main>>
 +++ software-design.adoc <<main>>
++++ documentation-map.adoc <<main>>
 +++ reference-k6_protocol.adoc <<main>>
 +++ unverified-protocol-experiments.adoc <<main>>
 +++ hardware-observations.adoc <<main>>
@@ -29,6 +30,7 @@ wbsDiagram {
 +++ next-steps.adoc <<main>>
 +++ ADR/README.adoc <<appendix>>
 ++++ ADR-xxx <<appendix>>
+++++ pi-health/README.adoc <<main>>
 '++++ ADR-002-serial-communication.adoc <<appendix>>
 '++++ ADR-006-clean-room.adoc <<appendix>>
 '++++ ADR-007-asciidoc.adoc <<appendix>>

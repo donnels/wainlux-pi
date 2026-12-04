@@ -16,6 +16,7 @@ Historical physical evidence is in <<hardware-observations>>.
 * <<fr-015-laser-test-ladder,FR-015: Operator test verdicts>>
 * <<fr-016-qr-cards,FR-016: Card review workflow>>
 * <<fr-017-end-detection,FR-017: Physical end estimates>>
+* <<fr-018-spare-power-event-protection,FR-018: SPARE power-event protection>>
 endif::single-page[]
 ifndef::single-page[]
 Historical physical evidence is in <<hardware-observations>>.
@@ -29,6 +30,7 @@ Historical physical evidence is in <<hardware-observations>>.
 * link:FR-015-laser-test-ladder.adoc[FR-015: Operator test verdicts]
 * link:FR-016-qr-cards.adoc[FR-016: Card review workflow]
 * link:FR-017-end-detection.adoc[FR-017: Physical end estimates]
+* link:FR-018-spare-power-event-protection.adoc[FR-018: SPARE power-event protection]
 endif::single-page[]
 
 ifdef::single-page[]
@@ -53,16 +55,30 @@ include::FR-015-laser-test-ladder.adoc[leveloffset=+1]
 include::FR-016-qr-cards.adoc[leveloffset=+1]
 [[fr-017-end-detection]]
 include::FR-017-end-detection.adoc[leveloffset=+1]
+[[fr-018-spare-power-event-protection]]
+include::FR-018-spare-power-event-protection.adoc[leveloffset=+1]
 endif::single-page[]
 
 == Non-Functional
 
 * NFR-005 defines the JSONL run-history and redaction contract.
+* NFR-006 keeps the core operable when optional peripherals or integrations are absent.
+* NFR-007 defines graceful application drain and host shutdown boundaries for SPARE.
+* NFR-008 defines optional MQTT fleet observability and constrained control.
 ifdef::single-page[]
 [appendix]
 [[nfr-005-run-history]]
 include::NFR-005-run-history.adoc[leveloffset=+1]
+[[nfr-006-optional-peripherals]]
+include::NFR-006-optional-peripherals.adoc[leveloffset=+1]
+[[nfr-007-spare-power-resilience]]
+include::NFR-007-spare-power-resilience.adoc[leveloffset=+1]
+[[nfr-008-spare-mqtt-enterprise]]
+include::NFR-008-spare-mqtt-enterprise.adoc[leveloffset=+1]
 endif::single-page[]
 ifndef::single-page[]
 link:NFR-005-run-history.adoc[NFR-005: Redacted run history].
+link:NFR-006-optional-peripherals.adoc[NFR-006: Optional peripherals and mandatory core].
+link:NFR-007-spare-power-resilience.adoc[NFR-007: SPARE power resilience].
+link:NFR-008-spare-mqtt-enterprise.adoc[NFR-008: SPARE MQTT enterprise integration].
 endif::single-page[]

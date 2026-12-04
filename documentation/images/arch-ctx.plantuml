@@ -7,28 +7,40 @@ title System Context: Wainlux K6 Laser Service
 
 rectangle "Pi Zero W" as pi {
   card "Docker Containers" as pi.docker {
-    card "Laser Service\n(port 8081)" as service <<system>>
+    card "Laser Service\n(port 8081)\nmandatory" as service <<system>>
   }
+  card "LAFVIN HAT\noptional" as hat
+  card "Pi host power health\noptional shared service" as power
+  card "UPS Lite\noptional telemetry source" as ups
+}
+
+rectangle "Enterprise Resilience Plane\n(optional, deferred)" as enterprise {
+  card "MQTT broker\nTLS + device identity" as mqtt
+  card "Fleet observability\nalerts / incident / BCM" as observability
+  card "Risk and change control" as risk
 }
 
 rectangle "Development Workstation" as workstation {
-  card "Browser" as browser
+  card "Browser\nprimary operator UI" as browser
+  card "Real-mode safety gate\nlaser + PPE warning" as safety
   card "CLI App" as cli <<system>>
   card "VS Code + LLM" as vscode
 }
 
 actor "Operator" as user
-node "K6 Laser" as laser
+node "K6 Laser\nmandatory for Real mode" as laser
 
 rectangle "External Services" as external {
     card "Docker Containers" as external.docker {
-        card "MCP Hub" as mcp <<system>>
-        card "Audio Analyzer" as audio <<system>>
+        card "MCP Hub\nfirst-class optional integration" as mcp <<system>>
+        card "Audio Analyzer\noptional" as audio <<system>>
       }
     card "external app\n(eg neoCV)" as external.application
 }
 
 user --> browser : "1. Review UI"
+user --> safety : "Confirm 3 W / 445-455 nm band\nand eye protection"
+safety --> browser : "Real-mode acknowledgement"
 user --> cli : "2. Submit Jobs"
 user --> vscode : "3. LLM Integration"
 user .-> external.application
@@ -40,10 +52,19 @@ mcp --> service <<system>> : HTTP API $port8081
 external.application --> service <<system>> : HTTP API $port8081
 
 service --> laser <<system>> : USB Serial
+hat ..> service : optional state / diagnostics
+ups ..> power : read-only I2C
+power ..> service : HTTP power health
+power ..> mqtt : warning / drain / halt events\nreported without control dependency
+mqtt ..> observability : retained state and event stream
+observability --> risk : impact, recovery and evidence
 audio <-- service <<system>> : HTTP API $port8090
 
 legend
     Ports are noted overlap free here to allow co-location
     This is not mandatory
+    Solid paths belong to the mandatory operating core
+    Dotted paths are optional capabilities
+    MQTT never gates local SPARE shutdown
 end legend
 @enduml

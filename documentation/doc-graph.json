@@ -1,0 +1,5198 @@
+{
+  "conditional_include_reuse": [
+    {
+      "paths": [
+        {
+          "conditional": true,
+          "path": [
+            "README.asciidoc",
+            "docker/README.adoc",
+            "documentation/includes/include-standalone-header.adoc"
+          ]
+        },
+        {
+          "conditional": true,
+          "path": [
+            "README.asciidoc",
+            "documentation/README.adoc",
+            "documentation/GETTING_STARTED.adoc",
+            "documentation/includes/include-standalone-header.adoc"
+          ]
+        },
+        {
+          "conditional": true,
+          "path": [
+            "README.asciidoc",
+            "documentation/README.adoc",
+            "documentation/includes/include-standalone-header.adoc"
+          ]
+        },
+        {
+          "conditional": true,
+          "path": [
+            "README.asciidoc",
+            "scripts/README.adoc",
+            "documentation/includes/include-standalone-header.adoc"
+          ]
+        }
+      ],
+      "target": "documentation/includes/include-standalone-header.adoc"
+    }
+  ],
+  "disconnected": [],
+  "duplicate_anchors": [],
+  "duplicate_references": [],
+  "duplicate_targets": [
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "README.asciidoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/ADR/ADR-006-clean-room.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/ADR/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/includes/include-license.adoc"
+        }
+      ],
+      "target": "CLEAN_ROOM.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "link",
+          "source": "cli/README.adoc"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/includes/include-license.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/nfc-cards.adoc"
+        }
+      ],
+      "target": "LICENSE"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "README.asciidoc"
+        },
+        {
+          "kind": "markdown",
+          "source": "documentation/next-steps.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/nfc-cards.adoc"
+        }
+      ],
+      "target": "cli/README.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "link",
+          "source": "DEVELOPMENT.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "cli/README.adoc"
+        },
+        {
+          "kind": "include",
+          "source": "docker/docker-wainlux-rs/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/GETTING_STARTED.adoc"
+        },
+        {
+          "kind": "markdown",
+          "source": "documentation/next-steps.adoc"
+        }
+      ],
+      "target": "docker/docker-wainlux-rs/docker/app/api.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "documentation/ADR/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/ADR/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-016-qr-cards.adoc"
+        }
+      ],
+      "target": "documentation/ADR/ADR-019-http-review-boundary.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "link",
+          "source": "DEVELOPMENT.adoc"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/ADR/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/ADR/README.adoc"
+        }
+      ],
+      "target": "documentation/ADR/ADR-022-build-packaging.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "documentation/ADR/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/ADR/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-011-placement.adoc"
+        }
+      ],
+      "target": "documentation/ADR/ADR-025-placement.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "documentation/ADR/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/ADR/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-017-end-detection.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/doing-debugging.adoc"
+        }
+      ],
+      "target": "documentation/ADR/ADR-027-audio-end-detection.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "link",
+          "source": "DEVELOPMENT.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "docker/README.adoc"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "pi-health/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "scripts/README.adoc"
+        }
+      ],
+      "target": "documentation/GETTING_STARTED.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "documentation/REQ/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/doing-debugging.adoc"
+        }
+      ],
+      "target": "documentation/REQ/FR-017-end-detection.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-003-progress-and-timing.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "scripts/README.adoc"
+        }
+      ],
+      "target": "documentation/doing-debugging.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/images/README-include.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/hardware-observations.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/app-api.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/app-rust.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/app-topo.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "README.asciidoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/arch-cmp.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "README.asciidoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/arch-ctx.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "README.asciidoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/arch-dec.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "README.asciidoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/arch-dep.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "README.asciidoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/biz-wfl-job.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/hardware-observations.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/capt-20260127-124112.jpg"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/hardware-observations.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/capt-20260127-124223.jpg"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/hardware-observations.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/capt-20260127-124337.jpg"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/hardware-observations.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/capt-2426611769506763096.jpg"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/nfc-cards.adoc"
+        }
+      ],
+      "target": "documentation/images/capt-recovery-qr.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/capt-ui-simulator.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "docker/IMAGES.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/doc-container-promotion.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/doc-structure.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/doc-structure.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/next-steps.adoc"
+        }
+      ],
+      "target": "documentation/images/hw-cyd-28-tft.jpg"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/next-steps.adoc"
+        }
+      ],
+      "target": "documentation/images/hw-nfc-reader-hw147-back.jpg"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/next-steps.adoc"
+        }
+      ],
+      "target": "documentation/images/hw-nfc-reader-hw147-front.jpg"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-rx-08-error.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-rx-09-ack.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-rx-heartbeat.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-rx-status.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-rx-version.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-tx-0a-connect.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-tx-16-stop.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-tx-17-home.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-tx-20-bounds.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-tx-21-framing.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-tx-22-data.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-tx-23-job-header.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-tx-24-init.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-tx-ff-version.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "documentation/images/app-api.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/app-rust.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/app-topo.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/arch-cmp.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/arch-ctx.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/arch-dec.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/arch-dep.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/biz-wfl-job.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/doc-container-promotion.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/doc-docker-dir-structure.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/doc-hierarchy.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/doc-structure.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/spare-power-bpmn.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/spare-power-sequence.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/spare-power-state.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/test-audio.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/test-recovery.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/test-seq-audio.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/test-seq-ghidra.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/test-seq-stage.plantuml"
+        }
+      ],
+      "target": "documentation/images/style-plantuml.puml"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/test-audio.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/hardware-observations.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/test-card-guide.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/test-card-items.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/test-card-placement.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/hardware-observations.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/test-case-07a-limit-stairs.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/hardware-observations.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/test-case-07c-seven-squares.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/hardware-observations.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/test-case-08-blank-rows.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/hardware-observations.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/test-case-09-corners.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/hardware-observations.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/test-ladder.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/next-steps.adoc"
+        }
+      ],
+      "target": "documentation/images/test-power-sweep.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/nfc-cards.adoc"
+        }
+      ],
+      "target": "documentation/images/test-recovery.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/test-seq-audio.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/test-seq-ghidra.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/test-seq-stage.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "docker/README.adoc"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/GETTING_STARTED.adoc"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "include",
+          "source": "scripts/README.adoc"
+        }
+      ],
+      "target": "documentation/includes/include-standalone-header.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "README.asciidoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/includes/include-formatting-content-html-pdf.adoc"
+        }
+      ],
+      "target": "documentation/includes/laser-warning.svg"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-017-end-detection.adoc"
+        }
+      ],
+      "target": "documentation/next-steps.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "link",
+          "source": "cli/README.adoc"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "markdown",
+          "source": "documentation/next-steps.adoc"
+        }
+      ],
+      "target": "documentation/nfc-cards.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "link",
+          "source": "documentation/ADR/ADR-002-serial-communication.adoc"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/README.adoc"
+        }
+      ],
+      "target": "documentation/reference-k6_protocol.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/next-steps.adoc"
+        }
+      ],
+      "target": "documentation/unverified-protocol-experiments.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "link",
+          "source": "DEVELOPMENT.adoc"
+        },
+        {
+          "kind": "include",
+          "source": "README.asciidoc"
+        }
+      ],
+      "target": "scripts/README.adoc"
+    }
+  ],
+  "duplicates": [
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "README.asciidoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/ADR/ADR-006-clean-room.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/ADR/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/includes/include-license.adoc"
+        }
+      ],
+      "target": "CLEAN_ROOM.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "link",
+          "source": "cli/README.adoc"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/includes/include-license.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/nfc-cards.adoc"
+        }
+      ],
+      "target": "LICENSE"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "README.asciidoc"
+        },
+        {
+          "kind": "markdown",
+          "source": "documentation/next-steps.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/nfc-cards.adoc"
+        }
+      ],
+      "target": "cli/README.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "link",
+          "source": "DEVELOPMENT.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "cli/README.adoc"
+        },
+        {
+          "kind": "include",
+          "source": "docker/docker-wainlux-rs/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/GETTING_STARTED.adoc"
+        },
+        {
+          "kind": "markdown",
+          "source": "documentation/next-steps.adoc"
+        }
+      ],
+      "target": "docker/docker-wainlux-rs/docker/app/api.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "documentation/ADR/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/ADR/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-016-qr-cards.adoc"
+        }
+      ],
+      "target": "documentation/ADR/ADR-019-http-review-boundary.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "link",
+          "source": "DEVELOPMENT.adoc"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/ADR/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/ADR/README.adoc"
+        }
+      ],
+      "target": "documentation/ADR/ADR-022-build-packaging.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "documentation/ADR/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/ADR/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-011-placement.adoc"
+        }
+      ],
+      "target": "documentation/ADR/ADR-025-placement.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "documentation/ADR/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/ADR/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-017-end-detection.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/doing-debugging.adoc"
+        }
+      ],
+      "target": "documentation/ADR/ADR-027-audio-end-detection.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "link",
+          "source": "DEVELOPMENT.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "docker/README.adoc"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "pi-health/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "scripts/README.adoc"
+        }
+      ],
+      "target": "documentation/GETTING_STARTED.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "documentation/REQ/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/doing-debugging.adoc"
+        }
+      ],
+      "target": "documentation/REQ/FR-017-end-detection.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-003-progress-and-timing.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "scripts/README.adoc"
+        }
+      ],
+      "target": "documentation/doing-debugging.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/images/README-include.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/hardware-observations.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/app-api.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/app-rust.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/app-topo.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "README.asciidoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/arch-cmp.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "README.asciidoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/arch-ctx.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "README.asciidoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/arch-dec.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "README.asciidoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/arch-dep.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "README.asciidoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/biz-wfl-job.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/hardware-observations.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/capt-20260127-124112.jpg"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/hardware-observations.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/capt-20260127-124223.jpg"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/hardware-observations.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/capt-20260127-124337.jpg"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/hardware-observations.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/capt-2426611769506763096.jpg"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/nfc-cards.adoc"
+        }
+      ],
+      "target": "documentation/images/capt-recovery-qr.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/capt-ui-simulator.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "docker/IMAGES.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/doc-container-promotion.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/doc-structure.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/doc-structure.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/next-steps.adoc"
+        }
+      ],
+      "target": "documentation/images/hw-cyd-28-tft.jpg"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/next-steps.adoc"
+        }
+      ],
+      "target": "documentation/images/hw-nfc-reader-hw147-back.jpg"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/next-steps.adoc"
+        }
+      ],
+      "target": "documentation/images/hw-nfc-reader-hw147-front.jpg"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-rx-08-error.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-rx-09-ack.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-rx-heartbeat.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-rx-status.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-rx-version.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-tx-0a-connect.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-tx-16-stop.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-tx-17-home.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-tx-20-bounds.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-tx-21-framing.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-tx-22-data.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-tx-23-job-header.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-tx-24-init.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/reference-k6_protocol.adoc"
+        }
+      ],
+      "target": "documentation/images/prot-tx-ff-version.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "documentation/images/app-api.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/app-rust.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/app-topo.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/arch-cmp.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/arch-ctx.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/arch-dec.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/arch-dep.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/biz-wfl-job.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/doc-container-promotion.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/doc-docker-dir-structure.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/doc-hierarchy.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/doc-structure.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/spare-power-bpmn.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/spare-power-sequence.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/spare-power-state.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/test-audio.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/test-recovery.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/test-seq-audio.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/test-seq-ghidra.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/test-seq-stage.plantuml"
+        }
+      ],
+      "target": "documentation/images/style-plantuml.puml"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/test-audio.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/hardware-observations.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/test-card-guide.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/test-card-items.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/test-card-placement.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/hardware-observations.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/test-case-07a-limit-stairs.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/hardware-observations.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/test-case-07c-seven-squares.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/hardware-observations.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/test-case-08-blank-rows.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/hardware-observations.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/test-case-09-corners.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/hardware-observations.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/test-ladder.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/next-steps.adoc"
+        }
+      ],
+      "target": "documentation/images/test-power-sweep.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/nfc-cards.adoc"
+        }
+      ],
+      "target": "documentation/images/test-recovery.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/test-seq-audio.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/test-seq-ghidra.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        }
+      ],
+      "target": "documentation/images/test-seq-stage.png"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "docker/README.adoc"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/GETTING_STARTED.adoc"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "include",
+          "source": "scripts/README.adoc"
+        }
+      ],
+      "target": "documentation/includes/include-standalone-header.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "image",
+          "source": "README.asciidoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/includes/include-formatting-content-html-pdf.adoc"
+        }
+      ],
+      "target": "documentation/includes/laser-warning.svg"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-017-end-detection.adoc"
+        }
+      ],
+      "target": "documentation/next-steps.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "link",
+          "source": "cli/README.adoc"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "markdown",
+          "source": "documentation/next-steps.adoc"
+        }
+      ],
+      "target": "documentation/nfc-cards.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "link",
+          "source": "documentation/ADR/ADR-002-serial-communication.adoc"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/README.adoc"
+        }
+      ],
+      "target": "documentation/reference-k6_protocol.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "documentation/README.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/next-steps.adoc"
+        }
+      ],
+      "target": "documentation/unverified-protocol-experiments.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "link",
+          "source": "DEVELOPMENT.adoc"
+        },
+        {
+          "kind": "include",
+          "source": "README.asciidoc"
+        }
+      ],
+      "target": "scripts/README.adoc"
+    }
+  ],
+  "edge_count": 390,
+  "edges": [
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 10,
+      "source": "DEVELOPMENT.adoc",
+      "target": "documentation/GETTING_STARTED.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 45,
+      "source": "DEVELOPMENT.adoc",
+      "target": "docker/docker-wainlux-rs/docker/app/api.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 46,
+      "source": "DEVELOPMENT.adoc",
+      "target": "scripts/README.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 47,
+      "source": "DEVELOPMENT.adoc",
+      "target": "documentation/ADR/ADR-022-build-packaging.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 23,
+      "source": "README.asciidoc",
+      "target": "documentation/includes/include-formatting-book-header.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:github-env"
+      ],
+      "kind": "include",
+      "line": 32,
+      "source": "README.asciidoc",
+      "target": "documentation/includes/include-formatting-content-html-pdf.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 145,
+      "source": "README.asciidoc",
+      "target": "documentation/README.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 146,
+      "source": "README.asciidoc",
+      "target": "docker/README.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 147,
+      "source": "README.asciidoc",
+      "target": "scripts/README.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 148,
+      "source": "README.asciidoc",
+      "target": "cli/README.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 149,
+      "source": "README.asciidoc",
+      "target": "DEVELOPMENT.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 151,
+      "source": "README.asciidoc",
+      "target": "CLEAN_ROOM.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 155,
+      "source": "README.asciidoc",
+      "target": "documentation/includes/include-glossary.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 158,
+      "source": "README.asciidoc",
+      "target": "documentation/includes/include-license.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:github-env"
+      ],
+      "kind": "image",
+      "line": 27,
+      "source": "README.asciidoc",
+      "target": "documentation/includes/laser-warning.svg"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 120,
+      "source": "README.asciidoc",
+      "target": "documentation/images/arch-ctx.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 123,
+      "source": "README.asciidoc",
+      "target": "documentation/images/arch-cmp.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 126,
+      "source": "README.asciidoc",
+      "target": "documentation/images/biz-wfl-job.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 129,
+      "source": "README.asciidoc",
+      "target": "documentation/images/arch-dep.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 132,
+      "source": "README.asciidoc",
+      "target": "documentation/images/arch-dec.png"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 53,
+      "source": "cli/README.adoc",
+      "target": "documentation/nfc-cards.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 53,
+      "source": "cli/README.adoc",
+      "target": "docker/docker-wainlux-rs/docker/app/api.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 53,
+      "source": "cli/README.adoc",
+      "target": "LICENSE"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 66,
+      "source": "docker/IMAGES.adoc",
+      "target": "documentation/images/doc-container-promotion.png"
+    },
+    {
+      "conditions": [
+        "ifndef:flag-book",
+        "ifndef:single-page"
+      ],
+      "kind": "include",
+      "line": 10,
+      "source": "docker/README.adoc",
+      "target": "documentation/includes/include-standalone-header.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 56,
+      "source": "docker/README.adoc",
+      "target": "docker/docker-asciidoctor/README.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 57,
+      "source": "docker/README.adoc",
+      "target": "docker/docker-audio-analysis/README.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 59,
+      "source": "docker/README.adoc",
+      "target": "docker/docker-wainlux-rs/README.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 60,
+      "source": "docker/README.adoc",
+      "target": "docker/docker-mcp/README.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 61,
+      "source": "docker/README.adoc",
+      "target": "docker/docker-bytefield/README.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 62,
+      "source": "docker/README.adoc",
+      "target": "docker/docker-ghidra-mcp/README.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 63,
+      "source": "docker/README.adoc",
+      "target": "docker/docker-plantuml/README.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 64,
+      "source": "docker/README.adoc",
+      "target": "docker/docker-rust-toolchain/README.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 65,
+      "source": "docker/README.adoc",
+      "target": "docker/docker-trivy/README.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 22,
+      "source": "docker/README.adoc",
+      "target": "docker/IMAGES.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 40,
+      "source": "docker/README.adoc",
+      "target": "documentation/GETTING_STARTED.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 13,
+      "source": "docker/docker-bytefield/README.adoc",
+      "target": "documentation/images"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 8,
+      "source": "docker/docker-wainlux-rs/README.adoc",
+      "target": "docker/docker-wainlux-rs/docker/app/api.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 19,
+      "source": "documentation/ADR/ADR-002-serial-communication.adoc",
+      "target": "documentation/reference-k6_protocol.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 17,
+      "source": "documentation/ADR/ADR-006-clean-room.adoc",
+      "target": "CLEAN_ROOM.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 32,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-002-serial-communication.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 34,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-006-clean-room.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 36,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-007-asciidoc.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 38,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-010-bytefield-diagrams.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 40,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-013-simulator-testing.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 42,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-019-http-review-boundary.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 44,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-021-rust-core.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 46,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-022-build-packaging.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 48,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-025-placement.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 50,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-026-mcp-hub.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 52,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-027-audio-end-detection.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 54,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-028-distributed-audio-analysis.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 56,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-029-container-security.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 58,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-030-image-catalog.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 60,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-031-mcp-job-log-tools.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 62,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-032-run-artifact-retention.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 64,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-033-mandatory-core-optional-peripherals.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 66,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-034-rust-host-health-service.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 68,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-035-spare-graceful-power-policy.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 70,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-036-spare-mqtt-enterprise-plane.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 73,
+      "source": "documentation/ADR/README.adoc",
+      "target": "CLEAN_ROOM.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 74,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-002-serial-communication.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 75,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-006-clean-room.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 76,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-007-asciidoc.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 77,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-010-bytefield-diagrams.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 78,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-013-simulator-testing.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 79,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-019-http-review-boundary.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 80,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-021-rust-core.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 81,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-022-build-packaging.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 82,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-025-placement.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 83,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-026-mcp-hub.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 84,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-027-audio-end-detection.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 85,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-028-distributed-audio-analysis.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 86,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-029-container-security.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 87,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-030-image-catalog.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 88,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-031-mcp-job-log-tools.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 89,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-032-run-artifact-retention.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 90,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-033-mandatory-core-optional-peripherals.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 91,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-034-rust-host-health-service.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 92,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-035-spare-graceful-power-policy.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 93,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-036-spare-mqtt-enterprise-plane.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:flag-book",
+        "ifndef:single-page"
+      ],
+      "kind": "include",
+      "line": 10,
+      "source": "documentation/GETTING_STARTED.adoc",
+      "target": "documentation/includes/include-standalone-header.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 162,
+      "source": "documentation/GETTING_STARTED.adoc",
+      "target": "docker/docker-wainlux-rs/docker/app/api.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 163,
+      "source": "documentation/GETTING_STARTED.adoc",
+      "target": "docker/docker-wainlux-rs/docker/app/src/lib.rs"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 164,
+      "source": "documentation/GETTING_STARTED.adoc",
+      "target": "docker/docker-wainlux-rs/docker/k6/src/device.rs"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 165,
+      "source": "documentation/GETTING_STARTED.adoc",
+      "target": "docker/docker-wainlux-rs/docker/app/src/ui.html"
+    },
+    {
+      "conditions": [
+        "ifndef:flag-book",
+        "ifndef:single-page"
+      ],
+      "kind": "include",
+      "line": 10,
+      "source": "documentation/README.adoc",
+      "target": "documentation/includes/include-standalone-header.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 69,
+      "source": "documentation/README.adoc",
+      "target": "documentation/GETTING_STARTED.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 71,
+      "source": "documentation/README.adoc",
+      "target": "documentation/software-design.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 74,
+      "source": "documentation/README.adoc",
+      "target": "documentation/documentation-map.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 76,
+      "source": "documentation/README.adoc",
+      "target": "documentation/doc-structure.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 79,
+      "source": "documentation/README.adoc",
+      "target": "pi-health/README.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 82,
+      "source": "documentation/README.adoc",
+      "target": "documentation/reference-k6_protocol.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 84,
+      "source": "documentation/README.adoc",
+      "target": "documentation/unverified-protocol-experiments.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 87,
+      "source": "documentation/README.adoc",
+      "target": "documentation/hardware-observations.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 89,
+      "source": "documentation/README.adoc",
+      "target": "documentation/spare-enterprise-context.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 91,
+      "source": "documentation/README.adoc",
+      "target": "documentation/nfc-cards.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 94,
+      "source": "documentation/README.adoc",
+      "target": "documentation/doing-debugging.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 97,
+      "source": "documentation/README.adoc",
+      "target": "documentation/next-steps.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 101,
+      "source": "documentation/README.adoc",
+      "target": "documentation/ADR/README.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 105,
+      "source": "documentation/README.adoc",
+      "target": "documentation/REQ/README.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 109,
+      "source": "documentation/README.adoc",
+      "target": "documentation/images/README.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 28,
+      "source": "documentation/README.adoc",
+      "target": "documentation/images/test-card-placement.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 31,
+      "source": "documentation/README.adoc",
+      "target": "documentation/images/test-card-items.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 34,
+      "source": "documentation/README.adoc",
+      "target": "documentation/images/test-card-guide.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 37,
+      "source": "documentation/README.adoc",
+      "target": "documentation/images/capt-ui-simulator.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 46,
+      "source": "documentation/README.adoc",
+      "target": "documentation/images/arch-ctx.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 49,
+      "source": "documentation/README.adoc",
+      "target": "documentation/images/app-rust.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 52,
+      "source": "documentation/README.adoc",
+      "target": "documentation/images/app-topo.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 55,
+      "source": "documentation/README.adoc",
+      "target": "documentation/images/test-seq-stage.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 58,
+      "source": "documentation/README.adoc",
+      "target": "documentation/images/app-api.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 61,
+      "source": "documentation/README.adoc",
+      "target": "documentation/images/test-seq-audio.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 64,
+      "source": "documentation/README.adoc",
+      "target": "documentation/images/test-audio.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 67,
+      "source": "documentation/README.adoc",
+      "target": "documentation/images/test-seq-ghidra.png"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 21,
+      "source": "documentation/REQ/FR-003-progress-and-timing.adoc",
+      "target": "documentation/doing-debugging.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 21,
+      "source": "documentation/REQ/FR-011-placement.adoc",
+      "target": "documentation/ADR/ADR-025-placement.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 21,
+      "source": "documentation/REQ/FR-016-qr-cards.adoc",
+      "target": "documentation/ADR/ADR-019-http-review-boundary.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 25,
+      "source": "documentation/REQ/FR-017-end-detection.adoc",
+      "target": "documentation/next-steps.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 25,
+      "source": "documentation/REQ/FR-017-end-detection.adoc",
+      "target": "documentation/ADR/ADR-027-audio-end-detection.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 39,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-001-burn-raster-image.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 41,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-002-generate-wifi-qr.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 43,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-003-progress-and-timing.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 45,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-007-emergency-stop.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 47,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-009-calibration-patterns.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 49,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-011-placement.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 51,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-013.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 53,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-015-laser-test-ladder.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 55,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-016-qr-cards.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 57,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-017-end-detection.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 59,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-018-spare-power-event-protection.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 71,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/NFR-005-run-history.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 73,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/NFR-006-optional-peripherals.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 75,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/NFR-007-spare-power-resilience.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 77,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/NFR-008-spare-mqtt-enterprise.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 23,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-001-burn-raster-image.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 24,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-002-generate-wifi-qr.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 25,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-003-progress-and-timing.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 26,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-007-emergency-stop.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 27,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-009-calibration-patterns.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 28,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-011-placement.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 29,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-013.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 30,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-015-laser-test-ladder.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 31,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-016-qr-cards.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 32,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-017-end-detection.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 33,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-018-spare-power-event-protection.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 80,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/NFR-005-run-history.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 81,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/NFR-006-optional-peripherals.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 82,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/NFR-007-spare-power-resilience.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 83,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/NFR-008-spare-mqtt-enterprise.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 35,
+      "source": "documentation/doc-structure.adoc",
+      "target": "documentation/images/doc-structure.png"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 84,
+      "source": "documentation/doing-debugging.adoc",
+      "target": "documentation/ADR/ADR-027-audio-end-detection.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 84,
+      "source": "documentation/doing-debugging.adoc",
+      "target": "documentation/REQ/FR-017-end-detection.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 73,
+      "source": "documentation/hardware-observations.adoc",
+      "target": "documentation/images/test-ladder.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 95,
+      "source": "documentation/hardware-observations.adoc",
+      "target": "documentation/images/test-case-07a-limit-stairs.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 98,
+      "source": "documentation/hardware-observations.adoc",
+      "target": "documentation/images/test-case-07c-seven-squares.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 101,
+      "source": "documentation/hardware-observations.adoc",
+      "target": "documentation/images/test-case-08-blank-rows.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 104,
+      "source": "documentation/hardware-observations.adoc",
+      "target": "documentation/images/test-case-09-corners.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 122,
+      "source": "documentation/hardware-observations.adoc",
+      "target": "docker/docker-wainlux-rs/docker/app/assets/test-patterns/vertical-comparison.svg"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 129,
+      "source": "documentation/hardware-observations.adoc",
+      "target": "documentation/images/test-card-guide.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 136,
+      "source": "documentation/hardware-observations.adoc",
+      "target": "documentation/images/capt-20260127-124112.jpg"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 139,
+      "source": "documentation/hardware-observations.adoc",
+      "target": "documentation/images/capt-20260127-124223.jpg"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 142,
+      "source": "documentation/hardware-observations.adoc",
+      "target": "documentation/images/capt-20260127-124337.jpg"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 145,
+      "source": "documentation/hardware-observations.adoc",
+      "target": "documentation/images/capt-2426611769506763096.jpg"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 58,
+      "source": "documentation/images/README-include.adoc",
+      "target": "documentation/hardware-observations.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 7,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/README-include.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 14,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/arch-cmp.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 19,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/arch-ctx.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 24,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/arch-dec.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 29,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/arch-dep.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 36,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/app-api.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 41,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/app-rust.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 46,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/app-topo.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 53,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/biz-wfl-job.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 60,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/test-analysis-timeline.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 65,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/test-audio.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 70,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/test-card-guide.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 75,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/test-card-items.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 80,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/test-card-placement.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 85,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/test-case-07a-limit-stairs.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 90,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/test-case-07c-seven-squares.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 95,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/test-case-08-blank-rows.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 100,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/test-case-09-corners.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 105,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/test-ladder.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 110,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/test-power-sweep.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 115,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/test-recovery.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 120,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/test-seq-audio.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 125,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/test-seq-ghidra.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 130,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/test-seq-stage.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 137,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/prot-rx-08-error.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 142,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/prot-rx-09-ack.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 147,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/prot-rx-heartbeat.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 152,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/prot-rx-status.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 157,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/prot-rx-version.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 162,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/prot-tx-0a-connect.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 167,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/prot-tx-16-stop.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 172,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/prot-tx-17-home.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 177,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/prot-tx-20-bounds.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 182,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/prot-tx-21-framing.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 187,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/prot-tx-22-data.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 192,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/prot-tx-23-job-header.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 197,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/prot-tx-24-init.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 202,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/prot-tx-ff-version.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 209,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/hw-cyd-28-tft.jpg"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 214,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/hw-nfc-reader-hw147-back.jpg"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 219,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/hw-nfc-reader-hw147-front.jpg"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 226,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/capt-20260127-124112.jpg"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 231,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/capt-20260127-124223.jpg"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 236,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/capt-20260127-124337.jpg"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 241,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/capt-2426611769506763096.jpg"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 246,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/capt-recovery-qr.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 251,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/capt-ui-simulator.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 258,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/doc-container-promotion.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 263,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/doc-docker-dir-structure.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 268,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/doc-hierarchy.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 273,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/doc-structure.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 280,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/laser-symbol.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 285,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/spare-power-bpmn.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 290,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/spare-power-sequence.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 295,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/spare-power-state.png"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 2,
+      "source": "documentation/images/app-api.plantuml",
+      "target": "documentation/images/style-plantuml.puml"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 2,
+      "source": "documentation/images/app-rust.plantuml",
+      "target": "documentation/images/style-plantuml.puml"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 2,
+      "source": "documentation/images/app-topo.plantuml",
+      "target": "documentation/images/style-plantuml.puml"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 2,
+      "source": "documentation/images/arch-cmp.plantuml",
+      "target": "documentation/images/style-plantuml.puml"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 2,
+      "source": "documentation/images/arch-ctx.plantuml",
+      "target": "documentation/images/style-plantuml.puml"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 2,
+      "source": "documentation/images/arch-dec.plantuml",
+      "target": "documentation/images/style-plantuml.puml"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 2,
+      "source": "documentation/images/arch-dep.plantuml",
+      "target": "documentation/images/style-plantuml.puml"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 2,
+      "source": "documentation/images/biz-wfl-job.plantuml",
+      "target": "documentation/images/style-plantuml.puml"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 2,
+      "source": "documentation/images/doc-container-promotion.plantuml",
+      "target": "documentation/images/style-plantuml.puml"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 2,
+      "source": "documentation/images/doc-docker-dir-structure.plantuml",
+      "target": "documentation/images/style-plantuml.puml"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 2,
+      "source": "documentation/images/doc-hierarchy.plantuml",
+      "target": "documentation/images/style-plantuml.puml"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 2,
+      "source": "documentation/images/doc-structure.plantuml",
+      "target": "documentation/images/style-plantuml.puml"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 2,
+      "source": "documentation/images/spare-power-bpmn.plantuml",
+      "target": "documentation/images/style-plantuml.puml"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 2,
+      "source": "documentation/images/spare-power-sequence.plantuml",
+      "target": "documentation/images/style-plantuml.puml"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 2,
+      "source": "documentation/images/spare-power-state.plantuml",
+      "target": "documentation/images/style-plantuml.puml"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 2,
+      "source": "documentation/images/test-audio.plantuml",
+      "target": "documentation/images/style-plantuml.puml"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 2,
+      "source": "documentation/images/test-recovery.plantuml",
+      "target": "documentation/images/style-plantuml.puml"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 2,
+      "source": "documentation/images/test-seq-audio.plantuml",
+      "target": "documentation/images/style-plantuml.puml"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 2,
+      "source": "documentation/images/test-seq-ghidra.plantuml",
+      "target": "documentation/images/style-plantuml.puml"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 2,
+      "source": "documentation/images/test-seq-stage.plantuml",
+      "target": "documentation/images/style-plantuml.puml"
+    },
+    {
+      "conditions": [
+        "ifdef:backend-html5"
+      ],
+      "kind": "image",
+      "line": 6,
+      "source": "documentation/includes/include-formatting-content-html-pdf.adoc",
+      "target": "documentation/includes/laser-warning.svg"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 11,
+      "source": "documentation/includes/include-license.adoc",
+      "target": "LICENSE"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 30,
+      "source": "documentation/includes/include-license.adoc",
+      "target": "CLEAN_ROOM.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 51,
+      "source": "documentation/next-steps.adoc",
+      "target": "documentation/images/hw-nfc-reader-hw147-front.jpg"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 54,
+      "source": "documentation/next-steps.adoc",
+      "target": "documentation/images/hw-nfc-reader-hw147-back.jpg"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 63,
+      "source": "documentation/next-steps.adoc",
+      "target": "documentation/images/hw-cyd-28-tft.jpg"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 108,
+      "source": "documentation/next-steps.adoc",
+      "target": "documentation/images/laser-symbol.svg"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 135,
+      "source": "documentation/next-steps.adoc",
+      "target": "documentation/images/test-power-sweep.png"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 150,
+      "source": "documentation/next-steps.adoc",
+      "target": "documentation/unverified-protocol-experiments.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "markdown",
+      "line": 10,
+      "source": "documentation/next-steps.adoc",
+      "target": "docker/docker-wainlux-rs/docker/app/api.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "markdown",
+      "line": 10,
+      "source": "documentation/next-steps.adoc",
+      "target": "documentation/nfc-cards.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "markdown",
+      "line": 10,
+      "source": "documentation/next-steps.adoc",
+      "target": "cli/README.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 32,
+      "source": "documentation/nfc-cards.adoc",
+      "target": "documentation/images/capt-recovery-qr.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 185,
+      "source": "documentation/nfc-cards.adoc",
+      "target": "documentation/images/test-recovery.png"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 16,
+      "source": "documentation/nfc-cards.adoc",
+      "target": "cli/README.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 16,
+      "source": "documentation/nfc-cards.adoc",
+      "target": "LICENSE"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 191,
+      "source": "documentation/nfc-cards.adoc",
+      "target": "documentation/images/test-recovery.plantuml"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 62,
+      "source": "documentation/reference-k6_protocol.adoc",
+      "target": "documentation/images/prot-tx-23-job-header.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 91,
+      "source": "documentation/reference-k6_protocol.adoc",
+      "target": "documentation/images/prot-tx-22-data.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 102,
+      "source": "documentation/reference-k6_protocol.adoc",
+      "target": "documentation/images/prot-tx-0a-connect.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 105,
+      "source": "documentation/reference-k6_protocol.adoc",
+      "target": "documentation/images/prot-tx-17-home.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 108,
+      "source": "documentation/reference-k6_protocol.adoc",
+      "target": "documentation/images/prot-tx-20-bounds.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 111,
+      "source": "documentation/reference-k6_protocol.adoc",
+      "target": "documentation/images/prot-tx-21-framing.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 114,
+      "source": "documentation/reference-k6_protocol.adoc",
+      "target": "documentation/images/prot-tx-16-stop.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 117,
+      "source": "documentation/reference-k6_protocol.adoc",
+      "target": "documentation/images/prot-tx-24-init.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 120,
+      "source": "documentation/reference-k6_protocol.adoc",
+      "target": "documentation/images/prot-rx-09-ack.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 122,
+      "source": "documentation/reference-k6_protocol.adoc",
+      "target": "documentation/images/prot-rx-08-error.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 125,
+      "source": "documentation/reference-k6_protocol.adoc",
+      "target": "documentation/images/prot-rx-heartbeat.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 127,
+      "source": "documentation/reference-k6_protocol.adoc",
+      "target": "documentation/images/prot-rx-status.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 130,
+      "source": "documentation/reference-k6_protocol.adoc",
+      "target": "documentation/images/prot-tx-ff-version.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 132,
+      "source": "documentation/reference-k6_protocol.adoc",
+      "target": "documentation/images/prot-rx-version.png"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 143,
+      "source": "documentation/reference-k6_protocol.adoc",
+      "target": "documentation/hardware-observations.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 134,
+      "source": "pi-health/README.adoc",
+      "target": "documentation/GETTING_STARTED.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:flag-book",
+        "ifndef:single-page"
+      ],
+      "kind": "include",
+      "line": 10,
+      "source": "scripts/README.adoc",
+      "target": "documentation/includes/include-standalone-header.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 56,
+      "source": "scripts/README.adoc",
+      "target": "documentation/includes/include-steamdeck-flatpack-warning.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 52,
+      "source": "scripts/README.adoc",
+      "target": "documentation/GETTING_STARTED.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 52,
+      "source": "scripts/README.adoc",
+      "target": "documentation/doing-debugging.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 59,
+      "source": "scripts/README.adoc",
+      "target": "documentation/includes/include-steamdeck-flatpack-warning.adoc"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/app-api.plantuml",
+      "target": "documentation/images/app-api.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/app-api.plantuml",
+      "target": "documentation/images/app-api.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/app-rust.plantuml",
+      "target": "documentation/images/app-rust.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/app-rust.plantuml",
+      "target": "documentation/images/app-rust.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/app-topo.plantuml",
+      "target": "documentation/images/app-topo.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/app-topo.plantuml",
+      "target": "documentation/images/app-topo.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/arch-cmp.plantuml",
+      "target": "documentation/images/arch-cmp.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/arch-cmp.plantuml",
+      "target": "documentation/images/arch-cmp.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/arch-ctx.plantuml",
+      "target": "documentation/images/arch-ctx.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/arch-ctx.plantuml",
+      "target": "documentation/images/arch-ctx.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/arch-dec.plantuml",
+      "target": "documentation/images/arch-dec.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/arch-dec.plantuml",
+      "target": "documentation/images/arch-dec.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/arch-dep.plantuml",
+      "target": "documentation/images/arch-dep.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/arch-dep.plantuml",
+      "target": "documentation/images/arch-dep.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/biz-wfl-job.plantuml",
+      "target": "documentation/images/biz-wfl-job.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/biz-wfl-job.plantuml",
+      "target": "documentation/images/biz-wfl-job.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/doc-container-promotion.plantuml",
+      "target": "documentation/images/doc-container-promotion.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/doc-container-promotion.plantuml",
+      "target": "documentation/images/doc-container-promotion.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/doc-docker-dir-structure.plantuml",
+      "target": "documentation/images/doc-docker-dir-structure.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/doc-docker-dir-structure.plantuml",
+      "target": "documentation/images/doc-docker-dir-structure.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/doc-hierarchy.plantuml",
+      "target": "documentation/images/doc-hierarchy.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/doc-hierarchy.plantuml",
+      "target": "documentation/images/doc-hierarchy.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/doc-structure.plantuml",
+      "target": "documentation/images/doc-structure.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/doc-structure.plantuml",
+      "target": "documentation/images/doc-structure.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-rx-08-error.edn",
+      "target": "documentation/images/prot-rx-08-error.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-rx-08-error.edn",
+      "target": "documentation/images/prot-rx-08-error.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-rx-09-ack.edn",
+      "target": "documentation/images/prot-rx-09-ack.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-rx-09-ack.edn",
+      "target": "documentation/images/prot-rx-09-ack.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-rx-heartbeat.edn",
+      "target": "documentation/images/prot-rx-heartbeat.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-rx-heartbeat.edn",
+      "target": "documentation/images/prot-rx-heartbeat.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-rx-status.edn",
+      "target": "documentation/images/prot-rx-status.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-rx-status.edn",
+      "target": "documentation/images/prot-rx-status.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-rx-version.edn",
+      "target": "documentation/images/prot-rx-version.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-rx-version.edn",
+      "target": "documentation/images/prot-rx-version.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-tx-0a-connect.edn",
+      "target": "documentation/images/prot-tx-0a-connect.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-tx-0a-connect.edn",
+      "target": "documentation/images/prot-tx-0a-connect.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-tx-16-stop.edn",
+      "target": "documentation/images/prot-tx-16-stop.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-tx-16-stop.edn",
+      "target": "documentation/images/prot-tx-16-stop.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-tx-17-home.edn",
+      "target": "documentation/images/prot-tx-17-home.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-tx-17-home.edn",
+      "target": "documentation/images/prot-tx-17-home.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-tx-20-bounds.edn",
+      "target": "documentation/images/prot-tx-20-bounds.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-tx-20-bounds.edn",
+      "target": "documentation/images/prot-tx-20-bounds.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-tx-21-framing.edn",
+      "target": "documentation/images/prot-tx-21-framing.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-tx-21-framing.edn",
+      "target": "documentation/images/prot-tx-21-framing.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-tx-22-data.edn",
+      "target": "documentation/images/prot-tx-22-data.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-tx-22-data.edn",
+      "target": "documentation/images/prot-tx-22-data.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-tx-23-job-header.edn",
+      "target": "documentation/images/prot-tx-23-job-header.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-tx-23-job-header.edn",
+      "target": "documentation/images/prot-tx-23-job-header.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-tx-24-init.edn",
+      "target": "documentation/images/prot-tx-24-init.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-tx-24-init.edn",
+      "target": "documentation/images/prot-tx-24-init.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-tx-ff-version.edn",
+      "target": "documentation/images/prot-tx-ff-version.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/prot-tx-ff-version.edn",
+      "target": "documentation/images/prot-tx-ff-version.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/spare-power-bpmn.plantuml",
+      "target": "documentation/images/spare-power-bpmn.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/spare-power-bpmn.plantuml",
+      "target": "documentation/images/spare-power-bpmn.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/spare-power-sequence.plantuml",
+      "target": "documentation/images/spare-power-sequence.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/spare-power-sequence.plantuml",
+      "target": "documentation/images/spare-power-sequence.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/spare-power-state.plantuml",
+      "target": "documentation/images/spare-power-state.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/spare-power-state.plantuml",
+      "target": "documentation/images/spare-power-state.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/test-audio.plantuml",
+      "target": "documentation/images/test-audio.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/test-audio.plantuml",
+      "target": "documentation/images/test-audio.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/test-recovery.plantuml",
+      "target": "documentation/images/test-recovery.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/test-recovery.plantuml",
+      "target": "documentation/images/test-recovery.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/test-seq-audio.plantuml",
+      "target": "documentation/images/test-seq-audio.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/test-seq-audio.plantuml",
+      "target": "documentation/images/test-seq-audio.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/test-seq-ghidra.plantuml",
+      "target": "documentation/images/test-seq-ghidra.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/test-seq-ghidra.plantuml",
+      "target": "documentation/images/test-seq-ghidra.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/test-seq-stage.plantuml",
+      "target": "documentation/images/test-seq-stage.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/test-seq-stage.plantuml",
+      "target": "documentation/images/test-seq-stage.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/app-api.svg",
+      "target": "documentation/images/app-api.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/app-rust.svg",
+      "target": "documentation/images/app-rust.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/app-topo.svg",
+      "target": "documentation/images/app-topo.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/arch-cmp.svg",
+      "target": "documentation/images/arch-cmp.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/arch-ctx.svg",
+      "target": "documentation/images/arch-ctx.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/arch-dec.svg",
+      "target": "documentation/images/arch-dec.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/arch-dep.svg",
+      "target": "documentation/images/arch-dep.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/biz-wfl-job.svg",
+      "target": "documentation/images/biz-wfl-job.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/doc-container-promotion.svg",
+      "target": "documentation/images/doc-container-promotion.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/doc-docker-dir-structure.svg",
+      "target": "documentation/images/doc-docker-dir-structure.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/doc-hierarchy.svg",
+      "target": "documentation/images/doc-hierarchy.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/doc-structure.svg",
+      "target": "documentation/images/doc-structure.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/laser-symbol.svg",
+      "target": "documentation/images/laser-symbol.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/prot-rx-08-error.svg",
+      "target": "documentation/images/prot-rx-08-error.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/prot-rx-09-ack.svg",
+      "target": "documentation/images/prot-rx-09-ack.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/prot-rx-heartbeat.svg",
+      "target": "documentation/images/prot-rx-heartbeat.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/prot-rx-status.svg",
+      "target": "documentation/images/prot-rx-status.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/prot-rx-version.svg",
+      "target": "documentation/images/prot-rx-version.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/prot-tx-0a-connect.svg",
+      "target": "documentation/images/prot-tx-0a-connect.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/prot-tx-16-stop.svg",
+      "target": "documentation/images/prot-tx-16-stop.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/prot-tx-17-home.svg",
+      "target": "documentation/images/prot-tx-17-home.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/prot-tx-20-bounds.svg",
+      "target": "documentation/images/prot-tx-20-bounds.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/prot-tx-21-framing.svg",
+      "target": "documentation/images/prot-tx-21-framing.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/prot-tx-22-data.svg",
+      "target": "documentation/images/prot-tx-22-data.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/prot-tx-23-job-header.svg",
+      "target": "documentation/images/prot-tx-23-job-header.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/prot-tx-24-init.svg",
+      "target": "documentation/images/prot-tx-24-init.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/prot-tx-ff-version.svg",
+      "target": "documentation/images/prot-tx-ff-version.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/spare-power-bpmn.svg",
+      "target": "documentation/images/spare-power-bpmn.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/spare-power-sequence.svg",
+      "target": "documentation/images/spare-power-sequence.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/spare-power-state.svg",
+      "target": "documentation/images/spare-power-state.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/test-analysis-timeline.svg",
+      "target": "documentation/images/test-analysis-timeline.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/test-audio.svg",
+      "target": "documentation/images/test-audio.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/test-card-guide.svg",
+      "target": "documentation/images/test-card-guide.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/test-card-items.svg",
+      "target": "documentation/images/test-card-items.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/test-card-placement.svg",
+      "target": "documentation/images/test-card-placement.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/test-case-07a-limit-stairs.svg",
+      "target": "documentation/images/test-case-07a-limit-stairs.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/test-case-07c-seven-squares.svg",
+      "target": "documentation/images/test-case-07c-seven-squares.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/test-case-08-blank-rows.svg",
+      "target": "documentation/images/test-case-08-blank-rows.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/test-case-09-corners.svg",
+      "target": "documentation/images/test-case-09-corners.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/test-ladder.svg",
+      "target": "documentation/images/test-ladder.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/test-power-sweep.svg",
+      "target": "documentation/images/test-power-sweep.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/test-recovery.svg",
+      "target": "documentation/images/test-recovery.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/test-seq-audio.svg",
+      "target": "documentation/images/test-seq-audio.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/test-seq-ghidra.svg",
+      "target": "documentation/images/test-seq-ghidra.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
+      "source": "documentation/images/test-seq-stage.svg",
+      "target": "documentation/images/test-seq-stage.png"
+    }
+  ],
+  "entrypoints": [
+    "README.asciidoc"
+  ],
+  "include_cycles": [],
+  "missing_targets": [],
+  "multiple_include_paths": [],
+  "node_count": 216,
+  "nodes": [
+    "CLEAN_ROOM.adoc",
+    "DEVELOPMENT.adoc",
+    "LICENSE",
+    "README.asciidoc",
+    "cli/README.adoc",
+    "docker/IMAGES.adoc",
+    "docker/README.adoc",
+    "docker/docker-asciidoctor/README.adoc",
+    "docker/docker-audio-analysis/README.adoc",
+    "docker/docker-bytefield/README.adoc",
+    "docker/docker-ghidra-mcp/README.adoc",
+    "docker/docker-mcp/README.adoc",
+    "docker/docker-plantuml/README.adoc",
+    "docker/docker-rust-toolchain/README.adoc",
+    "docker/docker-trivy/README.adoc",
+    "docker/docker-wainlux-rs/README.adoc",
+    "docker/docker-wainlux-rs/docker/app/api.adoc",
+    "docker/docker-wainlux-rs/docker/app/assets/test-patterns/vertical-comparison.svg",
+    "docker/docker-wainlux-rs/docker/app/src/lib.rs",
+    "docker/docker-wainlux-rs/docker/app/src/ui.html",
+    "docker/docker-wainlux-rs/docker/k6/src/device.rs",
+    "documentation/ADR/ADR-002-serial-communication.adoc",
+    "documentation/ADR/ADR-006-clean-room.adoc",
+    "documentation/ADR/ADR-007-asciidoc.adoc",
+    "documentation/ADR/ADR-010-bytefield-diagrams.adoc",
+    "documentation/ADR/ADR-013-simulator-testing.adoc",
+    "documentation/ADR/ADR-019-http-review-boundary.adoc",
+    "documentation/ADR/ADR-021-rust-core.adoc",
+    "documentation/ADR/ADR-022-build-packaging.adoc",
+    "documentation/ADR/ADR-025-placement.adoc",
+    "documentation/ADR/ADR-026-mcp-hub.adoc",
+    "documentation/ADR/ADR-027-audio-end-detection.adoc",
+    "documentation/ADR/ADR-028-distributed-audio-analysis.adoc",
+    "documentation/ADR/ADR-029-container-security.adoc",
+    "documentation/ADR/ADR-030-image-catalog.adoc",
+    "documentation/ADR/ADR-031-mcp-job-log-tools.adoc",
+    "documentation/ADR/ADR-032-run-artifact-retention.adoc",
+    "documentation/ADR/ADR-033-mandatory-core-optional-peripherals.adoc",
+    "documentation/ADR/ADR-034-rust-host-health-service.adoc",
+    "documentation/ADR/ADR-035-spare-graceful-power-policy.adoc",
+    "documentation/ADR/ADR-036-spare-mqtt-enterprise-plane.adoc",
+    "documentation/ADR/README.adoc",
+    "documentation/GETTING_STARTED.adoc",
+    "documentation/README.adoc",
+    "documentation/REQ/FR-001-burn-raster-image.adoc",
+    "documentation/REQ/FR-002-generate-wifi-qr.adoc",
+    "documentation/REQ/FR-003-progress-and-timing.adoc",
+    "documentation/REQ/FR-007-emergency-stop.adoc",
+    "documentation/REQ/FR-009-calibration-patterns.adoc",
+    "documentation/REQ/FR-011-placement.adoc",
+    "documentation/REQ/FR-013.adoc",
+    "documentation/REQ/FR-015-laser-test-ladder.adoc",
+    "documentation/REQ/FR-016-qr-cards.adoc",
+    "documentation/REQ/FR-017-end-detection.adoc",
+    "documentation/REQ/FR-018-spare-power-event-protection.adoc",
+    "documentation/REQ/NFR-005-run-history.adoc",
+    "documentation/REQ/NFR-006-optional-peripherals.adoc",
+    "documentation/REQ/NFR-007-spare-power-resilience.adoc",
+    "documentation/REQ/NFR-008-spare-mqtt-enterprise.adoc",
+    "documentation/REQ/README.adoc",
+    "documentation/doc-structure.adoc",
+    "documentation/documentation-map.adoc",
+    "documentation/doing-debugging.adoc",
+    "documentation/hardware-observations.adoc",
+    "documentation/images",
+    "documentation/images/README-include.adoc",
+    "documentation/images/README.adoc",
+    "documentation/images/app-api.plantuml",
+    "documentation/images/app-api.png",
+    "documentation/images/app-api.svg",
+    "documentation/images/app-rust.plantuml",
+    "documentation/images/app-rust.png",
+    "documentation/images/app-rust.svg",
+    "documentation/images/app-topo.plantuml",
+    "documentation/images/app-topo.png",
+    "documentation/images/app-topo.svg",
+    "documentation/images/arch-cmp.plantuml",
+    "documentation/images/arch-cmp.png",
+    "documentation/images/arch-cmp.svg",
+    "documentation/images/arch-ctx.plantuml",
+    "documentation/images/arch-ctx.png",
+    "documentation/images/arch-ctx.svg",
+    "documentation/images/arch-dec.plantuml",
+    "documentation/images/arch-dec.png",
+    "documentation/images/arch-dec.svg",
+    "documentation/images/arch-dep.plantuml",
+    "documentation/images/arch-dep.png",
+    "documentation/images/arch-dep.svg",
+    "documentation/images/biz-wfl-job.plantuml",
+    "documentation/images/biz-wfl-job.png",
+    "documentation/images/biz-wfl-job.svg",
+    "documentation/images/capt-20260127-124112.jpg",
+    "documentation/images/capt-20260127-124223.jpg",
+    "documentation/images/capt-20260127-124337.jpg",
+    "documentation/images/capt-2426611769506763096.jpg",
+    "documentation/images/capt-recovery-qr.png",
+    "documentation/images/capt-ui-simulator.png",
+    "documentation/images/doc-container-promotion.plantuml",
+    "documentation/images/doc-container-promotion.png",
+    "documentation/images/doc-container-promotion.svg",
+    "documentation/images/doc-docker-dir-structure.plantuml",
+    "documentation/images/doc-docker-dir-structure.png",
+    "documentation/images/doc-docker-dir-structure.svg",
+    "documentation/images/doc-hierarchy.plantuml",
+    "documentation/images/doc-hierarchy.png",
+    "documentation/images/doc-hierarchy.svg",
+    "documentation/images/doc-structure.plantuml",
+    "documentation/images/doc-structure.png",
+    "documentation/images/doc-structure.svg",
+    "documentation/images/hw-cyd-28-tft.jpg",
+    "documentation/images/hw-nfc-reader-hw147-back.jpg",
+    "documentation/images/hw-nfc-reader-hw147-front.jpg",
+    "documentation/images/laser-symbol.png",
+    "documentation/images/laser-symbol.svg",
+    "documentation/images/prot-rx-08-error.edn",
+    "documentation/images/prot-rx-08-error.png",
+    "documentation/images/prot-rx-08-error.svg",
+    "documentation/images/prot-rx-09-ack.edn",
+    "documentation/images/prot-rx-09-ack.png",
+    "documentation/images/prot-rx-09-ack.svg",
+    "documentation/images/prot-rx-heartbeat.edn",
+    "documentation/images/prot-rx-heartbeat.png",
+    "documentation/images/prot-rx-heartbeat.svg",
+    "documentation/images/prot-rx-status.edn",
+    "documentation/images/prot-rx-status.png",
+    "documentation/images/prot-rx-status.svg",
+    "documentation/images/prot-rx-version.edn",
+    "documentation/images/prot-rx-version.png",
+    "documentation/images/prot-rx-version.svg",
+    "documentation/images/prot-tx-0a-connect.edn",
+    "documentation/images/prot-tx-0a-connect.png",
+    "documentation/images/prot-tx-0a-connect.svg",
+    "documentation/images/prot-tx-16-stop.edn",
+    "documentation/images/prot-tx-16-stop.png",
+    "documentation/images/prot-tx-16-stop.svg",
+    "documentation/images/prot-tx-17-home.edn",
+    "documentation/images/prot-tx-17-home.png",
+    "documentation/images/prot-tx-17-home.svg",
+    "documentation/images/prot-tx-20-bounds.edn",
+    "documentation/images/prot-tx-20-bounds.png",
+    "documentation/images/prot-tx-20-bounds.svg",
+    "documentation/images/prot-tx-21-framing.edn",
+    "documentation/images/prot-tx-21-framing.png",
+    "documentation/images/prot-tx-21-framing.svg",
+    "documentation/images/prot-tx-22-data.edn",
+    "documentation/images/prot-tx-22-data.png",
+    "documentation/images/prot-tx-22-data.svg",
+    "documentation/images/prot-tx-23-job-header.edn",
+    "documentation/images/prot-tx-23-job-header.png",
+    "documentation/images/prot-tx-23-job-header.svg",
+    "documentation/images/prot-tx-24-init.edn",
+    "documentation/images/prot-tx-24-init.png",
+    "documentation/images/prot-tx-24-init.svg",
+    "documentation/images/prot-tx-ff-version.edn",
+    "documentation/images/prot-tx-ff-version.png",
+    "documentation/images/prot-tx-ff-version.svg",
+    "documentation/images/spare-power-bpmn.plantuml",
+    "documentation/images/spare-power-bpmn.png",
+    "documentation/images/spare-power-bpmn.svg",
+    "documentation/images/spare-power-sequence.plantuml",
+    "documentation/images/spare-power-sequence.png",
+    "documentation/images/spare-power-sequence.svg",
+    "documentation/images/spare-power-state.plantuml",
+    "documentation/images/spare-power-state.png",
+    "documentation/images/spare-power-state.svg",
+    "documentation/images/style-plantuml.puml",
+    "documentation/images/test-analysis-timeline.png",
+    "documentation/images/test-analysis-timeline.svg",
+    "documentation/images/test-audio.plantuml",
+    "documentation/images/test-audio.png",
+    "documentation/images/test-audio.svg",
+    "documentation/images/test-card-guide.png",
+    "documentation/images/test-card-guide.svg",
+    "documentation/images/test-card-items.png",
+    "documentation/images/test-card-items.svg",
+    "documentation/images/test-card-placement.png",
+    "documentation/images/test-card-placement.svg",
+    "documentation/images/test-case-07a-limit-stairs.png",
+    "documentation/images/test-case-07a-limit-stairs.svg",
+    "documentation/images/test-case-07c-seven-squares.png",
+    "documentation/images/test-case-07c-seven-squares.svg",
+    "documentation/images/test-case-08-blank-rows.png",
+    "documentation/images/test-case-08-blank-rows.svg",
+    "documentation/images/test-case-09-corners.png",
+    "documentation/images/test-case-09-corners.svg",
+    "documentation/images/test-ladder.png",
+    "documentation/images/test-ladder.svg",
+    "documentation/images/test-power-sweep.png",
+    "documentation/images/test-power-sweep.svg",
+    "documentation/images/test-recovery.plantuml",
+    "documentation/images/test-recovery.png",
+    "documentation/images/test-recovery.svg",
+    "documentation/images/test-seq-audio.plantuml",
+    "documentation/images/test-seq-audio.png",
+    "documentation/images/test-seq-audio.svg",
+    "documentation/images/test-seq-ghidra.plantuml",
+    "documentation/images/test-seq-ghidra.png",
+    "documentation/images/test-seq-ghidra.svg",
+    "documentation/images/test-seq-stage.plantuml",
+    "documentation/images/test-seq-stage.png",
+    "documentation/images/test-seq-stage.svg",
+    "documentation/includes/include-formatting-book-header.adoc",
+    "documentation/includes/include-formatting-content-html-pdf.adoc",
+    "documentation/includes/include-glossary.adoc",
+    "documentation/includes/include-license.adoc",
+    "documentation/includes/include-standalone-header.adoc",
+    "documentation/includes/include-steamdeck-flatpack-warning.adoc",
+    "documentation/includes/laser-warning.svg",
+    "documentation/next-steps.adoc",
+    "documentation/nfc-cards.adoc",
+    "documentation/reference-k6_protocol.adoc",
+    "documentation/software-design.adoc",
+    "documentation/spare-enterprise-context.adoc",
+    "documentation/unverified-protocol-experiments.adoc",
+    "pi-health/README.adoc",
+    "scripts/README.adoc"
+  ],
+  "normative_reference_cycles": [],
+  "reverse_level_references": []
+}

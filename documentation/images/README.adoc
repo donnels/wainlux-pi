@@ -266,3 +266,30 @@ image::doc-docker-dir-structure.png[Docker file hierarchy,align=center,width=80%
 
 .Documentation include hierarchy
 image::doc-hierarchy.png[Documentation include hierarchy,align=center,width=80%]
+[[image-doc-structure]]
+=== Documentation dependency graph
+
+.Documentation dependency graph
+image::doc-structure.png[Documentation dependency graph,align=center,width=80%]
+== Other
+
+[[image-laser-symbol]]
+=== Laser symbol
+
+.Laser symbol
+image::laser-symbol.png[Laser symbol,align=center,width=80%]
+[[image-spare-power-bpmn]]
+=== SPARE: BPMN-style power event and continuity process
+
+.SPARE: BPMN-style power event and continuity process
+image::spare-power-bpmn.png[SPARE: BPMN-style power event and continuity process,align=center,width=80%]
+[[image-spare-power-sequence]]
+=== SPARE: graceful power-loss sequence
+
+.SPARE: graceful power-loss sequence
+image::spare-power-sequence.png[SPARE: graceful power-loss sequence,align=center,width=80%]
+[[image-spare-power-state]]
+=== SPARE: power and shutdown state model
+
+.SPARE: power and shutdown state model
+image::spare-power-state.png[SPARE: power and shutdown state model,align=center,width=80%]

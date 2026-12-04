@@ -6,9 +6,11 @@ ifdef::flag-book[]
 :localdir: ./documentation
 endif::flag-book[]
 ifndef::flag-book[]
+ifndef::single-page[]
 include::includes/include-standalone-header.adoc[]
 :imagesdir: images
 :localdir: .
+endif::single-page[]
 endif::flag-book[]
 
 Quick guide to using this repository.
@@ -25,6 +27,38 @@ docker compose up -d
 ----
 
 Access: `http://<pi-ip>:8081`. The ARM image must already be loaded on the Pi; this compose file does not build it.
+
+The base Compose file is sufficient for the Raspberry Pi service and dynamically exposes the host's `/dev` namespace while restricting character-device access to the configured K6 serial major. The browser UI and API do not require the K6 USB node, HAT, UPS, microphone, speaker or MCP. Missing K6 USB is a degraded but running service.
+
+Startup and the periodic monitor first query firmware VERSION directly. If this K6 firmware is silent at idle, they use its established safe `STOP -> VERSION` flush handshake; no motion, framing or job data is sent. `GET /api/health` and `/api/state` report separate `usb_present` and `laser_detected` states. Simulator mode remains usable; Real mode and physical execution are refused when a configured serial port cannot answer.
+
+The HAT LED distinguishes connectivity from operation: a missing/unresponsive K6 is solid red; an active Real operation blinks red once per second. If the laser disappears while Real mode is selected, SPARE-style application health handling returns the UI switch to Simulator/OFF and never resumes interrupted work.
+
+To add the currently verified optional HAT/audio/power integration, merge the explicit override:
+
+.Start the optional HAT integration
+[source,bash]
+----
+docker compose \
+	-f docker/docker-wainlux-rs/compose.yaml \
+	-f docker/docker-wainlux-rs/compose.optional-hat.yaml \
+	up -d
+----
+
+The HAT override adds cgroup access for its device majors while using the same dynamic `/dev` mount, so it does not require every optional node to exist before Compose starts.
+
+The Pi-host UPS/power capability is independent:
+
+.Attach the optional reusable power-health endpoint
+[source,bash]
+----
+docker compose \
+	-f docker/docker-wainlux-rs/compose.yaml \
+	-f docker/docker-wainlux-rs/compose.optional-power.yaml \
+	up -d
+----
+
+Use either optional override, both overrides, or neither. They do not depend on one another.
 
 When the attached LAFVIN HAT is enabled, the service also renders the current state on its 240 x 280 display. It shows Simulator or Real mode, loaded review data, a pending burn and the operating warning. Browser actions wake the display; automatic API state polling does not. After `HAT_DISPLAY_OFF_SECS` seconds (default 300) without user activity, the backlight turns off. An operating warning forces full brightness. `HAT_DISPLAY=false` disables the display without disabling the laser service. `HAT_DISPLAY_URL` sets the access URL encoded in its QR code. The container maps SPI and GPIO devices for the display; it does not grant access to `/dev/snd`, and the current capture path remains disabled.
 
@@ -61,6 +95,76 @@ It generates and plays a bounded 250 ms, 1 kHz stereo tone. The operator UI's Ma
 `HAT_AUDIO_INPUT` controls the bounded microphone test and `HAT_AUDIO_OUTPUT` controls the speaker test. Output remains `false`. Enabling output exposes the HAT test panel and playback endpoint; input and output remain separate so verified capture does not imply speaker capability. Playback is currently parked for this installation because `aplay` succeeds but the tested onboard output remains silent after the stock route and full published mixer state were tried.
 
 The operator UI and the MCP service expose bounded HAT diagnostic actions for the display, each RGB LED color, microphone input and optional output. The microphone diagnostic shows `SPEAK NOW` for 1.5 seconds before a three-second capture. Each action is refused while a laser attempt is planned, running or awaiting verdict. The Pi audit log/health remains the authoritative service state; diagnostics never open `/dev/ttyUSB0`.
+
+Pi/HAT maintenance tests turn the normal status LED off while the test page is active. Each LED test therefore has an observable start: the selected red, green or blue channel lights for four seconds and returns to off. Pending reviewed/planned laser work outside maintenance blinks green for one second on and one second off. The operator UI shows the expected result and records Pass, Deviation or Fail; its comment clears after submission.
+
+[[spare]]
+For reusable SPARE power health, first ensure the target has working SSH and passwordless sudo:
+
+.Preflight a new Pi
+[source,bash]
+----
+ssh USER@PI-HOST 'uname -m; sudo -n true'
+./scripts/build_spare.sh
+----
+
+Bootstrap a fresh or restored Pi without rebooting it:
+
+.Normalize Pi UART and I2C prerequisites
+[source,bash]
+----
+./scripts/bootstrap_spare_pi.sh USER@PI-HOST
+----
+
+The bootstrap requires SSH and passwordless sudo, installs `curl` and `i2c-tools`, enables I2C and UART, enables the 115200-baud `ttyS0` console, and places the SSH user in the `i2c` group. It deliberately does not reboot, set a hostname, change SSH credentials, discover a UPS, or enable shutdown. Review and reboot the target before relying on boot-time UART/I2C settings.
+
+Then install the read-only observer using a selected profile:
+
+.Install SPARE on a 32-bit or 64-bit Pi
+[source,bash]
+----
+./scripts/install_spare.sh USER@PI-HOST generic
+./scripts/install_spare.sh USER@OTHER-PI-HOST x1202
+----
+
+Preview a deployment without changing the Pi:
+
+.Dry-run and profile-check SPARE installation
+[source,bash]
+----
+./scripts/install_spare.sh --dry-run USER@PI-HOST generic
+./scripts/test_spare_profiles.sh USER@PI-HOST
+----
+
+The dry-run prints target architecture, selected artifact, profile, bind, unit state and every planned change. A real install creates a timestamped backup under `/var/backups/wainlux-spare/`. Restore an installation with:
+
+.Rollback a timestamped SPARE installation
+[source,bash]
+----
+./scripts/rollback_spare.sh USER@PI-HOST /var/backups/wainlux-spare/TIMESTAMP
+----
+
+The installer selects one of two static Rust targets: ARMv6-compatible 32-bit for `armv6l`/`armv7l`/`armhf`, or AArch64 for `aarch64`. It refuses other architectures, missing binaries and a target without passwordless sudo. It retains an existing host configuration. `generic` probes CW2015, MAX17040/X1202 and INA219 independently; `x1202` is a documented board profile and does not enable write operations.
+
+SPARE binds to Docker's bridge address when Docker exists, otherwise loopback. A failed host read returns `available: false`; it never fabricates battery or external-power values. The policy thresholds and autonomous endpoint are owned by ADR-035; the current read-only build records them without actuation. Wainlux-specific consumption is documented in the service/software design, not in the SPARE deployment contract.
+
+MQTT is configured as a future, disabled enterprise plane. The implementation stages and security rules are owned by ADR-036.
+
+Over SSH or an attached serial adapter, the same Pi-local commands work without a browser:
+
+.SPARE from SSH or the serial console
+[source,bash]
+----
+/usr/local/lib/wainlux-pi/spare --config /etc/wainlux-pi/pi-health.toml status
+/usr/local/lib/wainlux-pi/spare --config /etc/wainlux-pi/pi-health.toml capabilities
+journalctl -u wainlux-spare.service -n 50 --no-pager
+----
+
+The serial console is available at 115200 baud when `enable_uart=1`, `console=serial0,115200` and `serial-getty@ttyS0` are active. This is an operator OOB path only with a physical serial adapter; it is not an interface exported by the UPS.
+
+The Machine tests tab separates Laser/K6 tests from Pi/HAT tests. Pi tests follow the same review pattern: select one diagnostic, run it, observe the physical result, then record Pass, Deviation or Fail with a comment. `get_hat_test_feedback` returns these operator results through MCP, alongside the existing laser-run history.
+
+After a microphone diagnostic, the Machine tests panel provides a standard browser audio player for immediate playback of the captured WAV. The service converts the HAT's low-amplitude S32_LE samples into peak-normalized S16_LE PCM, which browsers can decode consistently and operators can hear at normal playback volume. The recording exists only in Pi service memory, expires after 60 seconds and can be discarded immediately with the UI's Discard sample action. It is not added to `/data` or forwarded to the external analyzer.
 
 == For Developers
 
@@ -162,7 +266,7 @@ Replace the example host with the SSH name or IP for the intended Pi, or set `LA
 
 [NOTE]
 ====
-The Pi's configured hostname is `piz-k3`, but it is also reachable via `piz-k6.local` (mDNS) and `piz-k6.fritz.box` (router DNS). YMMV depending on your network setup. SSH config may make one name work while others fail.
+The Pi's persistent hostname file is `piz-k6`; the currently running kernel may continue reporting the previous `piz-k3` until the next reboot. Router DNS, mDNS and an explicit LAN address can differ by network. Never assume the SSH destination: pass an explicit target and verify the idle preflight.
 ====
 
 === Generate Diagrams

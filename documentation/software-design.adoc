@@ -28,6 +28,8 @@ Card and test previews composite the same positioned raster artifacts used by ex
 
 The device worker catches unwinding execution panics, drops uncertain device handles and records failure rather than leaving Running set forever. This does not recover an abort, power loss or hardware fault, and it does not prove physical rest. No software STOP path is a certified emergency stop.
 
+The HTTP service owns a separate K6 health probe because a process restart can occur while USB is absent or the laser rocker switch is off. `/dev` is visible dynamically through the container's bind mount, while device cgroup rules allow only configured serial and optional HAT character majors. The probe checks serial-path presence, opens the port, drains pending input and first sends only VERSION. If the firmware is silent at idle, it uses the established safe `STOP -> VERSION` flush handshake; it sends no framing, motion or job data. Probe status is API-visible and never treats USB presence alone as proof that the laser is ready.
+
 == Make a Change Locally
 
 * A new card type belongs in a use-case TOML file plus synthetic input/API tests. Do not add a renderer to the CLI or browser.
@@ -46,6 +48,8 @@ Run `./scripts/build_laser.sh` and `./scripts/test_docs.sh` from the repository 
 
 == Interfaces Are Clients
 
+The canonical HTTP contract is the app API document, served at `GET /api`. Component decisions such as ADR-021 define ownership; the API document owns externally observable request and response shapes.
+
 The operator UI has four visible phases: Prepare, Review and place, Run, Inspect. Its indicator projects server state; it is not permission to move hardware. Content is primary, while numeric layout/font controls and material/placement settings are disclosures. The exact pixels and full goal remain available without repeating the same preview twice on the main surface.
 
 Review submission sits beside the input form; physical starts sit beside the reviewed output and placement acknowledgement. Guide inspection is explicit: accepting markings never starts the card, and clicking the next start never silently records the previous verdict. Front acceptance and back placement remain separate requirements enforced by the API.
@@ -53,6 +57,20 @@ Review submission sits beside the input form; physical starts sit beside the rev
 Browser, CLI and machine clients use the same review/plan/start/verdict contract. Template fields declare `file_input=true` for editable multiline payloads; the browser renders this capability without knowing whether a field belongs to GitHub or vCard. Local file loading does not submit or start anything, and does not trim the file text. Privacy masks and independently hidden raster content remain presentation controls, not encryption.
 
 STOP bypasses the browser's ordinary busy-action guard. A generation check prevents a pending plan or audio cue from continuing into a later start after STOP. This complements the server cancellation latch; it is not a hardware emergency-stop guarantee. Test both delayed-request paths rather than only testing whether a red button is clickable.
+
+== Wainlux as a SPARE Client
+
+This section is Wainlux-specific integration behavior, not the generic SPARE contract.
+
+On a host that receives a SPARE drain request, the Wainlux application:
+
+* rejects new `/run` requests;
+* invokes its independent STOP handle and cancellation latch;
+* persists the active attempt as interrupted rather than completed;
+* leaves the existing review/start authority unchanged after recovery;
+* never resumes an interrupted physical operation automatically.
+
+The current implementation does not yet consume the drain signal; these are integration requirements for the first SPARE client. STOP remains a software control and is not a certified emergency-stop or physical-rest proof.
 
 Workspace tabs support arrow keys and Home/End. New active phases are brought into view once, not on every poll. Progress stays scoped to the current operation or band, never relabelled as whole-card completion. Options contains appearance and session clearing; machine mode and STOP stay visible. A clear-session command must not be labelled sign-out while authentication does not exist.
 

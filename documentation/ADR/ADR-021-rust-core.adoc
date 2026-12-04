@@ -21,9 +21,3 @@ Active review and attempt state are in process memory and disappear on restart. 
 
 * Protocol and hardware behavior stay in the K6 driver; composition is testable without a laser.
 * There is no job queue, per-client session owner or restart recovery. These are current limits, not promised features.
-ifdef::single-page[]
-* The canonical API contract is included at <<api-contract>> and served at `GET /api`.
-endif::single-page[]
-ifndef::single-page[]
-* The canonical API contract is link:../../docker/docker-wainlux-rs/docker/app/api.adoc[the app API document], also served at `GET /api`.
-endif::single-page[]

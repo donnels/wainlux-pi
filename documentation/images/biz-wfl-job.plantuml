@@ -4,6 +4,24 @@ title Workflow: Card Job Lifecycle
 
 start
 
+if (Commissioning or pre-operation check?) then (yes)
+  :Open Pi / HAT maintenance mode;
+  :Run expected HAT diagnostics\n(display, LED, microphone, power health);
+  :Operator records pass, deviation or fail;
+  if (Acceptable for operation?) then (yes)
+    :Run K6 readiness checks\n(Talk, non-burn checks, pointer when available);
+    :Inspect physical configuration and safety controls;
+    if (New/changed machine setup?) then (yes)
+      :Run the full bounded test ladder;
+      :Use an attended sacrificial short test burn;
+      :Record operator verdicts;
+    endif
+  else (no)
+    :Stop and correct / inspect;
+    stop
+  endif
+endif
+
 :CLI/Browser submits job;
 :Service validates & generates raster;
 :Operator reviews pixels/placement;
@@ -14,6 +32,11 @@ if (Approval?) then (yes)
   :Operator confirms placement;
   :Service sends to K6 via serial;
   :K6 executes burn;
+  note right
+    If power or service is lost,
+    report the interrupted state.
+    Do not automatically resume.
+  end note
   :Operator inspects result;
   :Operator records verdict;
   stop

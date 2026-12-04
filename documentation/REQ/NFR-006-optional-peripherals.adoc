@@ -1,0 +1,19 @@
+= NFR-006: Optional Peripherals and Mandatory Core
+
+== Status
+Accepted.
+
+== Requirement
+Keep the mandatory Pi UI/API/K6 service operable when optional peripherals or integrations are absent or unavailable.
+
+== Acceptance
+
+* The base Compose deployment maps only `/dev/ttyUSB0`; a plain Pi plus K6 can serve the browser UI and API.
+* HAT, UPS, microphone, speaker, camera, helper-client and MCP failures are explicit capability failures and do not prevent mandatory service startup.
+* Optional device mappings and environment settings live in separate Compose overrides or host services.
+* HAT initialization may be configured but unavailable; API capability responses distinguish configured from available and suppress unavailable UI controls.
+* Power-health polling is best-effort and never blocks startup, job planning or operation. Missing battery or mains data is reported as unknown, not inferred.
+* Browser, CLI, NeoCV and other clients use the same HTTP API. MCP is a supported first-class client, but is not required for operation.
+* Loss of power, service or hardware never triggers automatic job resumption.
+
+This requirement implements the ADR-033 mandatory-core decision listed in the ADR index.

@@ -119,6 +119,15 @@ for source in "${PLANTUML_FILES[@]}"; do
 done
 
 echo
+echo "=== Documentation Graph Test ==="
+if /usr/bin/env python3 "${SCRIPT_DIR}/check_documentation_graph.py" --check-generated; then
+  echo "[ PASS ] Documentation graph is acyclic, complete and current"
+else
+  echo "[ FAIL ] Documentation graph check failed"
+  FAILED=$((FAILED + 1))
+fi
+
+echo
 echo "=== Summary ==="
 echo "Total:   ${TOTAL}"
 echo "Passed:  ${PASSED}"

@@ -19,6 +19,22 @@ The recovery archive use case is specific: place MFA recovery data in a QR code 
 . Qualify card stock, inlay position, alignment, engraving durability, QR readability, and NFC read/write after engraving. Do not laser or abrade the antenna or chip.
 . Keep business issuance, authentication for wider deployments, and business-card workflows as later scope. The API and MCP currently assume a trusted local network; do not expose them to untrusted networks.
 
+== SPARE Resilience, Recovery and Backup
+
+. Implement the generic SPARE application-drain contract before enabling shutdown: protected applications expose the states defined in FR-018 and an application-specific safe-stop action.
+. Implement verified board profiles and a separate privileged local actuator. Test dry-run, absent detector, low-voltage, rapid-discharge, missed acknowledgement, power-return race and failed `systemctl poweroff`. No actuator may depend on MQTT or a human login.
+. Implement the configurable transitions owned by ADR-035; use tighter voltage/time limits where a verified board requires them.
+. Exercise injected power events end to end on a sacrificial Pi. Verify application stop, state persistence, normal shutdown, reboot diagnosis and application-owned recovery policy.
+. Define and test backup/restore for this system rather than assuming the image or SD card is the backup:
+** versioned, encrypted export of configuration, materials, templates, tests and approved run metadata;
+** explicit treatment of QR/NFC/recovery payload secrets and operator identities;
+** restore drill to new hardware with checksum, key recovery, dependency verification and validation of restored service state;
+** recovery time objective, recovery point objective and alternate-device procedure for recovery-code issuance;
+** retention, off-site copy, key custody, revocation and documented deletion.
+. Implement the MQTT release stages and security tests defined by ADR-036.
+. Add fleet BCM views showing affected devices, business impact, applications drained, shutdown intent, unexpected disconnect, recovery state and evidence completeness.
+. Keep the LiFePO4wered/Pi investigation as a board-profile item. Verify model/revision, switch semantics, gauge/external-power signals, charge/control pins and graceful cutoff before connecting it to SPARE actuation.
+
 == Optional Private Experiment: Brass-Powder Inlay
 
 This is a tangential idea for private one-off cards. It is not part of the laser/software proof of concept, automated workflow, repeatability target, or industrial finishing. The project does not require manual fill, sanding, or polishing.
@@ -67,7 +83,7 @@ The compatibility guide explicitly lists Zero 2 W, Pi 3 B+, Pi 4 and Pi 5, not t
 
 | RGB LED
 | Three software-controlled color/brightness channels
-| Green idle, amber review, red operating/fault; display remains authoritative
+| Green idle, blinking green review/pending, blinking red for Real operation, solid red for disconnected/stopped/fault; display remains authoritative
 
 | Backlight
 | Software-controlled brightness
@@ -103,7 +119,7 @@ The WM8960 overlay was made persistent and survived a Pi reboot; the named card 
 
 No beep was audible from either physical selector position after the calibrated route or the full published LAFVIN mixer state; only occasional output clicks were observed. This is sufficient to park onboard playback, not to claim a working speaker. The test utility, API, display scene and mixer route remain behind `HAT_AUDIO_OUTPUT=false` for future diagnosis on another speaker, external connector or supported Pi. Audio input remains independently verified.
 
-The active-low RGB LED was verified through a Rust GPIO sequence as red, green, amber (red plus green) and blue. The live service maps Ready to green, Review/Pending to amber, Operating/Stopped/Offline to red, and HAT audio/microphone diagnostics to blue. Display, each LED color, microphone input and optional output are available as bounded tests in the operator UI, HTTP API and MCP. Every diagnostic is refused while laser work is planned, running or awaiting verdict, and no diagnostic opens `/dev/ttyUSB0`.
+The active-low RGB LED was verified through a Rust GPIO sequence as red, green and blue. Amber was removed because red plus green is physically too close to green for reliable glanceable state. The live service maps Ready to steady green, Review/Pending to one second green on and one second green off, Real Operating to one second red on and one second red off, Simulator Operating/Stopped/Offline to steady red, and HAT audio/microphone diagnostics to blue. Every diagnostic is refused while laser work is planned, running or awaiting verdict, and no diagnostic opens `/dev/ttyUSB0`.
 
 The integrated microphone diagnostic was extended to a 1.5-second `SPEAK NOW` lead followed by a three-second stereo capture. The live test returned 48,000 frames in S32_LE at 16 kHz, with nonzero samples on both channels, and restored the display and Ready LED afterward.
 

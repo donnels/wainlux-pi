@@ -1,0 +1,147 @@
+= Documentation and Architecture Knowledge Map
+
+== Purpose
+
+Use each artifact for one kind of knowledge. This repository is suitable as an Atlas source because current decisions, requirements, measured evidence and executable contracts are separated and cross-linked. Atlas should preserve the source citation and confidence instead of copying prose from one store into every other store.
+
+== One Fact, One Home
+
+[cols="2,3,4",options="header"]
+|===
+| Artifact | Owns | Does not own
+
+| Requirements (`FR`/`NFR`)
+| Testable expected behavior, limits, invariants and acceptance criteria
+| Why an option won instead of another, operational evidence or API field-by-field detail
+
+| ADR
+| One durable architectural decision: status, context, selected option and consequences
+| Repeating requirements or becoming the hidden home for implementation detail
+
+| Architecture/ArchiMate or context diagrams
+| Structural elements, responsibilities, serving relationships, data/device boundaries, trust boundaries, mandatory versus optional relationships and external clients
+| Step-by-step workflow, detailed rationale, acceptance tests or protocol bytes
+
+| BPMN/sequence activity diagrams
+| Ordered operator/service/process work, actors, decisions, handoffs, pre-operation maintenance, approval and no-resume failure handling
+| Static topology, design alternatives or machine packet details
+
+| API contract/OpenAPI
+| Externally observable endpoints, schemas, error behavior and protocol examples
+| Internal design rationale or future capability claims
+
+| `software-design.adoc`
+| Current internal component/module responsibilities and constraints for contributors
+| Architectural history, user procedure or acceptance policy
+
+| `hardware-observations.adoc`
+| Dated measured facts, observed failures, physical compatibility, provenance and uncertainty
+| Rephrasing unverified vendor behavior as fact
+
+| Getting Started and `scripts/*.sh`
+| Operator/developer procedure, safe commands and deployment sequence
+| Requirements rationale or topology
+
+| `next-steps.adoc`
+| Uncommitted experiments, unresolved hypotheses and bounded investigation ideas
+| Accepted behavior, approved decisions or measured guarantees
+
+| Clean-room/protocol documents
+| Observed bytes, black-box behavior, source boundaries and evidence limits
+| Vendor implementation claims
+|===
+
+== Reference Direction
+
+Use the architecture levels in this order:
+
+. REQ records what is required and testable.
+. ADR records the selected durable decision and links back to its requirement.
+. HLD records structure, capabilities, trust boundaries and process flow, and links to the REQ/ADR authority.
+. LLD records component behavior, data shapes, algorithms and implementation constraints, and links to the HLD, then REQ/ADR when an upstream authority is needed directly.
+
+The content/reference direction is therefore `REQ -> ADR -> HLD -> LLD` for elaboration, while file-to-file references normally point upstream: `LLD -> HLD -> ADR/REQ`. A lower-level document must not become the authority for a higher-level claim. A requirement or decision keeps its identity and identifier even when detailed solution material is later extracted.
+
+An ADR written before a suitable HLD/LLD exists may temporarily carry concise solution notes. Once the upstream target exists, move the implementation detail to HLD/LLD and leave the ADR as the decision plus consequences and a link. Do not copy the detail back into the ADR. The same extraction rule applies to requirements: keep the observable requirement, and move algorithms, packet shapes and component mechanics to design.
+
+Indexes and navigation pages are allowed to list downstream documents; those links do not transfer ownership. Cross-references within the same level are acceptable when they explain a relation, but the graph checker flags cycles and reverse-level normative dependencies for review.
+
+The diagrams in `documentation/images` are projections of current architecture. This repository currently uses PlantUML rather than a native ArchiMate `.archimate` model; a future Atlas ArchiMate model can import the same element IDs and relationships. The PlantUML source is the local visual source until that native model exists.
+
+== Current Canonical Relationships
+
+* The mandatory operational core is the Raspberry Pi, the Rust service, its HTTP API/browser UI and, for Real mode, the Wainlux K6 USB connection.
+* The browser UI is the primary operator interface; it does not own hardware.
+* The API is mandatory because CLI, browser, NeoCV and other producers/consumers share it.
+* MCP is a first-class integration with maintenance/diagnostic and inspection tools, but it is not required to run the UI or K6.
+* HAT, UPS, camera, microphone, speaker and helper containers are optional capabilities. Their absence must not prevent core startup.
+* UPS power health is a reusable Pi-host capability. Other trusted containers consume its bridge-only HTTP API rather than opening I2C directly.
+* SPARE is a resilience control plane: local measurement and automatic shutdown are authoritative; MQTT is an optional enterprise observation/control surface.
+* Recovery from interrupted protected work is application-owned. SPARE shutdown never implies resume.
+* A failed or interrupted run is recorded and inspected. It is never automatically resumed.
+
+These facts are owned by:
+
+* Structure: context/component diagrams and future Atlas ArchiMate view.
+* Rationale: <<adr-033-mandatory-core-optional-peripherals,ADR-033>>.
+* Acceptance: NFR-006, included in the Requirements index.
+* Current invocation and operational limits: `GET /api`, OpenAPI, Getting Started and hardware observations.
+* Process: the pre-operation maintenance and card-job BPMN/PlantUML workflows.
+
+== ArchiMate Versus BPMN
+
+Put in ArchiMate:
+
+* Actors, applications, devices, interfaces, host services and external clients.
+* Mandatory/optional serving relationships and failure containment.
+* Which capability owns a device and which clients consume an API.
+* Shared platform capabilities such as Pi power health.
+
+Put in BPMN:
+
+* Who confirms PPE, placement and physical rest.
+* Which checks occur before operation and how a failed diagnostic blocks commissioning.
+* Plan, start, execution, stop, inspection and verdict handoffs.
+* What happens when power or service is lost, including the prohibition on automatic resume.
+
+Do not encode a checklist or timed process into ArchiMate, and do not encode deployment dependency direction only in BPMN. Link the ArchiMate elements to ADR/REQ identifiers and the BPMN task to the relevant API/requirement.
+
+== Atlas Extraction Rules
+
+Atlas can scan this repository and propose normalized knowledge:
+
+. Start from stable identifiers: ADR numbers, FR/NFR numbers, API operation IDs, PlantUML element aliases and explicit device names.
+. Extract claims as observations with source path and stable line/anchor. Do not infer “required”, “optional” or “verified” from proximity.
+. Record provenance state: `decision`, `requirement`, `observed`, `measured`, `hypothesis`, `retired`.
+. Preserve confidence and evidence date for hardware facts. A successful one-time probe is observed compatibility, not a general guarantee.
+. Represent relationships explicitly:
+.. `served_by` for UI/client to API.
+.. `realizes` for implementation to capability/requirement.
+.. `depends_on` only for mandatory runtime dependencies.
+.. `enhances` or `optional_for` for HAT/UPS/helper/MCP capability edges.
+.. `constrains` for no-auto-resume, PPE and isolation policies.
+.. `evidenced_by` for measurement, source, diagram or operator feedback.
+. Ask questions when source evidence conflicts or is missing. A question may create a proposed observation, but it must not silently become accepted fact.
+. Never store secrets, private card payloads, raster bytes, bearer tokens, SSH targets or personal data in Atlas.
+
+== Avoiding Duplication
+
+* Put measurable acceptance in an NFR/FR and make ADR/HLD/LLD references upstream to it.
+* Put the selected architectural option once in an ADR and make HLD/LLD refer to it.
+* Put endpoint shape in OpenAPI/API guide; application docs explain purpose and point to the operation.
+* Put one-time physical results in hardware observations with date and method; architecture shows only the resulting capability.
+* Put commands and exact installation sequence in Getting Started/scripts; Atlas stores a procedure reference, not a second editable copy.
+* When a decision changes, mark the old ADR superseded and update the requirement/diagram links. Do not leave a contradictory “for context” copy in multiple documents.
+
+== Suggested Atlas Links
+
+* `ADR-033 -> architecture elements: Laser Service, HAT, UPS, MCP, browser, K6, NeoCV`.
+* `NFR-006 -> acceptance and deployment tests`.
+* `GET /api` and OpenAPI operations -> API consumers and UI controls.
+* `biz-wfl-job -> commissioning, no-resume and operator-verdict BPMN tasks`.
+* `arch-ctx/app-rust -> system and container topology`.
+* `hardware-observations -> dated evidence for HAT, UPS, K6, safety symbols and wavelength uncertainty`.
+* `GET /api/power -> Pi host power-health service -> CW2015 / UPS Lite`.
+* `FR-018 -> warning, drain and shutdown requirements`; `ADR-035 -> selected policy boundaries`; `NFR-007 -> resilience acceptance`.
+* `ADR-036/NFR-008 -> deferred authenticated MQTT fleet reporting/control`.
+* `spare-enterprise-context -> BCM, TOGAF-style domain mapping, ArchiMate/BPMN ownership and risk`.
