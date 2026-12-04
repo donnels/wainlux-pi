@@ -2246,7 +2246,7 @@
       "target": "scripts/README.adoc"
     }
   ],
-  "edge_count": 400,
+  "edge_count": 398,
   "edges": [
     {
       "conditions": [
@@ -3038,13 +3038,6 @@
     {
       "conditions": [],
       "kind": "include",
-      "line": 79,
-      "source": "documentation/README.adoc",
-      "target": "documentation/doc-structure.adoc"
-    },
-    {
-      "conditions": [],
-      "kind": "include",
       "line": 82,
       "source": "documentation/README.adoc",
       "target": "pi-health/README.adoc"
@@ -3111,13 +3104,6 @@
       "line": 108,
       "source": "documentation/README.adoc",
       "target": "documentation/REQ/README.adoc"
-    },
-    {
-      "conditions": [],
-      "kind": "include",
-      "line": 112,
-      "source": "documentation/README.adoc",
-      "target": "documentation/images/README.adoc"
     },
     {
       "conditions": [],

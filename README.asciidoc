@@ -84,7 +84,7 @@ The Rust service serves the operator UI and API on port 8081, reviews card jobs,
 
 == Rig Drafts
 
-These are physical-work drafts by Sean Donnellan. They are shown as ideas, not qualified safety, manufacturing or production fixtures.
+These are physical-work drafts by Sean Donnellan. They are shown as ideas, not qualified safety, manufacturing or production fixtures. The images below are generated from the latest OpenSCAD examples available after the upstream actions completed.
 
 .DRAFT — K6 baseplate and mounting tabs, V2.2
 image::draft-lasermount-v2.2.png[DRAFT K6 laser baseplate and mount,align=center,width=420]

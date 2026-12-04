@@ -76,7 +76,7 @@ include::software-design.adoc[leveloffset=+1]
 [[documentation-map]]
 include::documentation-map.adoc[leveloffset=+1]
 
-include::doc-structure.adoc[leveloffset=+1]
+The generated documentation graph and its image catalog remain repository maintenance artifacts. They are not part of the reader-facing handbook.
 
 [[pi-health]]
 include::../pi-health/README.adoc[leveloffset=+1]
@@ -106,10 +106,6 @@ include::ADR/README.adoc[leveloffset=+1]
 [appendix]
 [[req-index]]
 include::REQ/README.adoc[leveloffset=+1]
-
-[appendix]
-[[image-sources]]
-include::images/README.adoc[leveloffset=+1]
 
 ifdef::flag-book[]
 :imagesdir: {imagesdir-saved}

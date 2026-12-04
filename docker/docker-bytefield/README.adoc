@@ -7,7 +7,7 @@ From the repository root, run `./scripts/generate_diagrams.sh`. It uses the sele
 Packet sources and rendered files live in `documentation/images/`.
 
 ifdef::single-page[]
-See the included <<image-sources>> appendix for K6 protocol packet specs.
+Packet specifications remain indexed in the repository's `documentation/images/README.adoc`; the large generated index is intentionally omitted from the single-page handbook.
 endif::single-page[]
 ifndef::single-page[]
 See link:../../documentation/images/[documentation/images/] directory for K6 protocol packet specs.

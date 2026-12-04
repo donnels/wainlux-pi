@@ -376,11 +376,9 @@ package "repository" {
   n_882c881866a8_documentation_README_adoc --> n_476c9ddc6b4e_documentation_ADR_README_ado <<doc_include>> : include
   n_882c881866a8_documentation_README_adoc --> n_630d65b87a3a_documentation_GETTING_STARTE <<doc_include>> : include
   n_882c881866a8_documentation_README_adoc --> n_5968301d435c_documentation_REQ_README_ado <<doc_include>> : include
-  n_882c881866a8_documentation_README_adoc --> n_f7cfd5cda5dc_documentation_doc_structure_ <<doc_include>> : include
   n_882c881866a8_documentation_README_adoc --> n_a7d50029dfea_documentation_documentation_ <<doc_include>> : include
   n_882c881866a8_documentation_README_adoc --> n_b0ee7c1d8469_documentation_doing_debuggin <<doc_include>> : include
   n_882c881866a8_documentation_README_adoc --> n_e60c46bf23a1_documentation_hardware_obser <<doc_include>> : include
-  n_882c881866a8_documentation_README_adoc --> n_984c71a01f90_documentation_images_README_ <<doc_include>> : include
   n_882c881866a8_documentation_README_adoc ..> n_054334563699_documentation_images_app_api <<image_ref>> : image-ref
   n_882c881866a8_documentation_README_adoc ..> n_6b08ceeaf43f_documentation_images_app_rus <<image_ref>> : image-ref
   n_882c881866a8_documentation_README_adoc ..> n_8b40eb9ae347_documentation_images_app_top <<image_ref>> : image-ref
