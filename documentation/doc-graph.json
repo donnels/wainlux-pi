@@ -39,9 +39,7 @@
       "target": "documentation/includes/include-standalone-header.adoc"
     }
   ],
-  "disconnected": [
-    "findings.adoc"
-  ],
+  "disconnected": [],
   "duplicate_anchors": [],
   "duplicate_references": [],
   "duplicate_targets": [
@@ -4976,7 +4974,7 @@
   "include_cycles": [],
   "missing_targets": [],
   "multiple_include_paths": [],
-  "node_count": 217,
+  "node_count": 216,
   "nodes": [
     "CLEAN_ROOM.adoc",
     "DEVELOPMENT.adoc",
@@ -5192,7 +5190,6 @@
     "documentation/software-design.adoc",
     "documentation/spare-enterprise-context.adoc",
     "documentation/unverified-protocol-experiments.adoc",
-    "findings.adoc",
     "pi-health/README.adoc",
     "scripts/README.adoc"
   ],

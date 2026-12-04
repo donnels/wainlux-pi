@@ -15,7 +15,6 @@ package "repository" {
   rectangle "DEVELOPMENT.adoc" as n_20404c439851_DEVELOPMENT_adoc <<document>> #dfe7ef
   rectangle "LICENSE" as n_0398ccd0f492_LICENSE <<source>> #ffd79a
   rectangle "README.asciidoc" as n_9a11a64d2e9c_README_asciidoc <<document>> #dfe7ef
-  rectangle "findings.adoc" as n_8d366000f30b_findings_adoc <<document>> #ffb3b3
   package "cli" {
     rectangle "README.adoc" as n_5117fdcb8a11_cli_README_adoc <<document>> #ffd79a
   }
