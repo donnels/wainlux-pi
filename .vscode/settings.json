@@ -1,6 +1,8 @@
 {
     "chat.tools.terminal.autoApprove": {
-        "./scripts/build_laser.sh": true
+        "./scripts/build_laser.sh": true,
+        "./scripts/test_docs.sh": true,
+        "./scripts/check_documentation_graph.py --check-generated": true
     },
     "python.terminal.useEnvFile": true
 }

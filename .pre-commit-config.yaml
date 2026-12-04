@@ -1,0 +1,32 @@
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e
+    hooks:
+      - id: gitleaks
+*** Add File: /home/deck/Documents/Github/donnels/wainlux-pi/.github/dependabot.yml
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: cargo
+    directory: /cli
+    schedule:
+      interval: weekly
+  - package-ecosystem: cargo
+    directory: /docker/docker-wainlux-rs/docker
+    schedule:
+      interval: weekly
+  - package-ecosystem: cargo
+    directory: /pi-health
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: /docker/docker-mcp/docker
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /docker/docker-bytefield/docker
+    schedule:
+      interval: weekly

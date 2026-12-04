@@ -37,6 +37,9 @@ __pycache__/
 htmlcov/
 QR-WIFI*.png
 
+# Local review/audit notes
+/findings.adoc
+
 # Vendor artifacts (clean-room: not redistributed)
 *.mp4
 *.jar
