@@ -39,7 +39,9 @@
       "target": "documentation/includes/include-standalone-header.adoc"
     }
   ],
-  "disconnected": [],
+  "disconnected": [
+    "findings.adoc"
+  ],
   "duplicate_anchors": [],
   "duplicate_references": [],
   "duplicate_targets": [
@@ -2815,7 +2817,7 @@
         "ifndef:single-page"
       ],
       "kind": "link",
-      "line": 162,
+      "line": 179,
       "source": "documentation/GETTING_STARTED.adoc",
       "target": "docker/docker-wainlux-rs/docker/app/api.adoc"
     },
@@ -2824,7 +2826,7 @@
         "ifndef:single-page"
       ],
       "kind": "link",
-      "line": 163,
+      "line": 180,
       "source": "documentation/GETTING_STARTED.adoc",
       "target": "docker/docker-wainlux-rs/docker/app/src/lib.rs"
     },
@@ -2833,7 +2835,7 @@
         "ifndef:single-page"
       ],
       "kind": "link",
-      "line": 164,
+      "line": 181,
       "source": "documentation/GETTING_STARTED.adoc",
       "target": "docker/docker-wainlux-rs/docker/k6/src/device.rs"
     },
@@ -2842,7 +2844,7 @@
         "ifndef:single-page"
       ],
       "kind": "link",
-      "line": 165,
+      "line": 182,
       "source": "documentation/GETTING_STARTED.adoc",
       "target": "docker/docker-wainlux-rs/docker/app/src/ui.html"
     },
@@ -4974,7 +4976,7 @@
   "include_cycles": [],
   "missing_targets": [],
   "multiple_include_paths": [],
-  "node_count": 216,
+  "node_count": 217,
   "nodes": [
     "CLEAN_ROOM.adoc",
     "DEVELOPMENT.adoc",
@@ -5190,6 +5192,7 @@
     "documentation/software-design.adoc",
     "documentation/spare-enterprise-context.adoc",
     "documentation/unverified-protocol-experiments.adoc",
+    "findings.adoc",
     "pi-health/README.adoc",
     "scripts/README.adoc"
   ],
