@@ -1,0 +1,15 @@
+= NFR-007: SPARE Power Resilience
+
+SPARE protects generic application state and orderly host shutdown without making power peripherals mandatory for operation. Functional thresholds are owned by <<fr-018-spare-power-event-protection,FR-018>>; the selected policy boundaries are decided in <<adr-035-spare-graceful-power-policy,ADR-035>>.
+
+== Acceptance
+
+* SPARE reports `Unknown` or `Degraded` explicitly when telemetry cannot be read; it never fabricates battery or external-power values.
+* The profile warning, drain and shutdown transitions are observable and match ADR-035.
+* A failed acknowledgement deadline remains an auditable failure and does not make an operator login a shutdown prerequisite.
+* Power return follows ADR-035; SPARE does not assume that an arbitrary protected workload may resume.
+* A shutdown request is absent from the public HTTP API in the read-only build.
+* A future actuator requires a verified board profile, local privilege boundary, operator policy and tested acknowledgement/fallback behavior.
+* Local inspection paths do not substitute for application acknowledgements.
+* A host or application that does not require SPARE must continue to start without its observer or actuator integration.
+* Once enabled for a verified profile, the local shutdown policy must not depend on MQTT, cloud identity or an enterprise network.

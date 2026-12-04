@@ -1,0 +1,41 @@
+= ADR-035: SPARE Graceful Power-Loss Policy
+
+== Status
+Accepted target policy; actuation remains intentionally unavailable in the current read-only release.
+
+== Context
+
+<<fr-018-spare-power-event-protection,FR-018>> defines the required warning, drain and shutdown behavior. A UPS protects a host only if protected applications receive enough warning to become safe before the host loses power. Stopping the OS without application acknowledgement can leave a database, print queue, filesystem transaction or industrial operation uncertain. Conversely, keeping the host alive until the battery is empty converts a recoverable outage into an uncontrolled crash.
+
+Battery percentage is not universal. Different boards provide different gauges, some do not expose external power, and missing I2C telemetry is not evidence of a healthy source.
+
+== Decision
+
+* Name the system *SPARE: Sean's Power Assurance and Resilience Engine*.
+* Keep measurement, application draining and host actuation distinct privilege boundaries.
+* Implement FR-018's warning, drain and shutdown transitions. A verified device profile may tighten them with voltage, rate-of-discharge or elapsed-time limits, but may not silently weaken the requirement.
+* Emit warnings before drain when possible. Include the host, profile, detector confidence, battery values, event time, applications affected, proposed deadline and reason.
+* On the application threshold:
+** reject new protected work;
+** ask stateful or hazardous work to enter the application's verified safe-stop path;
+** persist an interrupted state;
+** return `RUNNING`, `DRAINING`, `QUIESCED` or `REFUSED`.
+* On the host threshold:
+** require all protected applications to be quiesced;
+** after a bounded acknowledgement deadline, record `DRAIN_FAILED` and proceed with the profile fail-safe shutdown anyway;
+** stop applications through their normal supervisor path;
+** let systemd flush and power off the OS;
+** leave stateful interrupted work stopped until application-specific recovery policy and an authorized operator permit new work.
+* If telemetry is unavailable, report `Degraded` and require operator judgement. Do not invent a percent or assume mains power.
+* If power returns, cancel the pending host halt. A stateful interrupted application remains stopped until an operator explicitly creates or reviews new work.
+* The approved endpoint is automatic orderly shutdown. Operator intervention may accelerate or safely cancel only before the profile deadline; “no one logged in” is not a reason to leave the host alive until uncontrolled loss.
+* Keep `shutdown.enabled=false` in the current read-only release only because the application drain protocol and verified profile actuator are incomplete. A later enabled profile must be local and autonomous. It must not depend on MQTT, a broker, a cloud identity service or an operator session.
+
+== Consequences
+
+* The target behavior protects applications before the host and then shuts the Pi down without requiring login when policy thresholds are crossed.
+* At scale, silent battery exhaustion is avoided even when the observation network is unavailable.
+* A failed drain is visible as a failure, not silently renamed “clean.”
+* Authentication remains deferred, so actuation cannot be enabled safely through the current API.
+* Per-host profiles can represent X1202, UPS Lite, LiFePO4wered/Pi or future boards without one profile claiming another board's GPIO layout.
+* Atlas can map the explicit states, thresholds, acknowledgements and actuator boundary instead of inferring them from prose.

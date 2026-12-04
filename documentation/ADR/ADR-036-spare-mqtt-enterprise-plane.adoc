@@ -1,0 +1,35 @@
+= ADR-036: SPARE MQTT Enterprise Plane
+
+== Status
+Planned; not implemented by the current SPARE build.
+
+== Context
+
+A production-floor power event can affect hundreds or thousands of devices. Local shutdown protects one Pi, but enterprise resilience also needs fleet visibility, impact awareness and evidence for incident response. A broker can summarize warning, drain, refusal, shutdown and recovery without making every management system poll every host.
+
+Remote control is a materially greater risk than telemetry. An untrusted command could shut down healthy equipment, suppress safety events or conceal failure. Network loss is expected during the outages this system protects against.
+
+== Decision
+
+* Treat MQTT as an optional enterprise telemetry and control plane. SPARE local measurement, warning, drain and shutdown do not depend on it.
+* Publish retained state and event streams for, where data is available:
+** inventory and detector profile;
+** source state, voltage, percent, rate of discharge and confidence;
+** `NORMAL`, `WARNING`, `DRAINING`, `QUIESCED`, `DRAIN_FAILED`, `SHUTTING_DOWN`, `HALTED_EXPECTED` and recovery;
+** application acknowledgements and refusal;
+** policy version, threshold reason and incident correlation identifier.
+* Redact secrets, credentials, workload payloads and operator personal data.
+* Use TLS plus per-device credentials and a least-privilege broker ACL. Mutual TLS or an equivalent device identity is preferred. Never put credentials in the topic or repository.
+* Keep report publish and command subscription on separate ACLs. A reporting-only deployment must need no command permission.
+* Permit remote control only as authenticated, expiring, replay-resistant commands with an immutable audit record. Candidate commands are request drain, defer a non-hazardous shutdown, cancel a deferred event, and request status. A remote “erase evidence,” “pretend healthy,” or unconditional power-off command is out of scope.
+* A local safety deadline always wins over a remote deferral request. Remote control may accelerate or safely defer only within ADR-035 profile limits.
+* Broker disconnects, malformed messages and command denial are local SPARE events. They cannot suppress local application drain or host shutdown.
+* Reserve a retained “last will” for unexpected disconnect but do not claim orderly shutdown from it. Only a locally issued shutdown event is evidence of orderly intent.
+* Implement observability before write/control capability. MQTT release stages are: (1) schema and dry-run, (2) authenticated telemetry, (3) approved read-only fleet integration, (4) separately reviewed bounded control.
+
+== Consequences
+
+* Fleet operations can correlate a cheap edge device with wider outages, battery health and application impact.
+* A network or broker outage does not turn local protection off.
+* Command authorization and audit become explicit security work rather than being hidden in a convenience feature.
+* Enterprise dashboards consume a stable event vocabulary; MQTT is an interface, not the source of SPARE policy.

@@ -1,0 +1,33 @@
+profile = "generic"
+
+[server]
+bind = "172.17.0.1:8093"
+poll_secs = 10
+
+[i2c]
+device = "/dev/i2c-1"
+
+# Both detector models are read-only. They are probed independently so a board
+# can be identified without relying on the printed product label.
+detectors = ["cw2015", "max17040", "ina219"]
+
+[external_power]
+# HAT installations must not use GPIO4 because it is the display reset line.
+# X1202-style deployments can set the correct board pin here.
+pin = -1
+active_high = true
+
+[shutdown]
+# This release exposes policy for audit, but deliberately performs no writes.
+enabled = false
+command = ""
+grace_secs = 600
+application_quiesce_percent = 50.0
+warning_percent = 60.0
+low_battery_percent = 25.0
+
+[mqtt]
+# Planned enterprise reporting/control plane. This build refuses enabled=true.
+enabled = false
+broker_url = ""
+topic_prefix = "enterprise/spare"

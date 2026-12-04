@@ -1,0 +1,35 @@
+= ADR-034: SPARE Rust Host Health Service
+
+== Status
+Accepted.
+
+== Context
+
+The temporary `pi_power_health.py` process proved that a Pi-host endpoint could isolate I2C from application containers. Python was useful for probing and a poor permanent fit for an always-on ARMv6 daemon: it added an interpreter and large runtime to provide a very small native API.
+
+== Decision
+
+* Implement the SPARE host health daemon as `spare`, a standalone statically linked Rust binary. The component/API is retained as `pi-health` for compatibility.
+* Build ARMv6-compatible 32-bit and AArch64 64-bit artifacts; the ARMv6 binary covers all supported 32-bit Pi userspaces.
+* Keep shell for build, installation and systemd wiring only.
+* Read hardware directly in Rust through a minimal I2C ioctl. Serve cached JSON over loopback or the Docker bridge with `tiny_http`.
+* Keep the current service read-only. Shutdown and MQTT policy may be configured for inventory, but `shutdown.enabled=true` and `mqtt.enabled=true` are refused in this build.
+* Auto-detect CW2015 at `0x62`, MAX17040 at `0x36` and INA219 at `0x40`. Return every detector's result and error.
+* Preserve external-power as `null` until a verified, non-conflicting GPIO is configured.
+* Bind to the Pi Docker bridge, not a public interface. Other trusted containers consume HTTP instead of receiving I2C.
+* Expose capabilities separately from current state so Atlas and operators can distinguish “configured,” “present,” “readable” and “actuating.”
+* Treat the host's legacy `ups-lite.service` as a conflicting actuator. Installation disables it while retaining its unit and script for audit.
+
+== Consequences
+
+* On a Pi Zero W, measured Rust RSS is about 1.1 MiB versus 14.1 MiB for a conservative Python threaded-HTTP parity process.
+* The SPARE product is reusable by Wainlux, microscope, Cortex and future Pi helper services.
+* Multiple UPS gauge families can be identified from one hardware read model.
+* There is no container-level I2C lease, no direct GPIO consumer and no hidden shutdown.
+* A future local actuation service is planned because orderly automatic shutdown is the intended SPARE outcome; it must remain separate from HTTP/MQTT consumers and be profile-controlled because it may power off a shared host.
+
+== Follow-up
+
+X1202's verified GPIO6 external-power and GPIO16 charge-control facts may be implemented as a device profile only after a platform ownership review. Cortex remains the evidence source, not a reason to copy its Python behavior blindly.
+
+On the Wainlux Pi, the UPS example's GPIO4 external-power read conflicts with the HAT display reset. That host-specific evidence belongs in `hardware-observations.adoc`; SPARE profiles do not infer GPIO ownership from a detector address.

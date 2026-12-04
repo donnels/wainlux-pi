@@ -1,0 +1,11 @@
+= FR-018: SPARE Power-Event Protection
+
+== Acceptance
+
+. At 60 percent battery or a verified external-power loss, SPARE records and distributes a `WARNING` with the detected condition and operator-relevant deadline.
+. At 50 percent battery or a stricter verified profile trigger, protected applications stop accepting new work and report `RUNNING`, `DRAINING`, `QUIESCED` or `REFUSED`.
+. Protected applications use their own verified safe-stop contract. SPARE does not infer how to stop a printer, laser, database, manufacturing cell or other workload.
+. At 25 percent battery or a stricter verified profile deadline, SPARE requests a normal host shutdown without requiring a browser, MQTT or an operator login.
+. If an application misses the quiescence deadline, SPARE records `DRAIN_FAILED` and continues the profile's automatic fail-safe shutdown.
+. If power returns, the pending shutdown is cancelled only while the system is still safely stoppable; application-specific recovery remains authoritative.
+. Every transition is visible through local logs/API and, when available, the optional MQTT event stream.

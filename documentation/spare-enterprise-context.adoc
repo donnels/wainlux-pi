@@ -1,0 +1,115 @@
+= SPARE Enterprise Resilience Context
+
+SPARE is named for Sean's Power Assurance and Resilience Engine. Its purpose is not merely to keep a Raspberry Pi powered for longer: it protects the application outcome, records why availability is changing, and preserves enough evidence and time for orderly recovery.
+
+== Business and BCM Context
+
+A low-cost edge device can have business impact far beyond its purchase price. Example workloads include a printer, database appliance, medical or laboratory device, laser, kiosk, or manufacturing controller. A damaged transaction, incomplete production record or uncontrolled shutdown can delay access, force replacement work or weaken confidence in recovery material.
+
+SPARE contributes to:
+
+* *business continuity*: keep an active service predictable during power instability;
+* *disaster recovery*: stop stateful work safely and preserve an interrupted state for later operator review;
+* *safety*: ask the application to invoke its verified safe-stop path before host shutdown;
+* *service management*: explain `WARNING`, `DRAINING`, `DRAIN_FAILED` and `SHUTTING_DOWN`;
+* *risk management*: record trigger evidence, uncertainty and the decision deadline;
+* *incident response*: send correlated fleet events when the enterprise network remains available;
+* *operations*: avoid requiring staff to log into every affected Pi during a hall-wide outage.
+
+SPARE is one control, not the whole BCM plan. Backup, restore, alternate production capacity, application-specific safety, physical security and operator training remain separate linked controls.
+
+== Policy
+
+The warning, drain, shutdown and recovery policy is normative in <<adr-035-spare-graceful-power-policy,ADR-035>>. This context document explains its business, architecture and risk consequences without restating thresholds or state timing.
+
+== TOGAF Mapping
+
+[cols="2,3,5",options="header"]
+|===
+| Domain | SPARE artifact | Purpose
+
+| Business architecture
+| SPARE policy, BCM context and operator workflows
+| Stakeholders, continuity outcome, safety obligation and acceptance of automatic shutdown.
+
+| Data architecture
+| Power event schema, detector confidence, application acknowledgements and incident correlation
+| Defines what must be retained, redacted, published and linked to later recovery evidence.
+
+| Application architecture
+| SPARE host service, application drain contract, optional MQTT adapter and future actuator
+| Separates observation, application quiescence, fleet communication and privileged shutdown.
+
+| Technology architecture
+| I2C detector profiles, UART/OOB console, GPIO ownership, systemd, TLS/MQTT and Pi architecture profiles
+| Defines physical and platform constraints without claiming one UPS pinout is universal.
+
+| Architecture governance
+| ADR-035/036, FR-018 and NFR-007/008
+| Controls decisions, exceptions, security review and test evidence.
+|===
+
+This is a lightweight TOGAF-style domain mapping, not a claim of full TOGAF certification or a complete enterprise architecture repository. Atlas can preserve these domain relations without duplicating their source facts.
+
+== ArchiMate View
+
+Model SPARE as a shared host technology service realizing a resilience capability. Show:
+
+* the UPS detector as a technology component serving SPARE;
+* protected applications—for example printers, databases, lasers or manufacturing controllers—as application components receiving a `DRAIN` capability;
+* systemd or the host policy actuator as the privileged shutdown owner;
+* SSH/UART as operator paths, not mandatory control dependencies;
+* MQTT, broker and fleet-observability services as optional enterprise serving relationships;
+* backup, restore and alternate production capability as future BCM dependencies.
+
+Avoid representing MQTT as a mandatory dependency of shutdown.
+
+== BPMN View
+
+The BPMN/sequence flow has four actors: power detector, SPARE policy, protected application, and host supervisor. Enterprise observation is an optional message receiver, not a decision gate. Detailed behavior is owned by ADR-035 and the diagrams.
+
+The process is:
+
+. detect a power event and issue the warning;
+. request application drain and await bounded acknowledgement;
+. record the result, then request orderly host halt;
+. after restart, report recovery and defer workload recovery to the application policy.
+
+== Impact and Risk
+
+[cols="2,4,3",options="header"]
+|===
+| Risk | Control | Residual concern
+
+| Uncontrolled power loss
+| Early warning, bounded drain and automatic orderly halt
+| Battery and filesystem behavior can still fail faster than estimated.
+
+| Active protected workload during shutdown
+| Application-specific safe stop, reject new work and persist interruption
+| SPARE cannot certify a third-party application's stop mechanism.
+
+| MQTT outage
+| Local SPARE policy remains authoritative
+| Enterprise staff may learn about the event later.
+
+| Malicious or replayed MQTT command
+| Controls defined by ADR-036
+| Identity infrastructure compromise still requires incident response.
+
+| Incorrect UPS assumptions
+| Per-host verified profile, explicit detector confidence and null unknown values
+| A new board requires commissioning evidence.
+
+| Silent database/filesystem damage
+| Application quiescence and normal systemd shutdown
+| Restore readiness must be tested separately.
+
+| Enterprise-wide power event
+| Fleet MQTT state, correlation IDs, local autonomy and documented recovery priorities
+| Recovery order and hardware spares remain BCM planning work.
+|===
+
+== Deferred Implementation
+
+Implementation sequencing belongs in `next-steps.adoc`; the current build's feature gates belong in the SPARE API/capabilities contract. This context document records only the enterprise boundary: first local drain and verified actuation, then authenticated observability, then separately approved control.

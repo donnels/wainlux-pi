@@ -1,0 +1,13 @@
+= NFR-008: SPARE MQTT Enterprise Integration
+
+The planned MQTT plane improves enterprise observability without becoming a dependency for local protection. Security, event and rollout authority is <<adr-036-spare-mqtt-enterprise-plane,ADR-036>>.
+
+== Acceptance
+
+* SPARE continues local protection when MQTT or any supporting enterprise service is unavailable.
+* Telemetry satisfies the ADR-036 event vocabulary and redaction boundary.
+* Reporting and command ACLs are independently testable.
+* Commands satisfy the ADR-036 authorization and local-safety constraints.
+* The current build reports MQTT as planned and unsupported and refuses `mqtt.enabled=true`.
+* The first production stage is read-only reporting; command/control requires a separate security and operations review.
+* Broker last-will is classified as `unexpected_disconnect`, not proof of a clean host shutdown.

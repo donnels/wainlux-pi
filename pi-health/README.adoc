@@ -1,0 +1,145 @@
+= SPARE
+
+_Sean's Power Assurance and Resilience Engine — spare us the trouble of rebuilding an application or recovering a database._
+
+SPARE is a generic, host-owned Raspberry Pi power-health and resilience product. Its current `pi-health` component exists outside application containers so clients can share bounded telemetry without receiving direct I2C or GPIO access. A laser, printer, database, media device or manufacturing controller is an integration example, not a defining dependency.
+
+== Why this is Rust
+
+SPARE is a long-lived native daemon. The initial Python probe proved the protocol but added an interpreter, Python allocator, `ctypes` and a threaded HTTP server to a low-memory Pi. Rust is preferable because the hardware loop and HTTP listener are small, single-binary, fail-fast and independently measurable. Shell remains appropriate for build, installation and systemd wiring—not request handling or I2C probing.
+
+== API
+
+* `GET /health` and `GET /api/power`: latest fuel-gauge reading or an explicit unavailable result.
+* `GET /api/capabilities`: configured detectors, bus, external-power pin, shutdown policy and build write capabilities.
+* `spare status`: one local JSON reading suitable for SSH or the UART console.
+* `spare capabilities`: local configuration and actuator inventory.
+
+No write endpoint exists. I2C reads are the only hardware operation.
+
+== Design rules
+
+. The UPS protects the application, not merely the filesystem. A battery buffer has little value if applications receive no warning and are killed mid-transaction.
+. Thresholds are policy, while detector values are evidence. SPARE must not turn an unavailable reading into zero percent or claim that external power is present.
+. SPARE applies the warning, drain and shutdown transitions owned by ADR-035.
+. Protected applications implement their own safe-stop contract; SPARE observes acknowledgement rather than guessing device behavior.
+. Power restoration follows ADR-035. It does not imply that any stateful job may resume.
+. A missing acknowledgement is `DrainFailed`, never `Quiesced`. The operator console and logs must name the failed application and remain available over SSH and the serial console.
+. Shutdown actuation is disabled in this build and remains host/profile-specific. No HTTP client can request host shutdown.
+. UPS telemetry, serial login, and power control are separate capabilities. The serial console is an out-of-band operator path; it is not a UPS protocol.
+. MQTT is governed by ADR-036 and is not a local safety dependency.
+
+== Detectors
+
+[cols="1,2,3",options="header"]
+|===
+| Detector | I2C | Notes
+
+| `cw2015`
+| `0x62`
+| UPS Lite v1.3-style gauge; VCELL/SOC registers.
+
+| `max17040`
+| `0x36`
+| UPS Lite v1.2-style gauge and the core battery gauge used by Geekworm X1202.
+
+| `x1202`
+| `0x36`
+| Alias/profile for MAX17040. It is reported separately so Atlas can preserve board identity; current reads remain gauge-only.
+
+| `ina219`
+| `0x40`
+| Voltage-only detector for INA219-based UPS/current-monitor modules. It reports bus voltage but not state of charge.
+|===
+
+The service probes configured detectors independently and returns per-detector result/error data. `0x62` and `0x36` therefore do not depend on the printed product label.
+
+== Measured footprint
+
+On the Raspberry Pi Zero W:
+
+* Previous temporary Python threaded-HTTP parity process: 14,056 KiB RSS.
+* Rust `pi-health` service after startup: 1,096 KiB RSS, 7 threads.
+* Stripped Rust ARMv6 binary: 1,088,036 bytes.
+
+The Python comparison is conservative because it served an equivalent HTTP endpoint without the full detector loop. The result still exposes the architectural issue: maintaining an interpreter/runtime for a small always-on health service costs roughly 12.8 times the resident memory of the native daemon.
+
+== Configuration
+
+Copy and edit `config.example.toml` to `/etc/wainlux-pi/pi-health.toml`.
+
+* `server.bind`: normally the Pi Docker bridge address, not `0.0.0.0`.
+* `server.poll_secs`: bounded cache refresh interval.
+* `i2c.device`: usually `/dev/i2c-1`.
+* `i2c.detectors`: ordered gauge candidates.
+* `external_power.pin`: negative means unconfigured. On HAT deployments, do not configure BCM4 because the HAT display owns it.
+* `shutdown.warning_percent`, `shutdown.application_quiesce_percent`, `shutdown.low_battery_percent`: profile values for the policy transitions in ADR-035.
+* `shutdown.enabled`: policy record only in this build. A command is never executed.
+* `mqtt.enabled`: deferred enterprise transport flag. This build refuses `true`; broker loss must never gate local shutdown.
+
+== Shutdown critique and future contract
+
+Automatic shutdown is an actuation policy, not a measurement feature. Cortex's X1202 monitor proves that an explicit power-loss grace period, unreadable-gauge fail-safe and shutdown command can be useful, but folding that into a generic health reader would make read-only consumers unexpectedly power off shared hosts.
+
+This build intentionally has:
+
+* no write endpoint;
+* no GPIO write;
+* no shutdown call;
+* no automatic retry/resume of interrupted work.
+
+`shutdown.enabled=true` is refused at startup rather than accepted as a cosmetic setting. This prevents a configuration file from implying that an actuator exists when it does not.
+
+A later actuator should be a separate `pi-power-policy` service or explicit mode in this binary. It must be implemented because automatic local shutdown is the intended end state, after it has:
+
+* a unique board profile and verified external-power pin;
+* exclusive ownership of the policy;
+* a configured grace period and battery thresholds;
+* a dry-run/preview endpoint;
+* systemd operator controls;
+* per-host approval and a tested shutdown permission;
+* no ability to be triggered by untrusted application requests.
+
+Once verified and enabled, the ADR-035 shutdown deadline proceeds without operator login. A failed or missing application acknowledgement is evidence of an incomplete drain, not a reason to abandon the host fail-safe.
+
+The preferred application contract is a local, authenticated `DRAIN` notification with:
+
+* `power_event`, battery percent, voltage, first-observed time and host deadline;
+* application response `RUNNING`, `DRAINING`, `QUIESCED` or `REFUSED`;
+* no automatic resumption after restart;
+* a bounded acknowledgement timeout;
+* a profile-owned privilege boundary for the eventual `systemctl poweroff` command.
+
+SPARE does not define how a particular device stops. Integration contracts must name the safe-stop action, new-work refusal, state persistence and restart recovery rule. For example, one client may stop a print queue while another stops a controller; Wainlux's first integration is documented with the Wainlux application rather than as generic SPARE behavior.
+
+== Cross-Pi Reuse
+
+The service can probe:
+
+* UPS Lite v1.3/CW2015;
+* UPS Lite v1.2/MAX17040;
+* Geekworm/Suptronics X1202's MAX17040 gauge.
+* INA219 modules for a bounded, uncorrected bus-voltage reading.
+
+The X1202 monitor in `HR/infra/cortex/platform/bin/x1202-monitor.py` additionally uses GPIO6 for external power and GPIO16 for charge control, then may invoke host shutdown. Those pins are device-profile facts, not generic UPS-Lite facts, and are not applied automatically by this service.
+
+Microscope-era code labeled address `0x36` as UPS Lite v1.3 in one place. The UPS reference and Cortex hardware report identify `0x36` as MAX17040 and `0x62` as CW2015. Treat the printed label as unverified and use detector results.
+
+== Build and Install
+
+ifdef::single-page[]
+The executable procedure, architecture selection and CLI inspection commands live in <<spare,Getting Started: SPARE>>. The scripts are the executable source of truth.
+endif::single-page[]
+ifndef::single-page[]
+The executable procedure, architecture selection and CLI inspection commands live in link:../documentation/GETTING_STARTED.adoc#spare[Getting Started: SPARE]. The scripts are the executable source of truth.
+endif::single-page[]
+
+* `scripts/build_spare.sh`;
+* `scripts/bootstrap_spare_pi.sh`;
+* `scripts/install_spare.sh`.
+
+This product README owns API, component boundaries and generic integration semantics rather than repeating the deployment procedure.
+
+For installation review, `./scripts/install_spare.sh --dry-run USER@PI-HOST PROFILE` prints the architecture, selected binary, bind address, target paths, planned actions and current unit state without changing the host. A real install writes a timestamped backup under `/var/backups/wainlux-spare/`; restore it with `./scripts/rollback_spare.sh USER@PI-HOST /var/backups/wainlux-spare/TIMESTAMP`.
+
+`./scripts/test_spare_profiles.sh USER@PI-HOST` dry-runs `generic`, `ups-lite-auto` and `x1202`, then verifies that an unknown profile is refused.
