@@ -122,6 +122,7 @@ pub(crate) struct State {
     pub hat_diagnostics_active_until_ms: Option<u64>,
     pub hat_microphone_wav: Option<Vec<u8>>,
     pub hat_microphone_wav_at: Option<u64>,
+    pub hat_microphone_result: Option<Value>,
     pub power: Option<Value>,
     pub device: DeviceHealth,
 }
@@ -795,6 +796,22 @@ fn handle(app: &Arc<App>, mut req: Request) {
             let _ = req.respond(Response::from_data(include_bytes!("../assets/vsr-logo.png").to_vec()).with_header(content_type));
             return;
         }
+        (Method::Get, "/assets/laser-favicon-16.png") => {
+            serve_asset(req, include_bytes!("../assets/laser-favicon-16.png"), "image/png");
+            return;
+        }
+        (Method::Get, "/assets/laser-favicon-32.png") => {
+            serve_asset(req, include_bytes!("../assets/laser-favicon-32.png"), "image/png");
+            return;
+        }
+        (Method::Get, "/assets/laser-favicon-192.png") => {
+            serve_asset(req, include_bytes!("../assets/laser-favicon-192.png"), "image/png");
+            return;
+        }
+        (Method::Get, "/assets/laser-favicon-512.png") => {
+            serve_asset(req, include_bytes!("../assets/laser-favicon-512.png"), "image/png");
+            return;
+        }
         (Method::Get, "/assets/laser-symbol.svg") => {
             let content_type = Header::from_bytes("Content-Type", "image/svg+xml").unwrap();
             let cache = Header::from_bytes("Cache-Control", "public, max-age=86400").unwrap();
@@ -860,6 +877,12 @@ fn handle(app: &Arc<App>, mut req: Request) {
     let ct = Header::from_bytes("Content-Type", "application/json").unwrap();
     let cache = Header::from_bytes("Cache-Control", "no-store").unwrap();
     let _ = req.respond(Response::from_string(out.to_string()).with_status_code(code).with_header(ct).with_header(cache));
+}
+
+fn serve_asset(req: Request, bytes: &[u8], content_type: &str) {
+    let content_type = Header::from_bytes("Content-Type", content_type).unwrap();
+    let cache = Header::from_bytes("Cache-Control", "public, max-age=86400").unwrap();
+    let _ = req.respond(Response::from_data(bytes.to_vec()).with_header(content_type).with_header(cache));
 }
 
 pub(crate) fn valid_attempt_id(attempt_id: &str) -> bool {
@@ -956,7 +979,7 @@ fn steps(app: &App) -> Value {
 
 fn state(app: &App) -> Value {
     let s = app.state.lock().unwrap();
-    json!({"phase":s.workflow.phase(), "attempt": s.workflow.attempt().map(Attempt::view), "running": s.workflow.running(), "progress": s.progress.map(progress_json), "band_timings": s.band_timings.iter().copied().map(progress_json).collect::<Vec<_>>(), "receive_trace": s.receive_trace, "outcome": s.workflow.outcome(), "mode": mode_with_device(app, &s.device), "device": s.device, "review_id":s.review.as_ref().map(|review| &review.id), "accepted_stages":s.review.as_ref().map(|review| &review.accepted), "hat_audio_test":s.hat_audio_test, "hat_microphone_test":s.hat_microphone_test, "hat_microphone_playback":s.hat_microphone_wav.is_some() && s.hat_microphone_wav_at.is_some_and(|at| now().saturating_sub(at) < 60), "hat_display_test":s.hat_display_test, "hat_maintenance":s.hat_diagnostics_active_until_ms.is_some_and(|expires| now_ms() < expires), "hat_led_test":s.hat_led_test.map(|rgb| json!({"red":rgb.red,"green":rgb.green,"blue":rgb.blue}))})
+    json!({"phase":s.workflow.phase(), "attempt": s.workflow.attempt().map(Attempt::view), "running": s.workflow.running(), "progress": s.progress.map(progress_json), "band_timings": s.band_timings.iter().copied().map(progress_json).collect::<Vec<_>>(), "receive_trace": s.receive_trace, "outcome": s.workflow.outcome(), "mode": mode_with_device(app, &s.device), "device": s.device, "review_id":s.review.as_ref().map(|review| &review.id), "accepted_stages":s.review.as_ref().map(|review| &review.accepted), "hat_audio_test":s.hat_audio_test, "hat_microphone_test":s.hat_microphone_test, "hat_microphone_result":s.hat_microphone_result, "hat_microphone_playback":s.hat_microphone_wav.is_some() && s.hat_microphone_wav_at.is_some_and(|at| now().saturating_sub(at) < 60), "hat_display_test":s.hat_display_test, "hat_maintenance":s.hat_diagnostics_active_until_ms.is_some_and(|expires| now_ms() < expires), "hat_led_test":s.hat_led_test.map(|rgb| json!({"red":rgb.red,"green":rgb.green,"blue":rgb.blue}))})
 }
 
 fn clear_state(app: &App) -> (u16, Value) {
@@ -1222,6 +1245,7 @@ fn run_hat_microphone_test(app: &Arc<App>) -> (u16, Value) {
         state.hat_microphone_test = true;
         state.hat_microphone_wav = None;
         state.hat_microphone_wav_at = None;
+        state.hat_microphone_result = None;
     }
     app.hat_display_activity_ms.store(now_ms(), Ordering::SeqCst);
     let app = app.clone();
@@ -1247,6 +1271,10 @@ fn run_hat_microphone_test(app: &Arc<App>) -> (u16, Value) {
         let mut state = app.state.lock().unwrap_or_else(|error| error.into_inner());
         state.hat_microphone_test = false;
         let captured_at = now();
+        state.hat_microphone_result = Some(match &result {
+            Ok(output) => parse_microphone_summary(&String::from_utf8_lossy(&output.stdout)),
+            Err(error) => json!({"ok":false,"error":error}),
+        });
         if let Ok(wav) = wav
             .map_err(|error| error.to_string())
             .and_then(|wav| hat_display::browser_wav(&wav))
@@ -1279,6 +1307,46 @@ fn run_hat_microphone_test(app: &Arc<App>) -> (u16, Value) {
         });
     });
     (202, json!({"hat_microphone_test":true,"message":"Watch SPEAK NOW and speak for three seconds after the prompt; playback will be available afterward"}))
+}
+
+fn parse_microphone_summary(output: &str) -> Value {
+    let mut capture = json!({"ok":true,"channels_summary":[]});
+    for line in output.lines() {
+        if line.starts_with("capture:") {
+            for field in line.split_whitespace() {
+                if let Some((key, value)) = field.split_once('=') {
+                    if ["channels","rate","bits","frames","bytes"].contains(&key) {
+                        if let Ok(number) = value.parse::<u64>() {
+                            capture[key] = json!(number);
+                        }
+                    }
+                }
+            }
+        } else if line.starts_with("channel=") {
+            let mut channel = json!({});
+            for field in line.split_whitespace() {
+                if let Some((key, value)) = field.split_once('=') {
+                    match key {
+                        "channel" | "peak" => {
+                            if let Ok(number) = value.parse::<u64>() { channel[key] = json!(number); }
+                        }
+                        "rms" => {
+                            if let Ok(number) = value.parse::<f64>() { channel[key] = json!(number); }
+                        }
+                        "nonzero" => {
+                            if let Some((count, frames)) = value.split_once('/') {
+                                channel["nonzero"] = json!(count.parse::<u64>().unwrap_or(0));
+                                channel["frames"] = json!(frames.parse::<u64>().unwrap_or(0));
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+            }
+            capture["channels_summary"].as_array_mut().unwrap().push(channel);
+        }
+    }
+    capture
 }
 
 fn hat_microphone_recording(app: &Arc<App>, req: Request) {
@@ -1817,7 +1885,7 @@ fn verdict(app: &App, body: &str) -> (u16, Value) {
 
 #[cfg(test)]
 mod hat_display_state_tests {
-    use super::{hat_backlight_enabled, hat_state, HatMode, HatState};
+    use super::{hat_backlight_enabled, hat_state, parse_microphone_summary, HatMode, HatState};
 
     #[test]
     fn running_always_selects_the_warning_scene() {
@@ -1879,6 +1947,20 @@ mod hat_display_state_tests {
             86_400,
             300,
         ));
+    }
+
+    #[test]
+    fn microphone_summary_preserves_both_channels() {
+        let summary = parse_microphone_summary(
+            "capture: device=hw:CARD=wm8960soundcard,DEV=0 channels=2 rate=16000 bits=32 frames=8 bytes=64\n\
+             channel=0 peak=15 rms=4.5 nonzero=8/8\n\
+             channel=1 peak=19 rms=5.5 nonzero=7/8",
+        );
+        assert_eq!(summary["channels"], 2);
+        assert_eq!(summary["channels_summary"][0]["channel"], 0);
+        assert_eq!(summary["channels_summary"][0]["nonzero"], 8);
+        assert_eq!(summary["channels_summary"][1]["peak"], 19);
+        assert_eq!(summary["channels_summary"][1]["nonzero"], 7);
     }
 }
 

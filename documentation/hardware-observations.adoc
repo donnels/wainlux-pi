@@ -31,6 +31,8 @@ The retained `documentation/images/laser-symbol.svg` is the Wikimedia Commons li
 
 Safety overview and controls are cross-referenced to link:https://en.wikipedia.org/wiki/Laser_safety[Wikipedia: Laser safety]. The warning dialog is software guidance and does not replace the physical K6 enclosure, labeled eyewear, operator attendance or applicable machine controls.
 
+The laser-page favicon is an original compact red beam ending in a bright red sparkle/laser dot. It is generated locally for clear browser-tab recognition and does not reuse a third-party warning label.
+
 == K6 USB and Firmware Startup Detection
 
 On 2026-12-03 the Pi rebooted while the K6 serial bridge was absent. Docker previously treated the device mapping as a mandatory container-start prerequisite and left `laser-app` stopped because `/dev/ttyUSB0` did not exist. The new Compose model binds `/dev` dynamically and limits access with character-device cgroup rules, so the API starts without USB and reports `usb_present=false`, `laser_detected=false`, `state=usb-missing`.
@@ -38,6 +40,24 @@ On 2026-12-03 the Pi rebooted while the K6 serial bridge was absent. Docker prev
 After the CP210x bridge was reconnected, USB enumeration created `/dev/ttyUSB0`, but the controller did not return firmware VERSION bytes. The service correctly reported `usb_present=true`, `laser_detected=false`, `state=laser-unresponsive`. A direct safe `STOP -> VERSION` shell probe also returned zero bytes. This observation verifies the distinction between the USB-UART bridge being present and the powered K6 controller answering. It does not establish why the controller was non-responsive or claim a hardware fault.
 
 The HAT status LED treats connectivity failure and active operation separately: missing/unresponsive laser is solid red; an active Real operation blinks red one second on and one second off. Loss of K6 detection forces the Real-mode switch off and retains an interrupted state; the service does not automatically resume work.
+
+== LAFVIN HAT Microphone Validation
+
+On 2026-12-05 the installed LAFVIN HAT captured a running 3D printer through both WM8960 inputs. The stock named capture device was `hw:CARD=wm8960soundcard,DEV=0`, stereo S32_LE at 16 kHz.
+
+Forced ADC routing proved each microphone independently:
+
+[cols="1,2,2,2",options="header"]
+|===
+| Route | Left/output RMS | Right/output RMS | Result
+| Left ADC duplicated to both outputs | -64.64 dBFS | -64.64 dBFS | Left microphone live
+| Right ADC duplicated to both outputs | -63.87 dBFS | -63.87 dBFS | Right microphone live
+| Normal left/right stereo | -64.64 dBFS | -63.84 dBFS | Both microphones live; 0.80 dB channel difference
+|===
+
+Normal stereo correlation was approximately 0.999 with zero-sample interchannel delay; side-to-mid RMS was approximately -25.2 dB. This is evidence of two active microphones hearing a predominantly common room/print source, not a duplicated or dead ADC route. A later three-second UI capture reported 48,000/48,000 nonzero left frames and 47,999/48,000 nonzero right frames, with no clipping. The source remained below -42 dBFS peak; browser playback therefore normalizes it before presenting the WAV.
+
+For motion/audio analysis, treat the source as a high-quality-but-low-level stereo feed. Start with a normalized mono or coherent sum for event detection. Use the stereo difference and channel metrics to detect interference, channel loss or changing directionality; do not infer reliable spatial position from the current HAT placement. The capture diagnostic now rejects a recording if either microphone channel is entirely silent and exposes peak, RMS and nonzero-frame counts through `/api/state`.
 
 == UPS Lite v1.3
 

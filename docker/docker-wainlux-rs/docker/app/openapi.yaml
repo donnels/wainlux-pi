@@ -1052,6 +1052,10 @@ components:
             receive_trace: {type: [object, 'null'], additionalProperties: true}
           additionalProperties: true
         mode: {$ref: '#/components/schemas/Mode'}
+        hat_microphone_result:
+          type: [object, 'null']
+          description: Latest two-channel capture summary with per-channel peak, RMS and nonzero sample counts.
+          additionalProperties: true
         device: {$ref: '#/components/schemas/DeviceHealth'}
         review_id: {type: [string, 'null']}
         accepted_stages:

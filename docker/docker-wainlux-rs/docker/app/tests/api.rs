@@ -344,6 +344,17 @@ fn standalone_web_app_manifest_is_served() {
     let manifest = response.into_string().unwrap();
     assert!(manifest.contains("\"display\": \"standalone\""));
     assert!(manifest.contains("\"start_url\": \"/\""));
+    assert!(manifest.contains("\"sizes\": \"192x192\""));
+    assert!(manifest.contains("\"sizes\": \"512x512\""));
+    for path in [
+        "/assets/laser-favicon-16.png",
+        "/assets/laser-favicon-32.png",
+        "/assets/laser-favicon-192.png",
+        "/assets/laser-favicon-512.png",
+    ] {
+        let response = ureq::get(&format!("http://{addr}{path}")).call().unwrap();
+        assert_eq!(response.header("Content-Type"), Some("image/png"));
+    }
 }
 
 #[test]

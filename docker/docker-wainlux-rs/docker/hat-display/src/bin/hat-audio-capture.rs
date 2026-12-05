@@ -85,9 +85,7 @@ fn run() -> Result<(), String> {
             channel.peak, channel.rms, channel.nonzero, summary.frames
         );
     }
-    if summary.channels_summary.iter().all(|channel| channel.nonzero == 0) {
-        return Err("capture contains no nonzero samples".into());
-    }
+    validate_channels(&summary)?;
     Ok(())
 }
 
@@ -188,6 +186,18 @@ fn analyze_wav(bytes: &[u8]) -> Result<CaptureSummary, String> {
     })
 }
 
+fn validate_channels(summary: &CaptureSummary) -> Result<(), String> {
+    if let Some((index, _)) = summary
+        .channels_summary
+        .iter()
+        .enumerate()
+        .find(|(_, channel)| channel.nonzero == 0)
+    {
+        return Err(format!("capture channel {index} contains no nonzero samples"));
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -219,5 +229,24 @@ mod tests {
     #[test]
     fn rejects_non_wav_data() {
         assert!(analyze_wav(b"not audio").is_err());
+    }
+
+    #[test]
+    fn requires_every_microphone_channel_to_be_live() {
+        let summary = CaptureSummary {
+            channels: 2,
+            rate: 16_000,
+            bits: 32,
+            frames: 4,
+            data_bytes: 32,
+            channels_summary: vec![
+                ChannelSummary { peak: 3, rms: 2.0, nonzero: 4 },
+                ChannelSummary { peak: 0, rms: 0.0, nonzero: 0 },
+            ],
+        };
+        assert_eq!(
+            validate_channels(&summary).unwrap_err(),
+            "capture channel 1 contains no nonzero samples"
+        );
     }
 }

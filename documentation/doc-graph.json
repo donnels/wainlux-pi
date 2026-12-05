@@ -3539,77 +3539,77 @@
     {
       "conditions": [],
       "kind": "image",
-      "line": 73,
+      "line": 93,
       "source": "documentation/hardware-observations.adoc",
       "target": "documentation/images/test-ladder.png"
     },
     {
       "conditions": [],
       "kind": "image",
-      "line": 95,
+      "line": 115,
       "source": "documentation/hardware-observations.adoc",
       "target": "documentation/images/test-case-07a-limit-stairs.png"
     },
     {
       "conditions": [],
       "kind": "image",
-      "line": 98,
+      "line": 118,
       "source": "documentation/hardware-observations.adoc",
       "target": "documentation/images/test-case-07c-seven-squares.png"
     },
     {
       "conditions": [],
       "kind": "image",
-      "line": 101,
+      "line": 121,
       "source": "documentation/hardware-observations.adoc",
       "target": "documentation/images/test-case-08-blank-rows.png"
     },
     {
       "conditions": [],
       "kind": "image",
-      "line": 104,
+      "line": 124,
       "source": "documentation/hardware-observations.adoc",
       "target": "documentation/images/test-case-09-corners.png"
     },
     {
       "conditions": [],
       "kind": "image",
-      "line": 122,
+      "line": 142,
       "source": "documentation/hardware-observations.adoc",
       "target": "docker/docker-wainlux-rs/docker/app/assets/test-patterns/vertical-comparison.svg"
     },
     {
       "conditions": [],
       "kind": "image",
-      "line": 129,
+      "line": 149,
       "source": "documentation/hardware-observations.adoc",
       "target": "documentation/images/test-card-guide.png"
     },
     {
       "conditions": [],
       "kind": "image",
-      "line": 136,
+      "line": 156,
       "source": "documentation/hardware-observations.adoc",
       "target": "documentation/images/capt-20260127-124112.jpg"
     },
     {
       "conditions": [],
       "kind": "image",
-      "line": 139,
+      "line": 159,
       "source": "documentation/hardware-observations.adoc",
       "target": "documentation/images/capt-20260127-124223.jpg"
     },
     {
       "conditions": [],
       "kind": "image",
-      "line": 142,
+      "line": 162,
       "source": "documentation/hardware-observations.adoc",
       "target": "documentation/images/capt-20260127-124337.jpg"
     },
     {
       "conditions": [],
       "kind": "image",
-      "line": 145,
+      "line": 165,
       "source": "documentation/hardware-observations.adoc",
       "target": "documentation/images/capt-2426611769506763096.jpg"
     },

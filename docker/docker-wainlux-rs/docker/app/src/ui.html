@@ -8,6 +8,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Laser | VSR">
 <meta name="theme-color" content="#8b1e2d">
+<link rel="icon" type="image/png" href="/assets/laser-favicon-32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/assets/laser-favicon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="/assets/laser-favicon-192.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <title>Laser | VSR</title>
 <script>
@@ -712,8 +715,21 @@ async function testHat(kind, payload = {}) {
   try {
     await api(`/api/hat/${kind}-test`, payload);
     await new Promise(resolve => setTimeout(resolve, kind === "microphone" ? 5500 : 4500));
-    if (kind === "microphone") await loadHatMicrophoneSample();
-    status.textContent = " Test complete";
+    if (kind === "microphone") {
+      await loadHatMicrophoneSample();
+      const latest = await api("/api/state");
+      const summary = latest.hat_microphone_result;
+      if (summary?.ok && summary.channels_summary?.length) {
+        const levels = summary.channels_summary.map(channel =>
+          `Ch ${channel.channel}: peak ${channel.peak}, RMS ${Number(channel.rms).toFixed(1)}, ${channel.nonzero}/${channel.frames} nonzero`
+        ).join(" · ");
+        status.textContent = ` Both microphones captured. ${levels}`;
+      } else {
+        status.textContent = ` Failed capture: ${summary?.error || "no channel summary"}`;
+      }
+    } else {
+      status.textContent = " Test complete";
+    }
     $("hat-test-feedback").hidden = false;
   } catch (error) {
     status.textContent = ` Failed or unavailable: ${error.message}. Record the result below.`;

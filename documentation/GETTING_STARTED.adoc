@@ -80,7 +80,7 @@ Capture a bounded two-second microphone sample through the ARM container:
 ./scripts/test_hat_audio_input.sh --target USER@PI-HOST --confirm
 ----
 
-This test maps only `/dev/snd`. The Rust probe records stereo S32_LE PCM at 16 kHz, validates the WAV structure, reports per-channel peak/RMS/nonzero counts and rejects an entirely zero capture. It does not map `/dev/ttyUSB0`, SPI, GPIO or a persistent storage volume, and it removes its temporary WAV on completion.
+This test maps only `/dev/snd`. The Rust probe records stereo S32_LE PCM at 16 kHz, validates the WAV structure, reports per-channel peak/RMS/nonzero counts and fails if either microphone channel is silent. It does not map `/dev/ttyUSB0`, SPI, GPIO or a persistent storage volume, and it removes its temporary WAV on completion.
 
 The corresponding output-only test is:
 
@@ -94,7 +94,7 @@ It generates and plays a bounded 250 ms, 1 kHz stereo tone. The operator UI's Ma
 
 `HAT_AUDIO_INPUT` controls the bounded microphone test and `HAT_AUDIO_OUTPUT` controls the speaker test. Output remains `false`. Enabling output exposes the HAT test panel and playback endpoint; input and output remain separate so verified capture does not imply speaker capability. Playback is currently parked for this installation because `aplay` succeeds but the tested onboard output remains silent after the stock route and full published mixer state were tried.
 
-The operator UI and the MCP service expose bounded HAT diagnostic actions for the display, each RGB LED color, microphone input and optional output. The microphone diagnostic shows `SPEAK NOW` for 1.5 seconds before a three-second capture. Each action is refused while a laser attempt is planned, running or awaiting verdict. The Pi audit log/health remains the authoritative service state; diagnostics never open `/dev/ttyUSB0`.
+The operator UI and the MCP service expose bounded HAT diagnostic actions for the display, each RGB LED color, microphone input and optional output. The microphone diagnostic shows `SPEAK NOW` for 1.5 seconds before a three-second capture, then reports both channels separately. Each action is refused while a laser attempt is planned, running or awaiting verdict. The Pi audit log/health remains the authoritative service state; diagnostics never open `/dev/ttyUSB0`.
 
 Pi/HAT maintenance tests turn the normal status LED off while the test page is active. Each LED test therefore has an observable start: the selected red, green or blue channel lights for four seconds and returns to off. Pending reviewed/planned laser work outside maintenance blinks green for one second on and one second off. The operator UI shows the expected result and records Pass, Deviation or Fail; its comment clears after submission.
 
