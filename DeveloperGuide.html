@@ -637,7 +637,73 @@ pre.rouge .gs {
 <div class="sect2">
 <h3 id="_for_users">1.1. For Users</h3>
 <div class="sect3">
-<h4 id="_deploy_to_pi">1.1.1. Deploy to Pi</h4>
+<h4 id="_bill_of_materials">1.1.1. Bill of Materials</h4>
+<div class="paragraph">
+<p>Only the laser, a Pi with a microSD card, a USB OTG cable and power are required. The rest of the test rig is optional hardware already on hand.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 28.5714%;">
+<col style="width: 14.2857%;">
+<col style="width: 28.5714%;">
+<col style="width: 28.5715%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Part</th>
+<th class="tableblock halign-left valign-top">Required</th>
+<th class="tableblock halign-left valign-top">Source</th>
+<th class="tableblock halign-left valign-top">Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wainlux K6 diode laser (3 W)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Yes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Existing hardware (older model)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Not recorded</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Raspberry Pi Zero W (1W)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Yes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Drawer find</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Unknown</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">microSD card (for Pi OS)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Yes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Drawer find</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Unknown</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Micro-USB OTG cable and Pi power supply</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Yes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Drawer find</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Unknown</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">UPS HAT (battery backup for SPARE)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Drawer find</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Unknown</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">LAFVIN 240 x 280 display / WM8960 audio HAT</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AliExpress</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">~20 EUR</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Raspberry Pi Camera v1.3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Drawer find</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Unknown</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_deploy_to_pi">1.1.2. Deploy to Pi</h4>
 <div class="listingblock">
 <div class="title">Start the preloaded ARM image</div>
 <div class="content">
@@ -1113,25 +1179,30 @@ For day-to-day build, audio analysis, and Pi deployment commands, see <a href="#
 <span class="k">WORKDIR</span><span class="s"> /w/docker</span>
 <span class="k">RUN </span><span class="nv">RUSTFLAGS</span><span class="o">=</span><span class="s2">"-C target-cpu=arm1176jzf-s"</span> cargo build <span class="nt">--release</span> <span class="nt">--locked</span> <span class="nt">-p</span> app <span class="nt">-p</span> hat-display <span class="nt">--target</span> arm-unknown-linux-musleabihf
 
-<span class="c"># Extract only the ARMv6 ALSA command and library. Alpine's package indexes are</span>
-<span class="c"># mutable, so verify the three runtime inputs after installing the pinned version.</span>
-<span class="k">FROM</span><span class="w"> </span><span class="s">--platform=$BUILDPLATFORM docker.io/library/alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">audio</span>
-<span class="k">RUN </span><span class="nb">mkdir</span> <span class="nt">-p</span> /audio-root <span class="se">\
+<span class="c"># Extract only the ARMv6 ALSA tools, musl loader, and empty runtime directories.</span>
+<span class="c"># Alpine's package indexes are mutable, so verify the five runtime inputs after installing the pinned version.</span>
+<span class="k">FROM</span><span class="w"> </span><span class="s">--platform=$BUILDPLATFORM docker.io/library/alpine@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">audio</span>
+<span class="k">RUN </span><span class="nb">mkdir</span> <span class="nt">-p</span> /audio-root /scratch-dirs/tmp /scratch-dirs/data <span class="se">\
+</span>    <span class="o">&amp;&amp;</span> <span class="nb">chmod </span>1777 /scratch-dirs/tmp <span class="se">\
 </span>    <span class="o">&amp;&amp;</span> apk <span class="nt">--root</span> /audio-root <span class="nt">--arch</span> armhf <span class="nt">--initdb</span> <span class="nt">--no-scripts</span> <span class="nt">--allow-untrusted</span> <span class="se">\
 </span>      <span class="nt">--repositories-file</span> /etc/apk/repositories <span class="nt">--keys-dir</span> /etc/apk/keys <span class="se">\
-</span>      add alsa-utils<span class="o">=</span>1.2.12-r2 <span class="se">\
-</span>    <span class="o">&amp;&amp;</span> <span class="nb">echo</span> <span class="s2">"2c71f2c2abc42466bb968435b1d24bbf163a353aedf0a037d1e81d59b0b367af  /audio-root/usr/bin/aplay"</span> | <span class="nb">sha256sum</span> <span class="nt">-c</span> - <span class="se">\
-</span>    <span class="o">&amp;&amp;</span> <span class="nb">echo</span> <span class="s2">"cef14032d5cb44b7c08c48979a8908a34d8f6fab267259971428ae7d1aaba4c2  /audio-root/usr/bin/amixer"</span> | <span class="nb">sha256sum</span> <span class="nt">-c</span> - <span class="se">\
-</span>    <span class="o">&amp;&amp;</span> <span class="nb">echo</span> <span class="s2">"749b83cbd8946253d80006c57905dba842dc9d8d5b5ce457413cc7a92f65cae7  /audio-root/usr/lib/libasound.so.2.0.0"</span> | <span class="nb">sha256sum</span> <span class="nt">-c</span> - <span class="se">\
+</span>      add alsa-utils<span class="o">=</span>1.2.16-r0 <span class="se">\
+</span>    <span class="o">&amp;&amp;</span> <span class="nb">echo</span> <span class="s2">"16d66d1f898bcb244d97608465a77ccee6eb53cb3639180c42bdcfb401b58f5d  /audio-root/lib/ld-musl-armhf.so.1"</span> | <span class="nb">sha256sum</span> <span class="nt">-c</span> - <span class="se">\
+</span>    <span class="o">&amp;&amp;</span> <span class="nb">echo</span> <span class="s2">"f49a6109b4424505a199a094d34c4946cd1b3f50465e3b30db0538d8412ae19a  /audio-root/usr/bin/aplay"</span> | <span class="nb">sha256sum</span> <span class="nt">-c</span> - <span class="se">\
+</span>    <span class="o">&amp;&amp;</span> <span class="nb">echo</span> <span class="s2">"37226fd03b6dea36ffc5e731594ff7da92c1f783d15546297b514f4961f69d6f  /audio-root/usr/bin/amixer"</span> | <span class="nb">sha256sum</span> <span class="nt">-c</span> - <span class="se">\
+</span>    <span class="o">&amp;&amp;</span> <span class="nb">echo</span> <span class="s2">"1a0a74410f47810b41c4648ee38e4f179206cb9d2413d3fca3437d3911802462  /audio-root/usr/lib/libasound.so.2.0.0"</span> | <span class="nb">sha256sum</span> <span class="nt">-c</span> - <span class="se">\
 </span>    <span class="o">&amp;&amp;</span> <span class="nb">echo</span> <span class="s2">"fbcae1033c90a32bbda2d88296ba104ee0527dcbe2fec4380b1cee65f895b89c  /audio-root/usr/share/alsa/alsa.conf"</span> | <span class="nb">sha256sum</span> <span class="nt">-c</span> -
 
-<span class="c"># Runtime: COPY only, so the workstation never runs ARM code.</span>
-<span class="c"># Pinned multi-platform Alpine 3.21 index, including linux/arm/v6.</span>
-<span class="k">FROM</span><span class="s"> docker.io/library/alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab</span>
+<span class="c"># Runtime: shell-less scratch image (COPY only, so the workstation never runs ARM code).</span>
+<span class="k">FROM</span><span class="s"> scratch</span>
+<span class="k">COPY</span><span class="s"> --from=audio /scratch-dirs/tmp /tmp</span>
+<span class="k">COPY</span><span class="s"> --from=audio /scratch-dirs/data /data</span>
 <span class="k">COPY</span><span class="s"> --from=build /w/docker/target/arm-unknown-linux-musleabihf/release/laser-app /usr/local/bin/laser-app</span>
 <span class="k">COPY</span><span class="s"> --from=build /w/docker/target/arm-unknown-linux-musleabihf/release/smoke /usr/local/bin/hat-display-smoke</span>
 <span class="k">COPY</span><span class="s"> --from=build /w/docker/target/arm-unknown-linux-musleabihf/release/hat-audio-capture /usr/local/bin/hat-audio-capture</span>
 <span class="k">COPY</span><span class="s"> --from=build /w/docker/target/arm-unknown-linux-musleabihf/release/hat-audio-beep /usr/local/bin/hat-audio-beep</span>
+<span class="k">COPY</span><span class="s"> --from=audio /audio-root/lib/ld-musl-armhf.so.1 /lib/ld-musl-armhf.so.1</span>
+<span class="k">COPY</span><span class="s"> --from=audio /audio-root/lib/libc.musl-armhf.so.1 /lib/libc.musl-armhf.so.1</span>
 <span class="k">COPY</span><span class="s"> --from=audio /audio-root/usr/bin/aplay /usr/bin/aplay</span>
 <span class="k">COPY</span><span class="s"> --from=audio /audio-root/usr/bin/arecord /usr/bin/arecord</span>
 <span class="k">COPY</span><span class="s"> --from=audio /audio-root/usr/bin/amixer /usr/bin/amixer</span>
@@ -1143,7 +1214,8 @@ For day-to-day build, audio analysis, and Pi deployment commands, see <a href="#
 <span class="k">COPY</span><span class="s"> docker/use-cases /etc/laser/use-cases</span>
 <span class="k">COPY</span><span class="s"> docker/jigs /etc/laser/jigs</span>
 <span class="k">COPY</span><span class="s"> docker/compose/assets/DejaVuSansMono-LICENSE /usr/share/licenses/laser-app/DejaVuSansMono-LICENSE</span>
-<span class="k">ENV</span><span class="s"> LISTEN=0.0.0.0:8081 \</span>
+<span class="k">ENV</span><span class="s"> PATH=/usr/local/bin:/usr/bin:/bin \</span>
+    LISTEN=0.0.0.0:8081 \
     DATA_DIR=/data \
     MACHINE=k6 \
     LASER_PORT=/dev/ttyUSB0 \
@@ -1153,7 +1225,7 @@ For day-to-day build, audio analysis, and Pi deployment commands, see <a href="#
     JIGS=/etc/laser/jigs
 <span class="k">VOLUME</span><span class="s"> /data</span>
 <span class="k">EXPOSE</span><span class="s"> 8081</span>
-<span class="k">CMD</span><span class="s"> ["laser-app"]</span></code></pre>
+<span class="k">CMD</span><span class="s"> ["/usr/local/bin/laser-app"]</span></code></pre>
 </div>
 </div>
 </div>
@@ -1220,10 +1292,13 @@ For day-to-day build, audio analysis, and Pi deployment commands, see <a href="#
 <div class="ulist">
 <ul>
 <li>
-<p><code>GET /health</code> and <code>GET /api/power</code>: latest fuel-gauge reading or an explicit unavailable result.</p>
+<p><code>GET /health</code> and <code>GET /api/power</code>: latest fuel-gauge reading (plus GPIO external-power state when <code>external_power.pin &gt;= 0</code>) or an explicit unavailable result.</p>
 </li>
 <li>
-<p><code>GET /api/capabilities</code>: configured detectors, bus, external-power pin, shutdown policy and build write capabilities.</p>
+<p><code>GET /api/capabilities</code>: configured detectors, bus, external-power pin, shutdown policy and opt-in actuation state (<code>operator_shutdown_supported</code>).</p>
+</li>
+<li>
+<p><code>POST /api/shutdown</code>: opt-in operator host shutdown endpoint. Disabled by default (<code>501</code>); requires <code>shutdown.operator_enabled = true</code>, a configured <code>shutdown.command</code>, and <code>Authorization: Bearer &lt;token&gt;</code> matching <code>shutdown.operator_token_file</code> (<code>0600</code>).</p>
 </li>
 <li>
 <p><code>spare status</code>: one local JSON reading suitable for SSH or the UART console.</p>
@@ -1234,7 +1309,7 @@ For day-to-day build, audio analysis, and Pi deployment commands, see <a href="#
 </ul>
 </div>
 <div class="paragraph">
-<p>No write endpoint exists. I2C reads are the only hardware operation.</p>
+<p>Default deployments remain strictly read-only (<code>shutdown.enabled = false</code>, <code>shutdown.operator_enabled = false</code>). Pass <code>--enable-operator-shutdown</code> to <code>scripts/SPARE_install.sh</code> to generate <code>/etc/wainlux-pi/shutdown.token</code> and opt into authenticated <code>POST /api/shutdown</code>.</p>
 </div>
 </div>
 <div class="sect2">
@@ -1290,7 +1365,7 @@ For day-to-day build, audio analysis, and Pi deployment commands, see <a href="#
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cw2015</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>0x62</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">UPS Lite v1.3-style gauge; VCELL/SOC registers.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">UPS Lite v1.3-style gauge; VCELL/SOC registers. Powers on in sleep mode (<code>0x0A=0xC0</code>); <code>SPARE_install.sh</code> with <code>ups-lite-auto</code> installs a <code>cw2015-wake.conf</code> systemd drop-in so SPARE itself remains read-only.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>max17040</code></p></td>
@@ -1563,10 +1638,10 @@ Build and deployment: <a href="#build-and-test-the-rust-service">Build and Test 
 <div class="sect3">
 <h4 id="_asciidoctor">4.1.1. Asciidoctor</h4>
 <div class="paragraph">
-<p>Pinned local renderer for the repository’s HTML and PDF documentation builds.</p>
+<p>Pinned shell-less Chainguard Ruby renderer for the repository’s HTML and PDF documentation builds. Diagrams are generated separately in <code>docker-plantuml</code> and <code>docker-bytefield</code>.</p>
 </div>
 <div class="paragraph">
-<p>Temporary HIGH/CRITICAL findings are accepted for local repository documentation builds only, through 2027-02-14 or the next image update.</p>
+<p>One HIGH finding (<code>CVE-2026-53727</code> in <code>css_parser 1.22.0</code>, pulled in by <code>asciidoctor-pdf 2.3.28 &#8594; prawn-svg ~&gt; 0.34.0</code>) is ignored under ADR-029 via <code>.trivyignore</code> until 2027-02-14 for local batch-only documentation builds.</p>
 </div>
 <div class="paragraph">
 <p>&lt;!-- container-scan-evidence -&#8594;</p>
@@ -1575,10 +1650,7 @@ Build and deployment: <a href="#build-and-test-the-rust-service">Build and Test 
 <div class="sect3">
 <h4 id="_audio_analysis">4.1.2. Audio Analysis</h4>
 <div class="paragraph">
-<p>Pinned Python and FFmpeg image for audio, report, and retained job-trace analysis.</p>
-</div>
-<div class="paragraph">
-<p>Temporary HIGH/CRITICAL findings are accepted for local analysis on a trusted operator host only, through 2027-02-14 or the next image update. Do not expose this service publicly.</p>
+<p>Pinned Alpine Python and FFmpeg image for audio, report, and retained job-trace analysis. Run only on a trusted operator host; do not expose this service publicly.</p>
 </div>
 <div class="paragraph">
 <p>&lt;!-- container-scan-evidence -&#8594;</p>
@@ -1587,7 +1659,7 @@ Build and deployment: <a href="#build-and-test-the-rust-service">Build and Test 
 <div class="sect3">
 <h4 id="api-contract">4.1.3. Wainlux Rust Service Container</h4>
 <div class="paragraph">
-<p>Provides the ARMv6 laser service for the Raspberry Pi Zero W. The HTTP API contract is in <code>docker/app/api.adoc</code> and is served at <code>GET /api</code>. One HIGH busybox finding (CVE-2026-140044, <code>httpd</code> applet, never started here) is accepted under ADR-029 until 2027-01-31, waiting for a rebuilt Alpine 3.21 base; the runtime stage is COPY-only, so it cannot be upgraded in place.</p>
+<p>Provides the ARMv6 laser service for the Raspberry Pi Zero W in a shell-less <code>scratch</code> container (static musl Rust binaries plus SHA256-verified ARMv6 ALSA tools). The HTTP API contract is in <code>docker/app/api.adoc</code> and is served at <code>GET /api</code>.</p>
 </div>
 <div class="paragraph">
 <p><code>compose.yaml</code> is the mandatory core; it mounts <code>/dev</code> so the service survives USB replugs, and a device cgroup rule limits access to CP210x-class serial nodes. HAT/audio uses <code>compose.optional-hat.yaml</code>; reusable Pi power health uses the independent <code>compose.optional-power.yaml</code>. MCP and helper services are separate integrations and are never required for the browser UI or API to start.</p>
@@ -2075,10 +2147,7 @@ Reviews and acceptance are RAM-only; restart loses them. Do not write payloads i
 <div class="sect3">
 <h4 id="_k6_mcp_preview_client">4.1.4. K6 MCP Preview Client</h4>
 <div class="paragraph">
-<p>This is a networked Streamable HTTP MCP server for the current Rust API. It runs separately from the laser service on a trusted operator host and never owns the serial port. The current Deck-local instance calls the Pi API over Wi-Fi and binds MCP to Deck loopback for VS Code.</p>
-</div>
-<div class="paragraph">
-<p>Temporary HIGH findings are accepted for this trusted-network use only, through 2027-02-14 or the next image update. The service has no client authentication.</p>
+<p>This is a networked Streamable HTTP MCP server for the current Rust API. It runs separately from the laser service on a trusted operator host and never owns the serial port. The current Deck-local instance calls the Pi API over Wi-Fi and binds MCP to Deck loopback for VS Code. The service has no client authentication.</p>
 </div>
 <div class="sect4">
 <h5 id="_scope">4.1.4.1. Scope</h5>
@@ -2204,7 +2273,7 @@ docker compose <span class="nt">-f</span> docker/docker-mcp/compose.yaml up <spa
 </td>
 <td class="content">
 <div class="paragraph">
-<p><strong>Stale as of 2026-11-16.</strong> The pinned local image fails the current scan gate with 49 HIGH OS findings and 5 HIGH Python findings. Do not start it until this is revisited.</p>
+<p><strong>Risk accepted, not ignored (reviewed 2026-12-10).</strong> This image stays local, loopback-only, and off the Pi. We keep scanning and reporting its findings without a <code>.trivyignore</code> file. Remediation is parked. A lean rebuild would clear most OS and Python findings, but upstream <code>chromadb</code> and Ghidra JAR findings remain unfixable here.</p>
 </div>
 </td>
 </tr>
@@ -2226,10 +2295,7 @@ docker compose <span class="nt">-f</span> docker/docker-mcp/compose.yaml up <spa
 <div class="sect3">
 <h4 id="_rust_toolchain">4.1.8. Rust Toolchain</h4>
 <div class="paragraph">
-<p>Pinned native Rust formatter, compiler, and test runner used by <code>scripts/LASER_build.sh</code>.</p>
-</div>
-<div class="paragraph">
-<p>Temporary HIGH/CRITICAL findings are accepted for local build and test use only, through 2027-02-14 or the next image update.</p>
+<p>Pinned Alpine native Rust formatter, compiler, and test runner used by <code>scripts/LASER_build.sh</code>.</p>
 </div>
 <div class="paragraph">
 <p>&lt;!-- container-scan-evidence -&#8594;</p>
@@ -2253,7 +2319,7 @@ docker compose <span class="nt">-f</span> docker/docker-mcp/compose.yaml up <spa
 <div class="content">
 <pre class="rouge highlight"><code data-lang="bash"><span class="nv">IMAGE</span><span class="o">=</span>docker.io/library/alpine:3.24
 podman run <span class="nt">--rm</span> <span class="nt">-v</span> wainlux-trivy-cache:/root/.cache <span class="se">\</span>
-  localhost/wainlux-trivy:0.76.2 image <span class="nt">--quiet</span> <span class="nt">--severity</span> HIGH,CRITICAL <span class="se">\</span>
+  localhost/wainlux-trivy:0.77.0 image <span class="nt">--quiet</span> <span class="nt">--severity</span> HIGH,CRITICAL <span class="se">\</span>
   <span class="nt">--format</span> json <span class="nt">--exit-code</span> 0 <span class="s2">"</span><span class="nv">$IMAGE</span><span class="s2">"</span> <span class="se">\</span>
   | jq <span class="nt">-r</span> <span class="nt">--arg</span> image_id <span class="s2">"</span><span class="nv">$IMAGE</span><span class="s2">"</span> <span class="nt">--arg</span> scanned_utc <span class="s2">"</span><span class="si">$(</span><span class="nb">date</span> <span class="nt">-u</span> +%FT%TZ<span class="si">)</span><span class="s2">"</span> <span class="se">\</span>
       <span class="nt">-f</span> scripts/CONTAINER_trivy-summary.jq</code></pre>
@@ -2281,7 +2347,7 @@ podman run <span class="nt">--rm</span> <span class="nt">-v</span> wainlux-trivy
 <div class="content">
 <pre class="rouge highlight"><code data-lang="bash"><span class="nv">IMAGE</span><span class="o">=</span>docker.io/library/alpine:3.24
 podman run <span class="nt">--rm</span> <span class="nt">-v</span> wainlux-trivy-cache:/root/.cache <span class="se">\</span>
-  localhost/wainlux-trivy:0.76.2 image <span class="nt">--quiet</span> <span class="nt">--severity</span> HIGH,CRITICAL <span class="se">\</span>
+  localhost/wainlux-trivy:0.77.0 image <span class="nt">--quiet</span> <span class="nt">--severity</span> HIGH,CRITICAL <span class="se">\</span>
   <span class="nt">--format</span> json <span class="nt">--exit-code</span> 0 <span class="s2">"</span><span class="nv">$IMAGE</span><span class="s2">"</span> <span class="se">\</span>
   | jq <span class="nt">-r</span> <span class="nt">-f</span> scripts/CONTAINER_trivy-findings.jq <span class="o">&gt;</span> /tmp/alpine-findings.csv</code></pre>
 </div>
@@ -2303,7 +2369,7 @@ podman run <span class="nt">--rm</span> <span class="nt">-v</span> wainlux-trivy
 <div class="content">
 <pre class="rouge highlight"><code data-lang="bash">podman save <span class="nt">--output</span> /tmp/candidate.tar localhost/example:tag
 podman run <span class="nt">--rm</span> <span class="nt">-v</span> /tmp:/scan:ro <span class="nt">-v</span> wainlux-trivy-cache:/root/.cache <span class="se">\</span>
-  localhost/wainlux-trivy:0.76.2 image <span class="nt">--input</span> /scan/candidate.tar <span class="nt">--quiet</span> <span class="se">\</span>
+  localhost/wainlux-trivy:0.77.0 image <span class="nt">--input</span> /scan/candidate.tar <span class="nt">--quiet</span> <span class="se">\</span>
   <span class="nt">--severity</span> HIGH,CRITICAL <span class="nt">--format</span> json <span class="nt">--exit-code</span> 0 <span class="se">\</span>
   | jq <span class="nt">-r</span> <span class="nt">-f</span> scripts/CONTAINER_trivy-findings.jq</code></pre>
 </div>
@@ -2523,7 +2589,7 @@ cargo build <span class="nt">--release</span> <span class="nt">--locked</span> <
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-10 14:56:33 UTC
+Last updated 2026-12-10 21:42:39 UTC
 </div>
 </div>
 </body>

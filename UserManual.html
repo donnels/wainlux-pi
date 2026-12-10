@@ -755,7 +755,10 @@ ISO 7010 M004</p>
 <div class="sect2">
 <h3 id="_readerwriter_integration">3.1. Reader/Writer Integration</h3>
 <div class="paragraph">
-<p>A phone reads and writes NFC cards today. The proposed HW-147 board has SCK/MISO/MOSI/SS SPI pins and a separate TXD/RXD UART header. Its controller, protocol, voltage, tag support, GPIO assignment and sharing with the audio/display HAT are unverified. Hardware photos are in the Next Steps hardware section.</p>
+<p>Today a phone writes and reads NFC cards manually using NFC Tools on iOS. Open NFC Tools, choose Write &#8594; Add a record &#8594; Text (language <code>en</code>), paste the payload and hold the phone to the NTAG215 card; then tap Read to verify the stored text matches byte for byte. The Pi never touches the NFC chip.</p>
+</div>
+<div class="paragraph">
+<p>The proposed HW-147 board has SCK/MISO/MOSI/SS SPI pins and a separate TXD/RXD UART header. Its controller, protocol, voltage, tag support, GPIO assignment and sharing with the audio/display HAT are unverified. Hardware photos are in the Next Steps hardware section.</p>
 </div>
 <div class="paragraph">
 <p>The service and CLI have no NFC reader/writer adapter yet. The planned adapter is separate from laser control: detect the tag and capacity, read existing records, write only after operator confirmation, then read back and compare the full payload. NFC operations never start a laser job. Reject incompatible or too-small tags without truncating or overwriting unrelated records. Test with synthetic data first.</p>
@@ -1008,7 +1011,7 @@ Check app retention and sync settings. Remove temporary files, scan history, cli
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-10 14:56:33 UTC
+Last updated 2026-12-10 21:42:39 UTC
 </div>
 </div>
 </body>
