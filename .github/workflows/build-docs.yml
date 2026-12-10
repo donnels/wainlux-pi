@@ -55,7 +55,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Build, scan, and promote documentation tools
-        run: ./scripts/CONTAINER_update.sh --allow-findings asciidoctor bytefield plantuml
+        run: ./scripts/CONTAINER_update.sh asciidoctor bytefield plantuml
 
       - name: Generate diagrams in pinned local containers
         run: ./scripts/DOCS_diagrams_generate.sh

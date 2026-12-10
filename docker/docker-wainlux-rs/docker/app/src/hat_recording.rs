@@ -67,18 +67,23 @@ pub(crate) fn required_bytes(max_seconds: u64) -> u64 {
     44 + max_seconds * BYTES_PER_SECOND + SPACE_MARGIN_BYTES
 }
 
-fn free_bytes(directory: &Path) -> Result<u64, String> {
-    std::fs::create_dir_all(directory).map_err(|error| format!("{}: {error}", directory.display()))?;
-    let output = Command::new("df").arg("-Pk").arg(directory).output().map_err(|error| format!("df: {error}"))?;
-    if !output.status.success() {
-        return Err(format!("df failed: {}", String::from_utf8_lossy(&output.stderr).trim()));
+pub(crate) fn free_bytes_io(directory: &Path) -> std::io::Result<u64> {
+    use std::ffi::CString;
+    use std::os::unix::ffi::OsStrExt;
+
+    std::fs::create_dir_all(directory)?;
+    let path = CString::new(directory.as_os_str().as_bytes())
+        .map_err(|_| std::io::Error::new(std::io::ErrorKind::InvalidInput, "path contains NUL byte"))?;
+    let mut stat: libc::statvfs = unsafe { std::mem::zeroed() };
+    if unsafe { libc::statvfs(path.as_ptr(), &mut stat) } != 0 {
+        return Err(std::io::Error::last_os_error());
     }
-    parse_df_available(&String::from_utf8_lossy(&output.stdout)).ok_or_else(|| "df output is not readable".into())
+    let block_size = if stat.f_frsize > 0 { stat.f_frsize as u64 } else { stat.f_bsize as u64 };
+    Ok((stat.f_bavail as u64).saturating_mul(block_size))
 }
 
-fn parse_df_available(output: &str) -> Option<u64> {
-    let kib: u64 = output.lines().nth(1)?.split_whitespace().nth(3)?.parse().ok()?;
-    Some(kib * 1024)
+fn free_bytes(directory: &Path) -> Result<u64, String> {
+    free_bytes_io(directory).map_err(|error| format!("statvfs {}: {error}", directory.display()))
 }
 
 /// Reasons that need no network call. `run()` checks these while it holds the state lock.
@@ -333,10 +338,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn reads_available_space_from_posix_df() {
-        let output = "Filesystem     1024-blocks    Used Available Capacity Mounted on\n/dev/root         59000000 18000000  41000000      31% /data\n";
-        assert_eq!(parse_df_available(output), Some(41_000_000 * 1024));
-        assert_eq!(parse_df_available("Filesystem\n"), None);
+    fn reads_available_space_via_statvfs() {
+        let available = free_bytes(&std::env::temp_dir()).expect("statvfs temp_dir");
+        assert!(available > 0);
     }
 
     #[test]

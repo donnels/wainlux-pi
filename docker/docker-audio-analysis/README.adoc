@@ -1,8 +1,6 @@
 = Audio Analysis
 
-Pinned Python and FFmpeg image for audio, report, and retained job-trace analysis.
-
-Temporary HIGH/CRITICAL findings are accepted for local analysis on a trusted operator host only, through 2027-02-14 or the next image update. Do not expose this service publicly.
+Pinned Alpine Python and FFmpeg image for audio, report, and retained job-trace analysis. Run only on a trusted operator host; do not expose this service publicly.
 
 ifndef::single-page[]
 == Build and Scan Evidence

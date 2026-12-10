@@ -18,7 +18,9 @@ endif::single-page[]
 
 == Reader/Writer Integration
 
-A phone reads and writes NFC cards today. The proposed HW-147 board has SCK/MISO/MOSI/SS SPI pins and a separate TXD/RXD UART header. Its controller, protocol, voltage, tag support, GPIO assignment and sharing with the audio/display HAT are unverified. Hardware photos are in the Next Steps hardware section.
+Today a phone writes and reads NFC cards manually using NFC Tools on iOS. Open NFC Tools, choose Write -> Add a record -> Text (language `en`), paste the payload and hold the phone to the NTAG215 card; then tap Read to verify the stored text matches byte for byte. The Pi never touches the NFC chip.
+
+The proposed HW-147 board has SCK/MISO/MOSI/SS SPI pins and a separate TXD/RXD UART header. Its controller, protocol, voltage, tag support, GPIO assignment and sharing with the audio/display HAT are unverified. Hardware photos are in the Next Steps hardware section.
 
 The service and CLI have no NFC reader/writer adapter yet. The planned adapter is separate from laser control: detect the tag and capacity, read existing records, write only after operator confirmation, then read back and compare the full payload. NFC operations never start a laser job. Reject incompatible or too-small tags without truncating or overwriting unrelated records. Test with synthetic data first.
 

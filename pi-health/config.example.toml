@@ -13,13 +13,19 @@ detectors = ["cw2015", "max17040", "ina219"]
 
 [external_power]
 # HAT installations must not use GPIO4 because it is the display reset line.
-# X1202-style deployments can set the correct board pin here.
+# X1202-style deployments set pin = 6 (active_high = true).
+# Leave chip empty to auto-detect /dev/gpiochip4 (Pi 5) then /dev/gpiochip0 (Pi Zero/3/4).
 pin = -1
 active_high = true
+chip = ""
 
 [shutdown]
-# This release exposes policy for audit, but deliberately performs no writes.
+# Safe by default: both automatic policy shutdown and operator POST /api/shutdown
+# remain disabled until explicitly enabled with a command (and token file for operator use).
 enabled = false
+operator_enabled = false
+operator_token_file = ""
+dry_run = false
 command = ""
 grace_secs = 600
 application_quiesce_percent = 50.0

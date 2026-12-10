@@ -1,8 +1,8 @@
-FROM docker.io/library/python@sha256:a5a7017efc5969e00ae2b91c8eb0631049a569652aa4ffc4501769049ae45c72
+FROM docker.io/library/python@sha256:612257d84643cd0004760235eac1b33ca0b4b7d45910a9644033020e9a316487
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends ffmpeg=7:5.1.9-0+deb12u1 \
-    && rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache ffmpeg=9.1-r0 \
+    && pip uninstall -y pip \
+    && rm -rf /usr/local/lib/python*/ensurepip
 
 COPY docker/analyze_laser_audio.py /usr/local/bin/analyze_laser_audio.py
 COPY docker/timeline.js /usr/local/bin/timeline.js

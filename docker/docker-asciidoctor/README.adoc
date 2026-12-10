@@ -1,8 +1,8 @@
 = Asciidoctor
 
-Pinned local renderer for the repository’s HTML and PDF documentation builds.
+Pinned shell-less Chainguard Ruby renderer for the repository’s HTML and PDF documentation builds. Diagrams are generated separately in `docker-plantuml` and `docker-bytefield`.
 
-Temporary HIGH/CRITICAL findings are accepted for local repository documentation builds only, through 2027-02-14 or the next image update.
+One HIGH finding (`CVE-2026-53727` in `css_parser 1.22.0`, pulled in by `asciidoctor-pdf 2.3.28 -> prawn-svg ~> 0.34.0`) is ignored under ADR-029 via `.trivyignore` until 2027-02-14 for local batch-only documentation builds.
 
 ifndef::single-page[]
 == Build and Scan Evidence

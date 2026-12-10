@@ -2,14 +2,26 @@
 set -euo pipefail
 
 DRY_RUN=false
-if [[ "${1:-}" == "--dry-run" ]]; then
-    DRY_RUN=true
-    shift
-fi
+ENABLE_OPERATOR_SHUTDOWN=false
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --dry-run)
+            DRY_RUN=true
+            shift
+            ;;
+        --enable-operator-shutdown)
+            ENABLE_OPERATOR_SHUTDOWN=true
+            shift
+            ;;
+        *)
+            break
+            ;;
+    esac
+done
 
 TARGET="${1:-}"
 if [[ -z "$TARGET" ]]; then
-    echo "Usage: $0 [--dry-run] USER@PI-HOST [PROFILE]" >&2
+    echo "Usage: $0 [--dry-run] [--enable-operator-shutdown] USER@PI-HOST [PROFILE]" >&2
     exit 2
 fi
 
@@ -42,6 +54,10 @@ ssh "$TARGET" 'sudo -n true' || {
 }
 
 if $DRY_RUN; then
+    CW2015_WAKE_DROPIN=disabled
+    if [[ "$PROFILE" == "ups-lite-auto" ]]; then
+        CW2015_WAKE_DROPIN=enabled
+    fi
     cat <<EOF
 SPARE dry-run manifest
 target=$TARGET
@@ -52,6 +68,8 @@ binary=$BINARY
 bind=$BRIDGE_ADDRESS:8093
 config=/etc/wainlux-pi/pi-health.toml
 service=/etc/systemd/system/wainlux-spare.service
+cw2015_wake_dropin=$CW2015_WAKE_DROPIN
+operator_shutdown=$ENABLE_OPERATOR_SHUTDOWN
 backup_root=/var/backups/wainlux-spare
 actions=preserve-config, migrate-thresholds, install-binary, disable-conflicting-legacy-units, enable-spare
 rollback=copy timestamped backup artifacts back with scripts/SPARE_rollback.sh
@@ -74,7 +92,7 @@ STAGE="$(ssh "$TARGET" 'mktemp -d')"
 scp "$BINARY" "$CONFIG_SOURCE" "$TARGET:$STAGE/"
 ssh "$TARGET" "BACKUP_DIR=\"/var/backups/wainlux-spare/\$(date -u +%Y%m%dT%H%M%SZ)\"
 sudo install -d -m 0700 \"\$BACKUP_DIR\"
-for source in /usr/local/lib/wainlux-pi/spare /etc/wainlux-pi/pi-health.toml /etc/systemd/system/wainlux-spare.service; do
+for source in /usr/local/lib/wainlux-pi/spare /etc/wainlux-pi/pi-health.toml /etc/systemd/system/wainlux-spare.service /etc/systemd/system/wainlux-spare.service.d/cw2015-wake.conf; do
     if [ -e \"\$source\" ]; then sudo cp -a \"\$source\" \"\$BACKUP_DIR/\"; fi
 done
 for unit in wainlux-spare.service wainlux-pi-power-health.service ups-lite.service; do
@@ -103,10 +121,23 @@ fi
 if ! grep -q '^warning_percent =' /etc/wainlux-pi/pi-health.toml; then
     sudo sed -i '/^application_quiesce_percent =/a warning_percent = 60.0' /etc/wainlux-pi/pi-health.toml
 fi
+if ! grep -q '^operator_enabled =' /etc/wainlux-pi/pi-health.toml; then
+    sudo sed -i '/^grace_secs =/i operator_enabled = false\noperator_token_file = \"\"\ndry_run = false' /etc/wainlux-pi/pi-health.toml
+fi
+if [ '$ENABLE_OPERATOR_SHUTDOWN' = true ]; then
+    if [ ! -s /etc/wainlux-pi/shutdown.token ]; then
+        head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' | sudo tee /etc/wainlux-pi/shutdown.token >/dev/null
+        echo '' | sudo tee -a /etc/wainlux-pi/shutdown.token >/dev/null
+        sudo chmod 0600 /etc/wainlux-pi/shutdown.token
+    fi
+    sudo sed -i 's/^operator_enabled = .*/operator_enabled = true/' /etc/wainlux-pi/pi-health.toml
+    sudo sed -i 's|^operator_token_file = .*|operator_token_file = \"/etc/wainlux-pi/shutdown.token\"|' /etc/wainlux-pi/pi-health.toml
+    sudo sed -i 's|^command = .*|command = \"/usr/bin/systemctl poweroff\"|' /etc/wainlux-pi/pi-health.toml
+fi
 if ! grep -q '^\\[mqtt\\]' /etc/wainlux-pi/pi-health.toml; then
     printf '%s\n' '' '[mqtt]' 'enabled = false' 'broker_url = \"\"' 'topic_prefix = \"enterprise/spare\"' | sudo tee -a /etc/wainlux-pi/pi-health.toml >/dev/null
 fi
-/usr/local/lib/wainlux-pi/spare --config /etc/wainlux-pi/pi-health.toml status >/dev/null
+sudo /usr/local/lib/wainlux-pi/spare --config /etc/wainlux-pi/pi-health.toml status >/dev/null
 sudo tee /etc/systemd/system/wainlux-spare.service >/dev/null <<EOF
 [Unit]
 Description=SPARE read-only Pi power health API
@@ -122,12 +153,25 @@ PrivateTmp=true
 ProtectHome=true
 ProtectSystem=strict
 DeviceAllow=/dev/i2c-1 rw
+DeviceAllow=/dev/gpiochip0 rw
+DeviceAllow=/dev/gpiochip4 rw
 ProtectKernelTunables=true
 ProtectControlGroups=true
 
 [Install]
 WantedBy=multi-user.target
 EOF
+if [ '$PROFILE' = ups-lite-auto ]; then
+    sudo install -d -m 0755 /etc/systemd/system/wainlux-spare.service.d
+    sudo tee /etc/systemd/system/wainlux-spare.service.d/cw2015-wake.conf >/dev/null <<'DROPIN'
+[Service]
+# CW2015 (UPS-Lite v1.3 at I2C 0x62) powers up in sleep mode (reg 0x0A = 0xC0).
+# Wake it to normal mode (0x00) only if present and sleeping; SPARE itself stays read-only.
+ExecStartPre=-/bin/sh -c 'PATH=/usr/sbin:/sbin:/usr/bin:/bin; if command -v i2cget >/dev/null 2>&1 && [ \"\$(i2cget -y 1 0x62 0x0a 2>/dev/null)\" = \"0xc0\" ]; then i2cset -y 1 0x62 0x0a 0x00 && sleep 1; fi'
+DROPIN
+else
+    sudo rm -f /etc/systemd/system/wainlux-spare.service.d/cw2015-wake.conf
+fi
 rm -rf $STAGE
 sudo systemctl daemon-reload
 sudo systemctl disable --now wainlux-pi-power-health.service 2>/dev/null || true

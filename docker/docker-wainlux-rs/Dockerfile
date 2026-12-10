@@ -8,25 +8,30 @@ COPY docker/ ./docker/
 WORKDIR /w/docker
 RUN RUSTFLAGS="-C target-cpu=arm1176jzf-s" cargo build --release --locked -p app -p hat-display --target arm-unknown-linux-musleabihf
 
-# Extract only the ARMv6 ALSA command and library. Alpine's package indexes are
-# mutable, so verify the three runtime inputs after installing the pinned version.
-FROM --platform=$BUILDPLATFORM docker.io/library/alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab AS audio
-RUN mkdir -p /audio-root \
+# Extract only the ARMv6 ALSA tools, musl loader, and empty runtime directories.
+# Alpine's package indexes are mutable, so verify the five runtime inputs after installing the pinned version.
+FROM --platform=$BUILDPLATFORM docker.io/library/alpine@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS audio
+RUN mkdir -p /audio-root /scratch-dirs/tmp /scratch-dirs/data \
+    && chmod 1777 /scratch-dirs/tmp \
     && apk --root /audio-root --arch armhf --initdb --no-scripts --allow-untrusted \
       --repositories-file /etc/apk/repositories --keys-dir /etc/apk/keys \
-      add alsa-utils=1.2.12-r2 \
-    && echo "2c71f2c2abc42466bb968435b1d24bbf163a353aedf0a037d1e81d59b0b367af  /audio-root/usr/bin/aplay" | sha256sum -c - \
-    && echo "cef14032d5cb44b7c08c48979a8908a34d8f6fab267259971428ae7d1aaba4c2  /audio-root/usr/bin/amixer" | sha256sum -c - \
-    && echo "749b83cbd8946253d80006c57905dba842dc9d8d5b5ce457413cc7a92f65cae7  /audio-root/usr/lib/libasound.so.2.0.0" | sha256sum -c - \
+      add alsa-utils=1.2.16-r0 \
+    && echo "16d66d1f898bcb244d97608465a77ccee6eb53cb3639180c42bdcfb401b58f5d  /audio-root/lib/ld-musl-armhf.so.1" | sha256sum -c - \
+    && echo "f49a6109b4424505a199a094d34c4946cd1b3f50465e3b30db0538d8412ae19a  /audio-root/usr/bin/aplay" | sha256sum -c - \
+    && echo "37226fd03b6dea36ffc5e731594ff7da92c1f783d15546297b514f4961f69d6f  /audio-root/usr/bin/amixer" | sha256sum -c - \
+    && echo "1a0a74410f47810b41c4648ee38e4f179206cb9d2413d3fca3437d3911802462  /audio-root/usr/lib/libasound.so.2.0.0" | sha256sum -c - \
     && echo "fbcae1033c90a32bbda2d88296ba104ee0527dcbe2fec4380b1cee65f895b89c  /audio-root/usr/share/alsa/alsa.conf" | sha256sum -c -
 
-# Runtime: COPY only, so the workstation never runs ARM code.
-# Pinned multi-platform Alpine 3.21 index, including linux/arm/v6.
-FROM docker.io/library/alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
+# Runtime: shell-less scratch image (COPY only, so the workstation never runs ARM code).
+FROM scratch
+COPY --from=audio /scratch-dirs/tmp /tmp
+COPY --from=audio /scratch-dirs/data /data
 COPY --from=build /w/docker/target/arm-unknown-linux-musleabihf/release/laser-app /usr/local/bin/laser-app
 COPY --from=build /w/docker/target/arm-unknown-linux-musleabihf/release/smoke /usr/local/bin/hat-display-smoke
 COPY --from=build /w/docker/target/arm-unknown-linux-musleabihf/release/hat-audio-capture /usr/local/bin/hat-audio-capture
 COPY --from=build /w/docker/target/arm-unknown-linux-musleabihf/release/hat-audio-beep /usr/local/bin/hat-audio-beep
+COPY --from=audio /audio-root/lib/ld-musl-armhf.so.1 /lib/ld-musl-armhf.so.1
+COPY --from=audio /audio-root/lib/libc.musl-armhf.so.1 /lib/libc.musl-armhf.so.1
 COPY --from=audio /audio-root/usr/bin/aplay /usr/bin/aplay
 COPY --from=audio /audio-root/usr/bin/arecord /usr/bin/arecord
 COPY --from=audio /audio-root/usr/bin/amixer /usr/bin/amixer
@@ -38,7 +43,8 @@ COPY docker/tests.toml /etc/laser/tests.toml
 COPY docker/use-cases /etc/laser/use-cases
 COPY docker/jigs /etc/laser/jigs
 COPY docker/compose/assets/DejaVuSansMono-LICENSE /usr/share/licenses/laser-app/DejaVuSansMono-LICENSE
-ENV LISTEN=0.0.0.0:8081 \
+ENV PATH=/usr/local/bin:/usr/bin:/bin \
+    LISTEN=0.0.0.0:8081 \
     DATA_DIR=/data \
     MACHINE=k6 \
     LASER_PORT=/dev/ttyUSB0 \
@@ -48,4 +54,4 @@ ENV LISTEN=0.0.0.0:8081 \
     JIGS=/etc/laser/jigs
 VOLUME /data
 EXPOSE 8081
-CMD ["laser-app"]
+CMD ["/usr/local/bin/laser-app"]

@@ -13,10 +13,12 @@ ssh "$TARGET" "set -eu
 for pair in \
     '$BACKUP_DIR/spare:/usr/local/lib/wainlux-pi/spare' \
     '$BACKUP_DIR/pi-health.toml:/etc/wainlux-pi/pi-health.toml' \
-    '$BACKUP_DIR/wainlux-spare.service:/etc/systemd/system/wainlux-spare.service'; do
+    '$BACKUP_DIR/wainlux-spare.service:/etc/systemd/system/wainlux-spare.service' \
+    '$BACKUP_DIR/cw2015-wake.conf:/etc/systemd/system/wainlux-spare.service.d/cw2015-wake.conf'; do
     source=\${pair%%:*}
     target=\${pair#*:}
     if [ -e \"\$source\" ]; then
+        sudo install -d -m 0755 \"\$(dirname \"\$target\")\"
         sudo cp -a \"\$source\" \"\$target\"
     else
         sudo rm -f \"\$target\"

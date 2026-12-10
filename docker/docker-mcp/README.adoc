@@ -1,8 +1,6 @@
 = K6 MCP Preview Client
 
-This is a networked Streamable HTTP MCP server for the current Rust API. It runs separately from the laser service on a trusted operator host and never owns the serial port. The current Deck-local instance calls the Pi API over Wi-Fi and binds MCP to Deck loopback for VS Code.
-
-Temporary HIGH findings are accepted for this trusted-network use only, through 2027-02-14 or the next image update. The service has no client authentication.
+This is a networked Streamable HTTP MCP server for the current Rust API. It runs separately from the laser service on a trusted operator host and never owns the serial port. The current Deck-local instance calls the Pi API over Wi-Fi and binds MCP to Deck loopback for VS Code. The service has no client authentication.
 
 == Scope
 

@@ -13,7 +13,7 @@ Run commands from the repository root. Replace the image value to scan a differe
 ----
 IMAGE=docker.io/library/alpine:3.24
 podman run --rm -v wainlux-trivy-cache:/root/.cache \
-  localhost/wainlux-trivy:0.76.2 image --quiet --severity HIGH,CRITICAL \
+  localhost/wainlux-trivy:0.77.0 image --quiet --severity HIGH,CRITICAL \
   --format json --exit-code 0 "$IMAGE" \
   | jq -r --arg image_id "$IMAGE" --arg scanned_utc "$(date -u +%FT%TZ)" \
       -f scripts/CONTAINER_trivy-summary.jq
@@ -40,7 +40,7 @@ Use the detail filter when the summary shows findings. It emits CVE IDs, package
 ----
 IMAGE=docker.io/library/alpine:3.24
 podman run --rm -v wainlux-trivy-cache:/root/.cache \
-  localhost/wainlux-trivy:0.76.2 image --quiet --severity HIGH,CRITICAL \
+  localhost/wainlux-trivy:0.77.0 image --quiet --severity HIGH,CRITICAL \
   --format json --exit-code 0 "$IMAGE" \
   | jq -r -f scripts/CONTAINER_trivy-findings.jq > /tmp/alpine-findings.csv
 ----
@@ -61,7 +61,7 @@ For a local image, save it as an archive and mount the containing directory read
 ----
 podman save --output /tmp/candidate.tar localhost/example:tag
 podman run --rm -v /tmp:/scan:ro -v wainlux-trivy-cache:/root/.cache \
-  localhost/wainlux-trivy:0.76.2 image --input /scan/candidate.tar --quiet \
+  localhost/wainlux-trivy:0.77.0 image --input /scan/candidate.tar --quiet \
   --severity HIGH,CRITICAL --format json --exit-code 0 \
   | jq -r -f scripts/CONTAINER_trivy-findings.jq
 ----

@@ -50,7 +50,7 @@ jobs:
         run: ./scripts/SPARE_build.sh
 
       - name: Scan and promote ARMv6 candidate
-        run: ./scripts/CONTAINER_update.sh --allow-findings laser-app
+        run: ./scripts/CONTAINER_update.sh laser-app
 
       - name: Log in to GitHub Container Registry
         if: github.event_name != 'pull_request'

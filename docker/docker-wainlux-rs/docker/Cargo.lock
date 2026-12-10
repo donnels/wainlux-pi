@@ -23,6 +23,7 @@ dependencies = [
  "hat-display",
  "k6",
  "laser",
+ "libc",
  "png",
  "serde",
  "serde_json",

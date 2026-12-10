@@ -44,20 +44,9 @@ pub(crate) fn finalize_trace_file(app: &App, attempt_id: &str, writer: &Arc<Mute
 }
 
 pub(crate) fn create_trace_file(app: &App, attempt_id: &str) -> std::io::Result<Arc<Mutex<TraceFileState>>> {
-    std::fs::create_dir_all(&app.jobs_dir)?;
-    let space = std::process::Command::new("df").args(["-Pk", &app.jobs_dir]).output()?;
-    if !space.status.success() {
-        return Err(std::io::Error::new(std::io::ErrorKind::Other, "could not read free space for trace reservation"));
-    }
-    let output = String::from_utf8_lossy(&space.stdout);
-    let available_kib = output
-        .lines()
-        .last()
-        .and_then(|line| line.split_whitespace().nth(3))
-        .and_then(|value| value.parse::<u64>().ok())
-        .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::Other, "could not parse free space for trace reservation"))?;
+    let available = crate::hat_recording::free_bytes_io(std::path::Path::new(&app.jobs_dir))?;
     let reserve = (app.run_trace_max_bytes as u64).saturating_add(1024 * 1024);
-    if available_kib.saturating_mul(1024) < reserve {
+    if available < reserve {
         return Err(std::io::Error::new(std::io::ErrorKind::Other, "insufficient free space for the configured trace limit"));
     }
     let directory = format!("{}/{}", app.jobs_dir, attempt_id);

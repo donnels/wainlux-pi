@@ -1,6 +1,6 @@
 = Wainlux Rust Service Container
 
-Provides the ARMv6 laser service for the Raspberry Pi Zero W. The HTTP API contract is in `docker/app/api.adoc` and is served at `GET /api`. One HIGH busybox finding (CVE-2026-140044, `httpd` applet, never started here) is accepted under ADR-029 until 2027-01-31, waiting for a rebuilt Alpine 3.21 base; the runtime stage is COPY-only, so it cannot be upgraded in place.
+Provides the ARMv6 laser service for the Raspberry Pi Zero W in a shell-less `scratch` container (static musl Rust binaries plus SHA256-verified ARMv6 ALSA tools). The HTTP API contract is in `docker/app/api.adoc` and is served at `GET /api`.
 
 `compose.yaml` is the mandatory core; it mounts `/dev` so the service survives USB replugs, and a device cgroup rule limits access to CP210x-class serial nodes. HAT/audio uses `compose.optional-hat.yaml`; reusable Pi power health uses the independent `compose.optional-power.yaml`. MCP and helper services are separate integrations and are never required for the browser UI or API to start.
 

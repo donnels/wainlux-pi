@@ -4055,7 +4055,7 @@
         "ifndef:single-page"
       ],
       "kind": "link",
-      "line": 199,
+      "line": 243,
       "source": "documentation/GETTING_STARTED.adoc",
       "target": "docker/docker-wainlux-rs/docker/app/api.adoc"
     },
@@ -4064,7 +4064,7 @@
         "ifndef:single-page"
       ],
       "kind": "link",
-      "line": 200,
+      "line": 244,
       "source": "documentation/GETTING_STARTED.adoc",
       "target": "docker/docker-wainlux-rs/docker/app/src/lib.rs"
     },
@@ -4073,7 +4073,7 @@
         "ifndef:single-page"
       ],
       "kind": "link",
-      "line": 201,
+      "line": 245,
       "source": "documentation/GETTING_STARTED.adoc",
       "target": "docker/docker-wainlux-rs/docker/k6/src/device.rs"
     },
@@ -4082,7 +4082,7 @@
         "ifndef:single-page"
       ],
       "kind": "link",
-      "line": 202,
+      "line": 246,
       "source": "documentation/GETTING_STARTED.adoc",
       "target": "docker/docker-wainlux-rs/docker/app/src/ui.html"
     },
@@ -5695,14 +5695,14 @@
     {
       "conditions": [],
       "kind": "image",
-      "line": 32,
+      "line": 34,
       "source": "documentation/nfc-cards.adoc",
       "target": "documentation/images/capt-recovery-qr.png"
     },
     {
       "conditions": [],
       "kind": "image",
-      "line": 143,
+      "line": 145,
       "source": "documentation/nfc-cards.adoc",
       "target": "documentation/images/test-recovery.png"
     },
@@ -5729,7 +5729,7 @@
         "ifndef:single-page"
       ],
       "kind": "link",
-      "line": 149,
+      "line": 151,
       "source": "documentation/nfc-cards.adoc",
       "target": "documentation/images/test-recovery.plantuml"
     },
@@ -5852,7 +5852,7 @@
         "ifndef:single-page"
       ],
       "kind": "link",
-      "line": 134,
+      "line": 135,
       "source": "pi-health/README.adoc",
       "target": "documentation/GETTING_STARTED.adoc"
     },

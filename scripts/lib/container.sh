@@ -293,7 +293,7 @@ container_scan_image() {
       -v wainlux-trivy-cache:/root/.cache \
       "$scanner_image" image --input /scan/image.tar.gz \
       --severity HIGH,CRITICAL --exit-code 1 --no-progress --quiet --format json "${ignore_args[@]}" >"$scan_json" 2>"$scan_errors" || scan_status=$?
-    if ! host_command jq -e '.Results | type == "array"' "$scan_json" >/dev/null 2>&1; then
+    if ! host_command jq -e '(.SchemaVersion | type == "number") and ((.Results == null) or (.Results | type == "array"))' "$scan_json" >/dev/null 2>&1; then
       echo "Trivy did not produce a complete JSON report (exit $scan_status)." >&2
       tail -n 20 "$scan_errors" >&2
       exit 2

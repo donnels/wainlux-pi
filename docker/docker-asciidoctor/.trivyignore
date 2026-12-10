@@ -1,0 +1,2 @@
+# Local, batch-only AsciiDoc PDF rendering; asciidoctor-pdf 2.3.28 pins prawn-svg ~> 0.34.0 (css_parser 1.22.0). Review before 2027-02-14.
+CVE-2026-53727 exp:2027-02-14

@@ -10,12 +10,13 @@ SPARE is a long-lived native daemon. The initial Python probe proved the protoco
 
 == API
 
-* `GET /health` and `GET /api/power`: latest fuel-gauge reading or an explicit unavailable result.
-* `GET /api/capabilities`: configured detectors, bus, external-power pin, shutdown policy and build write capabilities.
+* `GET /health` and `GET /api/power`: latest fuel-gauge reading (plus GPIO external-power state when `external_power.pin >= 0`) or an explicit unavailable result.
+* `GET /api/capabilities`: configured detectors, bus, external-power pin, shutdown policy and opt-in actuation state (`operator_shutdown_supported`).
+* `POST /api/shutdown`: opt-in operator host shutdown endpoint. Disabled by default (`501`); requires `shutdown.operator_enabled = true`, a configured `shutdown.command`, and `Authorization: Bearer <token>` matching `shutdown.operator_token_file` (`0600`).
 * `spare status`: one local JSON reading suitable for SSH or the UART console.
 * `spare capabilities`: local configuration and actuator inventory.
 
-No write endpoint exists. I2C reads are the only hardware operation.
+Default deployments remain strictly read-only (`shutdown.enabled = false`, `shutdown.operator_enabled = false`). Pass `--enable-operator-shutdown` to `scripts/SPARE_install.sh` to generate `/etc/wainlux-pi/shutdown.token` and opt into authenticated `POST /api/shutdown`.
 
 == Design rules
 
@@ -37,7 +38,7 @@ No write endpoint exists. I2C reads are the only hardware operation.
 
 | `cw2015`
 | `0x62`
-| UPS Lite v1.3-style gauge; VCELL/SOC registers.
+| UPS Lite v1.3-style gauge; VCELL/SOC registers. Powers on in sleep mode (`0x0A=0xC0`); `SPARE_install.sh` with `ups-lite-auto` installs a `cw2015-wake.conf` systemd drop-in so SPARE itself remains read-only.
 
 | `max17040`
 | `0x36`

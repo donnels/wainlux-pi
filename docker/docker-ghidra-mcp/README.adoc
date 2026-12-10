@@ -4,10 +4,10 @@ Local, loopback-only MCP wrapper for Ghidra analysis. Mount the vendor JAR read-
 
 [IMPORTANT]
 ====
-**Stale as of 2026-11-16.** The pinned local image fails the current scan gate with 49 HIGH OS findings and 5 HIGH Python findings. Do not start it until this is revisited.
+**Risk accepted, not ignored (reviewed 2026-12-10).** This image stays local, loopback-only, and off the Pi. We keep scanning and reporting its findings without a `.trivyignore` file. Remediation is parked. A lean rebuild would clear most OS and Python findings, but upstream `chromadb` and Ghidra JAR findings remain unfixable here.
 ====
 
-// TODO: When Ghidra analysis is needed again, check for a newer Ghidra and PyGhidra MCP release, update the pinned image digest, then rebuild, scan, and verify the MCP before starting it. Check the base distribution and package manager; an OS package upgrade does not update Ghidra itself.
+// Excluded from default updates and CI; scan explicitly with ./scripts/CONTAINER_update.sh --allow-findings --rescan ghidra-mcp.
 
 link:https://github.com/clearbluejar/pyghidra-mcp[Upstream project]
 

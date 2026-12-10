@@ -18,6 +18,50 @@ Quick guide to using this repository.
 
 == For Users
 
+=== Bill of Materials
+
+Only the laser, a Pi with a microSD card, a USB OTG cable and power are required. The rest of the test rig is optional hardware already on hand.
+
+[cols="2,1,2,2",options="header"]
+|===
+|Part |Required |Source |Cost
+
+|Wainlux K6 diode laser (3 W)
+|Yes
+|Existing hardware (older model)
+|Not recorded
+
+|Raspberry Pi Zero W (1W)
+|Yes
+|Drawer find
+|Unknown
+
+|microSD card (for Pi OS)
+|Yes
+|Drawer find
+|Unknown
+
+|Micro-USB OTG cable and Pi power supply
+|Yes
+|Drawer find
+|Unknown
+
+|UPS HAT (battery backup for SPARE)
+|No
+|Drawer find
+|Unknown
+
+|LAFVIN 240 x 280 display / WM8960 audio HAT
+|No
+|AliExpress
+|~20 EUR
+
+|Raspberry Pi Camera v1.3
+|No
+|Drawer find
+|Unknown
+|===
+
 === Deploy to Pi
 
 .Start the preloaded ARM image
