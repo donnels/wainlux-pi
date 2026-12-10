@@ -1,0 +1,2530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.26">
+<link rel="icon" type="image/x-icon" href="data:image/x-icon;base64,AAABAAEAEBAAAAEAIABoBAAAFgAAACgAAAAQAAAAIAAAAAEAIAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wCqVQBVqlUAf6pVAH+qVQB/qlUAf6pVAH+qVQB/qlUAf6pVAH+qVQB/qlUAf6pVAH+qVQBVqlUAVapVAH+qVQD/qlUA/6pVAP+qVQD/qlUA/6pVAP+qVQD/qlUA/6pVAP+qVQD/qlUA/6pVAH+qVQB/qlUA/6pVAP+qVQD/qlUA/6pVAP+qVQD/qlUA/6pVAP+qVQD/qlUA/6pVAP+qVQD/qlUA/6pVAH+qVQB/qlUA/6pVAP+qVQD/qlUA/6pVAP+qVQD/qlUA/6pVAP+qVQD/qlUA/6pVAP+qVQD/qlUAf6pVAH+qVQD/qlUA/6pVAP+qVQD/qlUA/6pVAP+qVQD/qlUA/6pVAP+qVQD/qlUA/6pVAP+qVQB/qlUAf6pVAP+qVQD/qlUA/6pVAP+qVQD/qlUA/6pVAP+qVQD/qlUA/6pVAP+qVQD/qlUA/6pVAH+qVQB/qlUA/6pVAP+qVQD/qlUA/6pVAP+qVQD/qlUA/6pVAP+qVQD/qlUA/6pVAP+qVQD/qlUAf6pVAH+qVQD/qlUA/6pVAP+qVQD/qlUA/6pVAP+qVQD/qlUA/6pVAP+qVQD/qlUA/6pVAP+qVQB/qlUAVapVAH+qVQB/qlUAf6pVAH+qVQB/qlUAf6pVAH+qVQB/qlUAf6pVAH+qVQB/qlUAf6pVAFX///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==">
+<title>Wainlux K6 Pi: Developer and Operations Guide</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<style>
+/*! Asciidoctor default stylesheet | MIT License | https://asciidoctor.org */
+/* Uncomment the following line when using as a custom stylesheet */
+/* @import "https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700"; */
+html{font-family:sans-serif;-webkit-text-size-adjust:100%}
+a{background:none}
+a:focus{outline:thin dotted}
+a:active,a:hover{outline:0}
+h1{font-size:2em;margin:.67em 0}
+b,strong{font-weight:bold}
+abbr{font-size:.9em}
+abbr[title]{cursor:help;border-bottom:1px dotted #dddddf;text-decoration:none}
+dfn{font-style:italic}
+hr{height:0}
+mark{background:#ff0;color:#000}
+code,kbd,pre,samp{font-family:monospace;font-size:1em}
+pre{white-space:pre-wrap}
+q{quotes:"\201C" "\201D" "\2018" "\2019"}
+small{font-size:80%}
+sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}
+sup{top:-.5em}
+sub{bottom:-.25em}
+img{border:0}
+svg:not(:root){overflow:hidden}
+figure{margin:0}
+audio,video{display:inline-block}
+audio:not([controls]){display:none;height:0}
+fieldset{border:1px solid silver;margin:0 2px;padding:.35em .625em .75em}
+legend{border:0;padding:0}
+button,input,select,textarea{font-family:inherit;font-size:100%;margin:0}
+button,input{line-height:normal}
+button,select{text-transform:none}
+button,html input[type=button],input[type=reset],input[type=submit]{-webkit-appearance:button;cursor:pointer}
+button[disabled],html input[disabled]{cursor:default}
+input[type=checkbox],input[type=radio]{padding:0}
+button::-moz-focus-inner,input::-moz-focus-inner{border:0;padding:0}
+textarea{overflow:auto;vertical-align:top}
+table{border-collapse:collapse;border-spacing:0}
+*,::before,::after{box-sizing:border-box}
+html,body{font-size:100%}
+body{background:#fff;color:rgba(0,0,0,.8);padding:0;margin:0;font-family:"Noto Serif","DejaVu Serif",serif;line-height:1;position:relative;cursor:auto;-moz-tab-size:4;-o-tab-size:4;tab-size:4;word-wrap:anywhere;-moz-osx-font-smoothing:grayscale;-webkit-font-smoothing:antialiased}
+a:hover{cursor:pointer}
+img,object,embed{max-width:100%;height:auto}
+object,embed{height:100%}
+img{-ms-interpolation-mode:bicubic}
+.left{float:left!important}
+.right{float:right!important}
+.text-left{text-align:left!important}
+.text-right{text-align:right!important}
+.text-center{text-align:center!important}
+.text-justify{text-align:justify!important}
+.hide{display:none}
+img,object,svg{display:inline-block;vertical-align:middle}
+textarea{height:auto;min-height:50px}
+select{width:100%}
+.subheader,.admonitionblock td.content>.title,.audioblock>.title,.exampleblock>.title,.imageblock>.title,.listingblock>.title,.literalblock>.title,.stemblock>.title,.openblock>.title,.paragraph>.title,.quoteblock>.title,table.tableblock>.title,.verseblock>.title,.videoblock>.title,.dlist>.title,.olist>.title,.ulist>.title,.qlist>.title,.hdlist>.title{line-height:1.45;color:#7a2518;font-weight:400;margin-top:0;margin-bottom:.25em}
+div,dl,dt,dd,ul,ol,li,h1,h2,h3,#toctitle,.sidebarblock>.content>.title,h4,h5,h6,pre,form,p,blockquote,th,td{margin:0;padding:0}
+a{color:#2156a5;text-decoration:underline;line-height:inherit}
+a:hover,a:focus{color:#1d4b8f}
+a img{border:0}
+p{line-height:1.6;margin-bottom:1.25em;text-rendering:optimizeLegibility}
+p aside{font-size:.875em;line-height:1.35;font-style:italic}
+h1,h2,h3,#toctitle,.sidebarblock>.content>.title,h4,h5,h6{font-family:"Open Sans","DejaVu Sans",sans-serif;font-weight:300;font-style:normal;color:#ba3925;text-rendering:optimizeLegibility;margin-top:1em;margin-bottom:.5em;line-height:1.0125em}
+h1 small,h2 small,h3 small,#toctitle small,.sidebarblock>.content>.title small,h4 small,h5 small,h6 small{font-size:60%;color:#e99b8f;line-height:0}
+h1{font-size:2.125em}
+h2{font-size:1.6875em}
+h3,#toctitle,.sidebarblock>.content>.title{font-size:1.375em}
+h4,h5{font-size:1.125em}
+h6{font-size:1em}
+hr{border:solid #dddddf;border-width:1px 0 0;clear:both;margin:1.25em 0 1.1875em}
+em,i{font-style:italic;line-height:inherit}
+strong,b{font-weight:bold;line-height:inherit}
+small{font-size:60%;line-height:inherit}
+code{font-family:"Droid Sans Mono","DejaVu Sans Mono",monospace;font-weight:400;color:rgba(0,0,0,.9)}
+ul,ol,dl{line-height:1.6;margin-bottom:1.25em;list-style-position:outside;font-family:inherit}
+ul,ol{margin-left:1.5em}
+ul li ul,ul li ol{margin-left:1.25em;margin-bottom:0}
+ul.circle{list-style-type:circle}
+ul.disc{list-style-type:disc}
+ul.square{list-style-type:square}
+ul.circle ul:not([class]),ul.disc ul:not([class]),ul.square ul:not([class]){list-style:inherit}
+ol li ul,ol li ol{margin-left:1.25em;margin-bottom:0}
+dl dt{margin-bottom:.3125em;font-weight:bold}
+dl dd{margin-bottom:1.25em}
+blockquote{margin:0 0 1.25em;padding:.5625em 1.25em 0 1.1875em;border-left:1px solid #ddd}
+blockquote,blockquote p{line-height:1.6;color:rgba(0,0,0,.85)}
+@media screen and (min-width:768px){h1,h2,h3,#toctitle,.sidebarblock>.content>.title,h4,h5,h6{line-height:1.2}
+h1{font-size:2.75em}
+h2{font-size:2.3125em}
+h3,#toctitle,.sidebarblock>.content>.title{font-size:1.6875em}
+h4{font-size:1.4375em}}
+table{background:#fff;margin-bottom:1.25em;border:1px solid #dedede;word-wrap:normal}
+table thead,table tfoot{background:#f7f8f7}
+table thead tr th,table thead tr td,table tfoot tr th,table tfoot tr td{padding:.5em .625em .625em;font-size:inherit;color:rgba(0,0,0,.8);text-align:left}
+table tr th,table tr td{padding:.5625em .625em;font-size:inherit;color:rgba(0,0,0,.8)}
+table tr.even,table tr.alt{background:#f8f8f7}
+table thead tr th,table tfoot tr th,table tbody tr td,table tr td,table tfoot tr td{line-height:1.6}
+h1,h2,h3,#toctitle,.sidebarblock>.content>.title,h4,h5,h6{line-height:1.2;word-spacing:-.05em}
+h1 strong,h2 strong,h3 strong,#toctitle strong,.sidebarblock>.content>.title strong,h4 strong,h5 strong,h6 strong{font-weight:400}
+.center{margin-left:auto;margin-right:auto}
+.stretch{width:100%}
+.clearfix::before,.clearfix::after,.float-group::before,.float-group::after{content:" ";display:table}
+.clearfix::after,.float-group::after{clear:both}
+:not(pre).nobreak{word-wrap:normal}
+:not(pre).nowrap{white-space:nowrap}
+:not(pre).pre-wrap{white-space:pre-wrap}
+:not(pre):not([class^=L])>code{font-size:.9375em;font-style:normal!important;letter-spacing:0;padding:.1em .5ex;word-spacing:-.15em;background:#f7f7f8;border-radius:4px;line-height:1.45;text-rendering:optimizeSpeed}
+pre{color:rgba(0,0,0,.9);font-family:"Droid Sans Mono","DejaVu Sans Mono",monospace;line-height:1.45;text-rendering:optimizeSpeed}
+pre code,pre pre{color:inherit;font-size:inherit;line-height:inherit}
+pre.nowrap,pre.nowrap pre{white-space:pre;word-wrap:normal}
+em em{font-style:normal}
+strong strong{font-weight:400}
+.keyseq{color:rgba(51,51,51,.8)}
+kbd{font-family:"Droid Sans Mono","DejaVu Sans Mono",monospace;display:inline-block;color:rgba(0,0,0,.8);font-size:.65em;line-height:1.45;background:#f7f7f7;border:1px solid #ccc;border-radius:3px;box-shadow:0 1px 0 rgba(0,0,0,.2),inset 0 0 0 .1em #fff;margin:0 .15em;padding:.2em .5em;vertical-align:middle;position:relative;top:-.1em;white-space:nowrap}
+.keyseq kbd:first-child{margin-left:0}
+.keyseq kbd:last-child{margin-right:0}
+.menuseq,.menuref{color:#000}
+.menuseq b:not(.caret),.menuref{font-weight:inherit}
+.menuseq{word-spacing:-.02em}
+.menuseq b.caret{font-size:1.25em;line-height:.8}
+.menuseq i.caret{font-weight:bold;text-align:center;width:.45em}
+b.button::before,b.button::after{position:relative;top:-1px;font-weight:400}
+b.button::before{content:"[";padding:0 3px 0 2px}
+b.button::after{content:"]";padding:0 2px 0 3px}
+p a>code:hover{color:rgba(0,0,0,.9)}
+#header,#content,#footnotes,#footer{width:100%;margin:0 auto;max-width:62.5em;*zoom:1;position:relative;padding-left:.9375em;padding-right:.9375em}
+#header::before,#header::after,#content::before,#content::after,#footnotes::before,#footnotes::after,#footer::before,#footer::after{content:" ";display:table}
+#header::after,#content::after,#footnotes::after,#footer::after{clear:both}
+#content{margin-top:1.25em}
+#content::before{content:none}
+#header>h1:first-child{color:rgba(0,0,0,.85);margin-top:2.25rem;margin-bottom:0}
+#header>h1:first-child+#toc{margin-top:8px;border-top:1px solid #dddddf}
+#header>h1:only-child{border-bottom:1px solid #dddddf;padding-bottom:8px}
+#header .details{border-bottom:1px solid #dddddf;line-height:1.45;padding-top:.25em;padding-bottom:.25em;padding-left:.25em;color:rgba(0,0,0,.6);display:flex;flex-flow:row wrap}
+#header .details span:first-child{margin-left:-.125em}
+#header .details span.email a{color:rgba(0,0,0,.85)}
+#header .details br{display:none}
+#header .details br+span::before{content:"\00a0\2013\00a0"}
+#header .details br+span.author::before{content:"\00a0\22c5\00a0";color:rgba(0,0,0,.85)}
+#header .details br+span#revremark::before{content:"\00a0|\00a0"}
+#header #revnumber{text-transform:capitalize}
+#header #revnumber::after{content:"\00a0"}
+#content>h1:first-child:not([class]){color:rgba(0,0,0,.85);border-bottom:1px solid #dddddf;padding-bottom:8px;margin-top:0;padding-top:1rem;margin-bottom:1.25rem}
+#toc{border-bottom:1px solid #e7e7e9;padding-bottom:.5em}
+#toc>ul{margin-left:.125em}
+#toc ul.sectlevel0>li>a{font-style:italic}
+#toc ul.sectlevel0 ul.sectlevel1{margin:.5em 0}
+#toc ul{font-family:"Open Sans","DejaVu Sans",sans-serif;list-style-type:none}
+#toc li{line-height:1.3334;margin-top:.3334em}
+#toc a{text-decoration:none}
+#toc a:active{text-decoration:underline}
+#toctitle{color:#7a2518;font-size:1.2em}
+@media screen and (min-width:768px){#toctitle{font-size:1.375em}
+body.toc2{padding-left:15em;padding-right:0}
+body.toc2 #header>h1:nth-last-child(2){border-bottom:1px solid #dddddf;padding-bottom:8px}
+#toc.toc2{margin-top:0!important;background:#f8f8f7;position:fixed;width:15em;left:0;top:0;border-right:1px solid #e7e7e9;border-top-width:0!important;border-bottom-width:0!important;z-index:1000;padding:1.25em 1em;height:100%;overflow:auto}
+#toc.toc2 #toctitle{margin-top:0;margin-bottom:.8rem;font-size:1.2em}
+#toc.toc2>ul{font-size:.9em;margin-bottom:0}
+#toc.toc2 ul ul{margin-left:0;padding-left:1em}
+#toc.toc2 ul.sectlevel0 ul.sectlevel1{padding-left:0;margin-top:.5em;margin-bottom:.5em}
+body.toc2.toc-right{padding-left:0;padding-right:15em}
+body.toc2.toc-right #toc.toc2{border-right-width:0;border-left:1px solid #e7e7e9;left:auto;right:0}}
+@media screen and (min-width:1280px){body.toc2{padding-left:20em;padding-right:0}
+#toc.toc2{width:20em}
+#toc.toc2 #toctitle{font-size:1.375em}
+#toc.toc2>ul{font-size:.95em}
+#toc.toc2 ul ul{padding-left:1.25em}
+body.toc2.toc-right{padding-left:0;padding-right:20em}}
+#content #toc{border:1px solid #e0e0dc;margin-bottom:1.25em;padding:1.25em;background:#f8f8f7;border-radius:4px}
+#content #toc>:first-child{margin-top:0}
+#content #toc>:last-child{margin-bottom:0}
+#footer{max-width:none;background:rgba(0,0,0,.8);padding:1.25em}
+#footer-text{color:hsla(0,0%,100%,.8);line-height:1.44}
+#content{margin-bottom:.625em}
+.sect1{padding-bottom:.625em}
+@media screen and (min-width:768px){#content{margin-bottom:1.25em}
+.sect1{padding-bottom:1.25em}}
+.sect1:last-child{padding-bottom:0}
+.sect1+.sect1{border-top:1px solid #e7e7e9}
+#content h1>a.anchor,h2>a.anchor,h3>a.anchor,#toctitle>a.anchor,.sidebarblock>.content>.title>a.anchor,h4>a.anchor,h5>a.anchor,h6>a.anchor{position:absolute;z-index:1001;width:1.5ex;margin-left:-1.5ex;display:block;text-decoration:none!important;visibility:hidden;text-align:center;font-weight:400}
+#content h1>a.anchor::before,h2>a.anchor::before,h3>a.anchor::before,#toctitle>a.anchor::before,.sidebarblock>.content>.title>a.anchor::before,h4>a.anchor::before,h5>a.anchor::before,h6>a.anchor::before{content:"\00A7";font-size:.85em;display:block;padding-top:.1em}
+#content h1:hover>a.anchor,#content h1>a.anchor:hover,h2:hover>a.anchor,h2>a.anchor:hover,h3:hover>a.anchor,#toctitle:hover>a.anchor,.sidebarblock>.content>.title:hover>a.anchor,h3>a.anchor:hover,#toctitle>a.anchor:hover,.sidebarblock>.content>.title>a.anchor:hover,h4:hover>a.anchor,h4>a.anchor:hover,h5:hover>a.anchor,h5>a.anchor:hover,h6:hover>a.anchor,h6>a.anchor:hover{visibility:visible}
+#content h1>a.link,h2>a.link,h3>a.link,#toctitle>a.link,.sidebarblock>.content>.title>a.link,h4>a.link,h5>a.link,h6>a.link{color:#ba3925;text-decoration:none}
+#content h1>a.link:hover,h2>a.link:hover,h3>a.link:hover,#toctitle>a.link:hover,.sidebarblock>.content>.title>a.link:hover,h4>a.link:hover,h5>a.link:hover,h6>a.link:hover{color:#a53221}
+details,.audioblock,.imageblock,.literalblock,.listingblock,.stemblock,.videoblock{margin-bottom:1.25em}
+details{margin-left:1.25rem}
+details>summary{cursor:pointer;display:block;position:relative;line-height:1.6;margin-bottom:.625rem;outline:none;-webkit-tap-highlight-color:transparent}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"";border:solid transparent;border-left:solid;border-width:.3em 0 .3em .5em;position:absolute;top:.5em;left:-1.25rem;transform:translateX(15%)}
+details[open]>summary::before{border:solid transparent;border-top:solid;border-width:.5em .3em 0;transform:translateY(15%)}
+details>summary::after{content:"";width:1.25rem;height:1em;position:absolute;top:.3em;left:-1.25rem}
+.admonitionblock td.content>.title,.audioblock>.title,.exampleblock>.title,.imageblock>.title,.listingblock>.title,.literalblock>.title,.stemblock>.title,.openblock>.title,.paragraph>.title,.quoteblock>.title,table.tableblock>.title,.verseblock>.title,.videoblock>.title,.dlist>.title,.olist>.title,.ulist>.title,.qlist>.title,.hdlist>.title{text-rendering:optimizeLegibility;text-align:left;font-family:"Noto Serif","DejaVu Serif",serif;font-size:1rem;font-style:italic}
+table.tableblock.fit-content>caption.title{white-space:nowrap;width:0}
+.paragraph.lead>p,#preamble>.sectionbody>[class=paragraph]:first-of-type p{font-size:1.21875em;line-height:1.6;color:rgba(0,0,0,.85)}
+.admonitionblock>table{border-collapse:separate;border:0;background:none;width:100%}
+.admonitionblock>table td.icon{text-align:center;width:80px}
+.admonitionblock>table td.icon img{max-width:none}
+.admonitionblock>table td.icon .title{font-weight:bold;font-family:"Open Sans","DejaVu Sans",sans-serif;text-transform:uppercase}
+.admonitionblock>table td.content{padding-left:1.125em;padding-right:1.25em;border-left:1px solid #dddddf;color:rgba(0,0,0,.6);word-wrap:anywhere}
+.admonitionblock>table td.content>:last-child>:last-child{margin-bottom:0}
+.exampleblock>.content{border:1px solid #e6e6e6;margin-bottom:1.25em;padding:1.25em;background:#fff;border-radius:4px}
+.sidebarblock{border:1px solid #dbdbd6;margin-bottom:1.25em;padding:1.25em;background:#f3f3f2;border-radius:4px}
+.sidebarblock>.content>.title{color:#7a2518;margin-top:0;text-align:center}
+.exampleblock>.content>:first-child,.sidebarblock>.content>:first-child{margin-top:0}
+.exampleblock>.content>:last-child,.exampleblock>.content>:last-child>:last-child,.exampleblock>.content .olist>ol>li:last-child>:last-child,.exampleblock>.content .ulist>ul>li:last-child>:last-child,.exampleblock>.content .qlist>ol>li:last-child>:last-child,.sidebarblock>.content>:last-child,.sidebarblock>.content>:last-child>:last-child,.sidebarblock>.content .olist>ol>li:last-child>:last-child,.sidebarblock>.content .ulist>ul>li:last-child>:last-child,.sidebarblock>.content .qlist>ol>li:last-child>:last-child{margin-bottom:0}
+.literalblock pre,.listingblock>.content>pre{border-radius:4px;overflow-x:auto;padding:1em;font-size:.8125em}
+@media screen and (min-width:768px){.literalblock pre,.listingblock>.content>pre{font-size:.90625em}}
+@media screen and (min-width:1280px){.literalblock pre,.listingblock>.content>pre{font-size:1em}}
+.literalblock pre,.listingblock>.content>pre:not(.highlight),.listingblock>.content>pre[class=highlight],.listingblock>.content>pre[class^="highlight "]{background:#f7f7f8}
+.literalblock.output pre{color:#f7f7f8;background:rgba(0,0,0,.9)}
+.listingblock>.content{position:relative}
+.listingblock pre>code{display:block}
+.listingblock code[data-lang]::before{display:none;content:attr(data-lang);position:absolute;font-size:.75em;top:.425rem;right:.5rem;line-height:1;text-transform:uppercase;color:inherit;opacity:.5}
+.listingblock:hover code[data-lang]::before{display:block}
+.listingblock.terminal pre .command::before{content:attr(data-prompt);padding-right:.5em;color:inherit;opacity:.5}
+.listingblock.terminal pre .command:not([data-prompt])::before{content:"$"}
+.listingblock pre.highlightjs{padding:0}
+.listingblock pre.highlightjs>code{padding:1em;border-radius:4px}
+.listingblock pre.prettyprint{border-width:0}
+.prettyprint{background:#f7f7f8}
+pre.prettyprint .linenums{line-height:1.45;margin-left:2em}
+pre.prettyprint li{background:none;list-style-type:inherit;padding-left:0}
+pre.prettyprint li code[data-lang]::before{opacity:1}
+pre.prettyprint li:not(:first-child) code[data-lang]::before{display:none}
+table.linenotable{border-collapse:separate;border:0;margin-bottom:0;background:none}
+table.linenotable td[class]{color:inherit;vertical-align:top;padding:0;line-height:inherit;white-space:normal}
+table.linenotable td.code{padding-left:.75em}
+table.linenotable td.linenos,pre.pygments .linenos{border-right:1px solid;opacity:.35;padding-right:.5em;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none}
+pre.pygments span.linenos{display:inline-block;margin-right:.75em}
+.quoteblock{margin:0 1em 1.25em 1.5em;display:table}
+.quoteblock:not(.excerpt)>.title{margin-left:-1.5em;margin-bottom:.75em}
+.quoteblock blockquote,.quoteblock p{color:rgba(0,0,0,.85);font-size:1.15rem;line-height:1.75;word-spacing:.1em;letter-spacing:0;font-style:italic;text-align:justify}
+.quoteblock blockquote{margin:0;padding:0;border:0}
+.quoteblock blockquote::before{content:"\201c";float:left;font-size:2.75em;font-weight:bold;line-height:.6em;margin-left:-.6em;color:#7a2518;text-shadow:0 1px 2px rgba(0,0,0,.1)}
+.quoteblock blockquote>.paragraph:last-child p{margin-bottom:0}
+.quoteblock .attribution{margin-top:.75em;margin-right:.5ex;text-align:right}
+.verseblock{margin:0 1em 1.25em}
+.verseblock pre{font-family:"Open Sans","DejaVu Sans",sans-serif;font-size:1.15rem;color:rgba(0,0,0,.85);font-weight:300;text-rendering:optimizeLegibility}
+.verseblock pre strong{font-weight:400}
+.verseblock .attribution{margin-top:1.25rem;margin-left:.5ex}
+.quoteblock .attribution,.verseblock .attribution{font-size:.9375em;line-height:1.45;font-style:italic}
+.quoteblock .attribution br,.verseblock .attribution br{display:none}
+.quoteblock .attribution cite,.verseblock .attribution cite{display:block;letter-spacing:-.025em;color:rgba(0,0,0,.6)}
+.quoteblock.abstract blockquote::before,.quoteblock.excerpt blockquote::before,.quoteblock .quoteblock blockquote::before{display:none}
+.quoteblock.abstract blockquote,.quoteblock.abstract p,.quoteblock.excerpt blockquote,.quoteblock.excerpt p,.quoteblock .quoteblock blockquote,.quoteblock .quoteblock p{line-height:1.6;word-spacing:0}
+.quoteblock.abstract{margin:0 1em 1.25em;display:block}
+.quoteblock.abstract>.title{margin:0 0 .375em;font-size:1.15em;text-align:center}
+.quoteblock.excerpt>blockquote,.quoteblock .quoteblock{padding:0 0 .25em 1em;border-left:.25em solid #dddddf}
+.quoteblock.excerpt,.quoteblock .quoteblock{margin-left:0}
+.quoteblock.excerpt blockquote,.quoteblock.excerpt p,.quoteblock .quoteblock blockquote,.quoteblock .quoteblock p{color:inherit;font-size:1.0625rem}
+.quoteblock.excerpt .attribution,.quoteblock .quoteblock .attribution{color:inherit;font-size:.85rem;text-align:left;margin-right:0}
+p.tableblock:last-child{margin-bottom:0}
+td.tableblock>.content{margin-bottom:1.25em;word-wrap:anywhere}
+td.tableblock>.content>:last-child{margin-bottom:-1.25em}
+table.tableblock,th.tableblock,td.tableblock{border:0 solid #dedede}
+table.grid-all>*>tr>*{border-width:1px}
+table.grid-cols>*>tr>*{border-width:0 1px}
+table.grid-rows>*>tr>*{border-width:1px 0}
+table.frame-all{border-width:1px}
+table.frame-ends{border-width:1px 0}
+table.frame-sides{border-width:0 1px}
+table.frame-none>colgroup+*>:first-child>*,table.frame-sides>colgroup+*>:first-child>*{border-top-width:0}
+table.frame-none>:last-child>:last-child>*,table.frame-sides>:last-child>:last-child>*{border-bottom-width:0}
+table.frame-none>*>tr>:first-child,table.frame-ends>*>tr>:first-child{border-left-width:0}
+table.frame-none>*>tr>:last-child,table.frame-ends>*>tr>:last-child{border-right-width:0}
+table.stripes-all>*>tr,table.stripes-odd>*>tr:nth-of-type(odd),table.stripes-even>*>tr:nth-of-type(even),table.stripes-hover>*>tr:hover{background:#f8f8f7}
+th.halign-left,td.halign-left{text-align:left}
+th.halign-right,td.halign-right{text-align:right}
+th.halign-center,td.halign-center{text-align:center}
+th.valign-top,td.valign-top{vertical-align:top}
+th.valign-bottom,td.valign-bottom{vertical-align:bottom}
+th.valign-middle,td.valign-middle{vertical-align:middle}
+table thead th,table tfoot th{font-weight:bold}
+tbody tr th{background:#f7f8f7}
+tbody tr th,tbody tr th p,tfoot tr th,tfoot tr th p{color:rgba(0,0,0,.8);font-weight:bold}
+p.tableblock>code:only-child{background:none;padding:0}
+p.tableblock{font-size:1em}
+ol{margin-left:1.75em}
+ul li ol{margin-left:1.5em}
+dl dd{margin-left:1.125em}
+dl dd:last-child,dl dd:last-child>:last-child{margin-bottom:0}
+li p,ul dd,ol dd,.olist .olist,.ulist .ulist,.ulist .olist,.olist .ulist{margin-bottom:.625em}
+ul.checklist,ul.none,ol.none,ul.no-bullet,ol.no-bullet,ol.unnumbered,ul.unstyled,ol.unstyled{list-style-type:none}
+ul.no-bullet,ol.no-bullet,ol.unnumbered{margin-left:.625em}
+ul.unstyled,ol.unstyled{margin-left:0}
+li>p:empty:only-child::before{content:"";display:inline-block}
+ul.checklist>li>p:first-child{margin-left:-1em}
+ul.checklist>li>p:first-child>.fa-square-o:first-child,ul.checklist>li>p:first-child>.fa-check-square-o:first-child{width:1.25em;font-size:.8em;position:relative;bottom:.125em}
+ul.checklist>li>p:first-child>input[type=checkbox]:first-child{margin-right:.25em}
+ul.inline{display:flex;flex-flow:row wrap;list-style:none;margin:0 0 .625em -1.25em}
+ul.inline>li{margin-left:1.25em}
+.unstyled dl dt{font-weight:400;font-style:normal}
+ol.arabic{list-style-type:decimal}
+ol.decimal{list-style-type:decimal-leading-zero}
+ol.loweralpha{list-style-type:lower-alpha}
+ol.upperalpha{list-style-type:upper-alpha}
+ol.lowerroman{list-style-type:lower-roman}
+ol.upperroman{list-style-type:upper-roman}
+ol.lowergreek{list-style-type:lower-greek}
+.hdlist>table,.colist>table{border:0;background:none}
+.hdlist>table>tbody>tr,.colist>table>tbody>tr{background:none}
+td.hdlist1,td.hdlist2{vertical-align:top;padding:0 .625em}
+td.hdlist1{font-weight:bold;padding-bottom:1.25em}
+td.hdlist2{word-wrap:anywhere}
+.literalblock+.colist,.listingblock+.colist{margin-top:-.5em}
+.colist td:not([class]):first-child{padding:.4em .75em 0;line-height:1;vertical-align:top}
+.colist td:not([class]):first-child img{max-width:none}
+.colist td:not([class]):last-child{padding:.25em 0}
+.thumb,.th{line-height:0;display:inline-block;border:4px solid #fff;box-shadow:0 0 0 1px #ddd}
+.imageblock.left{margin:.25em .625em 1.25em 0}
+.imageblock.right{margin:.25em 0 1.25em .625em}
+.imageblock>.title{margin-bottom:0}
+.imageblock.thumb,.imageblock.th{border-width:6px}
+.imageblock.thumb>.title,.imageblock.th>.title{padding:0 .125em}
+.image.left,.image.right{margin-top:.25em;margin-bottom:.25em;display:inline-block;line-height:0}
+.image.left{margin-right:.625em}
+.image.right{margin-left:.625em}
+a.image{text-decoration:none;display:inline-block}
+a.image object{pointer-events:none}
+sup.footnote,sup.footnoteref{font-size:.875em;position:static;vertical-align:super}
+sup.footnote a,sup.footnoteref a{text-decoration:none}
+sup.footnote a:active,sup.footnoteref a:active,#footnotes .footnote a:first-of-type:active{text-decoration:underline}
+#footnotes{padding-top:.75em;padding-bottom:.75em;margin-bottom:.625em}
+#footnotes hr{width:20%;min-width:6.25em;margin:-.25em 0 .75em;border-width:1px 0 0}
+#footnotes .footnote{padding:0 .375em 0 .225em;line-height:1.3334;font-size:.875em;margin-left:1.2em;margin-bottom:.2em}
+#footnotes .footnote a:first-of-type{font-weight:bold;text-decoration:none;margin-left:-1.05em}
+#footnotes .footnote:last-of-type{margin-bottom:0}
+#content #footnotes{margin-top:-.625em;margin-bottom:0;padding:.75em 0}
+div.unbreakable{page-break-inside:avoid}
+.big{font-size:larger}
+.small{font-size:smaller}
+.underline{text-decoration:underline}
+.overline{text-decoration:overline}
+.line-through{text-decoration:line-through}
+.aqua{color:#00bfbf}
+.aqua-background{background:#00fafa}
+.black{color:#000}
+.black-background{background:#000}
+.blue{color:#0000bf}
+.blue-background{background:#0000fa}
+.fuchsia{color:#bf00bf}
+.fuchsia-background{background:#fa00fa}
+.gray{color:#606060}
+.gray-background{background:#7d7d7d}
+.green{color:#006000}
+.green-background{background:#007d00}
+.lime{color:#00bf00}
+.lime-background{background:#00fa00}
+.maroon{color:#600000}
+.maroon-background{background:#7d0000}
+.navy{color:#000060}
+.navy-background{background:#00007d}
+.olive{color:#606000}
+.olive-background{background:#7d7d00}
+.purple{color:#600060}
+.purple-background{background:#7d007d}
+.red{color:#bf0000}
+.red-background{background:#fa0000}
+.silver{color:#909090}
+.silver-background{background:#bcbcbc}
+.teal{color:#006060}
+.teal-background{background:#007d7d}
+.white{color:#bfbfbf}
+.white-background{background:#fafafa}
+.yellow{color:#bfbf00}
+.yellow-background{background:#fafa00}
+span.icon>.fa{cursor:default}
+a span.icon>.fa{cursor:inherit}
+.admonitionblock td.icon [class^="fa icon-"]{font-size:2.5em;text-shadow:1px 1px 2px rgba(0,0,0,.5);cursor:default}
+.admonitionblock td.icon .icon-note::before{content:"\f05a";color:#19407c}
+.admonitionblock td.icon .icon-tip::before{content:"\f0eb";text-shadow:1px 1px 2px rgba(155,155,0,.8);color:#111}
+.admonitionblock td.icon .icon-warning::before{content:"\f071";color:#bf6900}
+.admonitionblock td.icon .icon-caution::before{content:"\f06d";color:#bf3400}
+.admonitionblock td.icon .icon-important::before{content:"\f06a";color:#bf0000}
+.conum[data-value]{display:inline-block;color:#fff!important;background:rgba(0,0,0,.8);border-radius:50%;text-align:center;font-size:.75em;width:1.67em;height:1.67em;line-height:1.67em;font-family:"Open Sans","DejaVu Sans",sans-serif;font-style:normal;font-weight:bold}
+.conum[data-value] *{color:#fff!important}
+.conum[data-value]+b{display:none}
+.conum[data-value]::after{content:attr(data-value)}
+pre .conum[data-value]{position:relative;top:-.125em}
+b.conum *{color:inherit!important}
+.conum:not([data-value]):empty{display:none}
+dt,th.tableblock,td.content,div.footnote{text-rendering:optimizeLegibility}
+h1,h2,p,td.content,span.alt,summary{letter-spacing:-.01em}
+p strong,td.content strong,div.footnote strong{letter-spacing:-.005em}
+p,blockquote,dt,td.content,td.hdlist1,span.alt,summary{font-size:1.0625rem}
+p{margin-bottom:1.25rem}
+.sidebarblock p,.sidebarblock dt,.sidebarblock td.content,p.tableblock{font-size:1em}
+.exampleblock>.content{background:#fffef7;border-color:#e0e0dc;box-shadow:0 1px 4px #e0e0dc}
+.print-only{display:none!important}
+@page{margin:1.25cm .75cm}
+@media print{*{box-shadow:none!important;text-shadow:none!important}
+html{font-size:80%}
+a{color:inherit!important;text-decoration:underline!important}
+a.bare,a[href^="#"],a[href^="mailto:"]{text-decoration:none!important}
+a[href^="http:"]:not(.bare)::after,a[href^="https:"]:not(.bare)::after{content:"(" attr(href) ")";display:inline-block;font-size:.875em;padding-left:.25em}
+abbr[title]{border-bottom:1px dotted}
+abbr[title]::after{content:" (" attr(title) ")"}
+pre,blockquote,tr,img,object,svg{page-break-inside:avoid}
+thead{display:table-header-group}
+svg{max-width:100%}
+p,blockquote,dt,td.content{font-size:1em;orphans:3;widows:3}
+h2,h3,#toctitle,.sidebarblock>.content>.title{page-break-after:avoid}
+#header,#content,#footnotes,#footer{max-width:none}
+#toc,.sidebarblock,.exampleblock>.content{background:none!important}
+#toc{border-bottom:1px solid #dddddf!important;padding-bottom:0!important}
+body.book #header{text-align:center}
+body.book #header>h1:first-child{border:0!important;margin:2.5em 0 1em}
+body.book #header .details{border:0!important;display:block;padding:0!important}
+body.book #header .details span:first-child{margin-left:0!important}
+body.book #header .details br{display:block}
+body.book #header .details br+span::before{content:none!important}
+body.book #toc{border:0!important;text-align:left!important;padding:0!important;margin:0!important}
+body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-break-before:always}
+.listingblock code[data-lang]::before{display:block}
+#footer{padding:0 .9375em}
+.hide-on-print{display:none!important}
+.print-only{display:block!important}
+.hide-for-print{display:none!important}
+.show-for-print{display:inherit!important}}
+@media amzn-kf8,print{#header>h1:first-child{margin-top:1.25rem}
+.sect1{padding:0!important}
+.sect1+.sect1{border:0}
+#footer{background:none}
+#footer-text{color:rgba(0,0,0,.6);font-size:.9em}}
+@media amzn-kf8{#header,#content,#footnotes,#footer{padding:0}}
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<style>
+pre.rouge table td { padding: 5px; }
+pre.rouge table pre { margin: 0; }
+pre.rouge, pre.rouge .w {
+  color: #24292f;
+  background-color: #f6f8fa;
+}
+pre.rouge .k, pre.rouge .kd, pre.rouge .kn, pre.rouge .kp, pre.rouge .kr, pre.rouge .kt, pre.rouge .kv {
+  color: #cf222e;
+}
+pre.rouge .gr {
+  color: #f6f8fa;
+}
+pre.rouge .gd {
+  color: #82071e;
+  background-color: #ffebe9;
+}
+pre.rouge .nb {
+  color: #953800;
+}
+pre.rouge .nc {
+  color: #953800;
+}
+pre.rouge .no {
+  color: #953800;
+}
+pre.rouge .nn {
+  color: #953800;
+}
+pre.rouge .sr {
+  color: #116329;
+}
+pre.rouge .na {
+  color: #116329;
+}
+pre.rouge .nt {
+  color: #116329;
+}
+pre.rouge .gi {
+  color: #116329;
+  background-color: #dafbe1;
+}
+pre.rouge .ges {
+  font-weight: bold;
+  font-style: italic;
+}
+pre.rouge .kc {
+  color: #0550ae;
+}
+pre.rouge .l, pre.rouge .ld, pre.rouge .m, pre.rouge .mb, pre.rouge .mf, pre.rouge .mh, pre.rouge .mi, pre.rouge .il, pre.rouge .mo, pre.rouge .mx {
+  color: #0550ae;
+}
+pre.rouge .sb {
+  color: #0550ae;
+}
+pre.rouge .bp {
+  color: #0550ae;
+}
+pre.rouge .ne {
+  color: #0550ae;
+}
+pre.rouge .nl {
+  color: #0550ae;
+}
+pre.rouge .py {
+  color: #0550ae;
+}
+pre.rouge .nv, pre.rouge .vc, pre.rouge .vg, pre.rouge .vi, pre.rouge .vm {
+  color: #0550ae;
+}
+pre.rouge .o, pre.rouge .ow {
+  color: #0550ae;
+}
+pre.rouge .gh {
+  color: #0550ae;
+  font-weight: bold;
+}
+pre.rouge .gu {
+  color: #0550ae;
+  font-weight: bold;
+}
+pre.rouge .s, pre.rouge .sa, pre.rouge .sc, pre.rouge .dl, pre.rouge .sd, pre.rouge .s2, pre.rouge .se, pre.rouge .sh, pre.rouge .sx, pre.rouge .s1, pre.rouge .ss {
+  color: #0a3069;
+}
+pre.rouge .nd {
+  color: #8250df;
+}
+pre.rouge .nf, pre.rouge .fm {
+  color: #8250df;
+}
+pre.rouge .err {
+  color: #f6f8fa;
+  background-color: #82071e;
+}
+pre.rouge .c, pre.rouge .ch, pre.rouge .cd, pre.rouge .cm, pre.rouge .cp, pre.rouge .cpf, pre.rouge .c1, pre.rouge .cs {
+  color: #6e7781;
+}
+pre.rouge .gl {
+  color: #6e7781;
+}
+pre.rouge .gt {
+  color: #6e7781;
+}
+pre.rouge .ni {
+  color: #24292f;
+}
+pre.rouge .si {
+  color: #24292f;
+}
+pre.rouge .ge {
+  color: #24292f;
+  font-style: italic;
+}
+pre.rouge .gs {
+  color: #24292f;
+  font-weight: bold;
+}
+</style>
+<meta name="robots" content="noindex, nofollow, noarchive">
+</head>
+<body class="article toc2 toc-right">
+<div id="header">
+<h1>Wainlux K6 Pi: Developer and Operations Guide</h1>
+<div id="toc" class="toc2">
+<div id="toctitle">Table of Contents</div>
+<ul class="sectlevel1">
+<li><a href="#getting-started">1. Getting Started</a>
+<ul class="sectlevel2">
+<li><a href="#_for_users">1.1. For Users</a></li>
+<li><a href="#_for_developers">1.2. For Developers</a></li>
+<li><a href="#_for_documentation_writers">1.3. For Documentation Writers</a></li>
+<li><a href="#_for_contributors">1.4. For Contributors</a></li>
+<li><a href="#_quick_commands">1.5. Quick Commands</a></li>
+</ul>
+</li>
+<li><a href="#_development_guide">2. Development Guide</a>
+<ul class="sectlevel2">
+<li><a href="#_cross_compilation_container">2.1. Cross-Compilation Container</a></li>
+<li><a href="#_build_test_and_rollback">2.2. Build, Test, and Rollback</a></li>
+<li><a href="#_flatpak_development">2.3. Flatpak Development</a></li>
+<li><a href="#_see_also">2.4. See Also</a></li>
+</ul>
+</li>
+<li><a href="#pi-health">3. SPARE</a>
+<ul class="sectlevel2">
+<li><a href="#_why_this_is_rust">3.1. Why this is Rust</a></li>
+<li><a href="#_api">3.2. API</a></li>
+<li><a href="#_design_rules">3.3. Design rules</a></li>
+<li><a href="#_detectors">3.4. Detectors</a></li>
+<li><a href="#_measured_footprint">3.5. Measured footprint</a></li>
+<li><a href="#_configuration">3.6. Configuration</a></li>
+<li><a href="#_shutdown_critique_and_future_contract">3.7. Shutdown critique and future contract</a></li>
+<li><a href="#_cross_pi_reuse">3.8. Cross-Pi Reuse</a></li>
+<li><a href="#_build_and_install">3.9. Build and Install</a></li>
+</ul>
+</li>
+<li><a href="#_docker_containers">4. Docker Containers</a>
+<ul class="sectlevel2">
+<li><a href="#_components">4.1. Components</a></li>
+</ul>
+</li>
+<li><a href="#_scripts">5. Scripts</a>
+<ul class="sectlevel2">
+<li><a href="#_commands">5.1. Commands</a></li>
+<li><a href="#_steam_deck_flatpak_host_commands">5.2. Steam Deck Flatpak Host Commands</a></li>
+</ul>
+</li>
+<li><a href="#cli-client">6. Card CLI Client</a>
+<ul class="sectlevel2">
+<li><a href="#_build_and_test">6.1. Build and Test</a></li>
+<li><a href="#_submit_one_example">6.2. Submit One Example</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<div id="content">
+<div id="preamble">
+<div class="sectionbody">
+<div class="imageblock text-center">
+<div class="content">
+<img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhLS0gR2VuZXJhdG9yOiBBZG9iZSBJbGx1c3RyYXRvciAxMS4wLCBTVkcgRXhwb3J0IFBsdWctSW4gLiBTVkcgVmVyc2lvbjogNi4wLjAgQnVpbGQgNzgpICAtLT4KPCEtLSBDcmVhdGVkIGJ5IENhcnkgQmFzcyBodHRwOi8vY29tbW9ucy53aWtpcGVkaWEuY29tL3dpa2kvVXNlcjpCYXN0aXF1ZSBvbiBKYW51YXJ5IDIwLCAyMDA2IC0tPgo8c3ZnCiAgIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIKICAgeG1sbnM6Y2M9Imh0dHA6Ly93ZWIucmVzb3VyY2Uub3JnL2NjLyIKICAgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIgogICB4bWxuczpzdmc9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIgogICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciCiAgIHhtbG5zOnNvZGlwb2RpPSJodHRwOi8vc29kaXBvZGkuc291cmNlZm9yZ2UubmV0L0RURC9zb2RpcG9kaS0wLmR0ZCIKICAgeG1sbnM6aW5rc2NhcGU9Imh0dHA6Ly93d3cuaW5rc2NhcGUub3JnL25hbWVzcGFjZXMvaW5rc2NhcGUiCiAgIHZlcnNpb249IjEuMCIKICAgd2lkdGg9IjYxNS44OTU3NSIKICAgaGVpZ2h0PSI1NDAuMDEwNSIKICAgaWQ9InJhZGlvYWN0aXZlIgogICBzb2RpcG9kaTp2ZXJzaW9uPSIwLjMyIgogICBpbmtzY2FwZTp2ZXJzaW9uPSIwLjQ0IgogICBzb2RpcG9kaTpkb2NuYW1lPSJXYXJudW5nVm9yTGFzZXJzdHJhaGxfRC1XMDEwLnN2ZyIKICAgc29kaXBvZGk6ZG9jYmFzZT0iL2V4cG9ydC90cmFuc2ZlciI+CiAgPGRlZnMKICAgICBpZD0iZGVmczU4IiAvPgogIDxzb2RpcG9kaTpuYW1lZHZpZXcKICAgICBpbmtzY2FwZTp3aW5kb3ctaGVpZ2h0PSI5NjYiCiAgICAgaW5rc2NhcGU6d2luZG93LXdpZHRoPSIxMjcyIgogICAgIGlua3NjYXBlOnBhZ2VzaGFkb3c9IjIiCiAgICAgaW5rc2NhcGU6cGFnZW9wYWNpdHk9IjAuMCIKICAgICBndWlkZXRvbGVyYW5jZT0iMTAuMCIKICAgICBncmlkdG9sZXJhbmNlPSIxMC4wIgogICAgIG9iamVjdHRvbGVyYW5jZT0iMTAuMCIKICAgICBib3JkZXJvcGFjaXR5PSIxLjAiCiAgICAgYm9yZGVyY29sb3I9IiM2NjY2NjYiCiAgICAgcGFnZWNvbG9yPSIjZmZmZmZmIgogICAgIGlkPSJiYXNlIgogICAgIGlua3NjYXBlOnpvb209IjEuMDk1NTI5NCIKICAgICBpbmtzY2FwZTpjeD0iMzA3Ljk0Nzg3IgogICAgIGlua3NjYXBlOmN5PSIzNTAuNTE1NDciCiAgICAgaW5rc2NhcGU6d2luZG93LXg9IjAiCiAgICAgaW5rc2NhcGU6d2luZG93LXk9IjAiCiAgICAgaW5rc2NhcGU6Y3VycmVudC1sYXllcj0icmFkaW9hY3RpdmUiCiAgICAgaW5rc2NhcGU6ZG9jdW1lbnQtdW5pdHM9Im1tIgogICAgIGdyaWRzcGFjaW5neD0iMC4yNW1tIgogICAgIGdyaWRzcGFjaW5neT0iMC4yNW1tIgogICAgIGdyaWRfdW5pdHM9Im1tIgogICAgIHdpZHRoPSIxNjkuMzMzMzRtbSIKICAgICBoZWlnaHQ9IjE0OC4xNjY2N21tIgogICAgIHVuaXRzPSJtbSIgLz4KICA8bWV0YWRhdGEKICAgICBpZD0ibWV0YWRhdGE2MCI+CiAgICA8cmRmOlJERj4KICAgICAgPGNjOldvcmsKICAgICAgICAgcmRmOmFib3V0PSIiPgogICAgICAgIDxkYzpmb3JtYXQ+aW1hZ2Uvc3ZnK3htbDwvZGM6Zm9ybWF0PgogICAgICAgIDxkYzp0eXBlCiAgICAgICAgICAgcmRmOnJlc291cmNlPSJodHRwOi8vcHVybC5vcmcvZGMvZGNtaXR5cGUvU3RpbGxJbWFnZSIgLz4KICAgICAgPC9jYzpXb3JrPgogICAgPC9yZGY6UkRGPgogIDwvbWV0YWRhdGE+CiAgPHBhdGgKICAgICBzdHlsZT0iZmlsbDpub25lO2ZpbGwtcnVsZTpldmVub2RkO3N0cm9rZTpibGFjaztzdHJva2Utd2lkdGg6MXB4O3N0cm9rZS1saW5lY2FwOmJ1dHQ7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1vcGFjaXR5OjEiCiAgICAgZD0iTSAyNC42ODkyNDQsLTE2MC41MTI2IEMgMjQuNzU3MTEzLC0xNjAuNTYzNSAyNC42ODkyNDQsLTE2MC4zNDI5MiAyNC42ODkyNDQsLTE2MC41MTI2IHogIgogICAgIGlkPSJwYXRoMTk2NSIgLz4KICA8ZwogICAgIGlkPSJnMTkwNiIKICAgICB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4LjE0NjE5Niw4LjAyMjg5MikiPgogICAgPHBhdGgKICAgICAgIGlkPSJwYXRoMTg5MiIKICAgICAgIGQ9Ik0gMjk5LjA5Mzc1LC04IEMgMjg1LjI3NTIsLTcuOTkyNDE4IDI3Ni45NzM1OCw1LjM3NjA3OTggMjcxLjg3NSwxNi41MzEyNSBDIDE3OS4wNjI0MSwxNzcuOTU4ODcgODUuMDkzNjE1LDMzOC43NzYwOSAtNyw1MDAuNTYyNSBDIC0xMi42NTU1NjgsNTE2Ljc0MzI1IDMuNTk1NDkyOCw1MzQuOTA1MzYgMjAuMzEyNSw1MzEuNTkyODcgQyAyMDkuOTEyLDUzMS4zMjAzMiAzOTkuNTQ5MzgsNTMyLjIxNzEzIDU4OS4xMjUsNTMxLjA5Mzc1IEMgNjA1LjcxNTU3LDUyNy45MyA2MTMuODAwMzcsNTA0Ljk0NDI0IDYwMi40OTkzOCw0OTIuMTY1NTggQyA1MDcuMzYzNTgsMzI4LjA1MDQzIDQxMy40MDY2MSwxNjMuMTk1MDcgMzE3LjUsLTAuNDM3NSBDIDMxMi43NzUyNCwtNS4zMjI2MzIxIDMwNS45NzEwMSwtOC4zMTY4MDIxIDI5OS4wOTM3NSwtOCB6ICIKICAgICAgIHN0eWxlPSJmaWxsOnllbGxvdyIgLz4KICAgIDxnCiAgICAgICBpZD0iZzQiPgogICAgICA8cGF0aAogICAgICAgICBpZD0ic2lnbl9ib3JkZXIiCiAgICAgICAgIGQ9Ik0gNTk3LjYsNDk5LjYgTCAzMTMuOCw4IEMgMzEwLjksMyAzMDUuNiwwIDI5OS45LDAgQyAyOTQuMiwwIDI4OC45LDMuMSAyODYsOCBMIDIuMiw0OTkuNiBDIC0wLjcsNTA0LjYgLTAuNyw1MTAuNyAyLjIsNTE1LjYgQyA1LjEsNTIwLjYgMTAuNCw1MjMuNiAxNi4xLDUyMy42IEwgNTgzLjcsNTIzLjYgQyA1ODkuNCw1MjMuNiA1OTQuNyw1MjAuNSA1OTcuNiw1MTUuNiBDIDYwMC41LDUxMC42IDYwMC41LDUwNC41IDU5Ny42LDQ5OS42IHogIiAvPgogICAgICA8cG9seWdvbgogICAgICAgICBwb2ludHM9IjQzLjksNDkxLjUgMjk5LjksNDguMiA1NTUuOSw0OTEuNSA0My45LDQ5MS41ICIKICAgICAgICAgaWQ9InNpZ25fYmciCiAgICAgICAgIHN0eWxlPSJmaWxsOiNmN2Y2MTkiIC8+CiAgICA8L2c+CiAgICA8ZwogICAgICAgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjg2LjkxNzIsMjMuNDA5OSkiCiAgICAgICBpZD0iZzI5NzgiPgogICAgICA8ZwogICAgICAgICBpZD0iZzI5NDIiCiAgICAgICAgIHN0eWxlPSJmaWxsOmJsYWNrO3N0cm9rZTpibGFjayI+CiAgICAgICAgPHJlY3QKICAgICAgICAgICB5PSIyMDguMjQ3OCIKICAgICAgICAgICB4PSItMzkyLjIyOTQ2IgogICAgICAgICAgIGhlaWdodD0iMjI1Ljg4NTc3IgogICAgICAgICAgIHdpZHRoPSI4LjkzMjE4OCIKICAgICAgICAgICBpZD0icmVjdDI5MzQiCiAgICAgICAgICAgc3R5bGU9ImZpbGw6YmxhY2s7ZmlsbC1vcGFjaXR5OjE7c3Ryb2tlOmJsYWNrO3N0cm9rZS13aWR0aDowLjg4NTgyNjY1O3N0cm9rZS1saW5lY2FwOnNxdWFyZTtzdHJva2UtbWl0ZXJsaW1pdDo0O3N0cm9rZS1kYXNoYXJyYXk6bm9uZTtzdHJva2UtZGFzaG9mZnNldDowO3N0cm9rZS1vcGFjaXR5OjEiIC8+CiAgICAgICAgPHJlY3QKICAgICAgICAgICB0cmFuc2Zvcm09Im1hdHJpeCgwLjk2NTkyNiwtMC4yNTg4MTksMC4yNTg4MTksMC45NjU5MjYsMCwwKSIKICAgICAgICAgICBzdHlsZT0iZmlsbDpibGFjaztmaWxsLW9wYWNpdHk6MTtzdHJva2U6YmxhY2s7c3Ryb2tlLXdpZHRoOjAuODg1ODI2NTM7c3Ryb2tlLWxpbmVjYXA6c3F1YXJlO3N0cm9rZS1taXRlcmxpbWl0OjQ7c3Ryb2tlLWRhc2hhcnJheTpub25lO3N0cm9rZS1kYXNob2Zmc2V0OjA7c3Ryb2tlLW9wYWNpdHk6MSIKICAgICAgICAgICBpZD0icmVjdDI5NDAiCiAgICAgICAgICAgd2lkdGg9IjguOTMyMTg4IgogICAgICAgICAgIGhlaWdodD0iMTQ3LjkzMzA0IgogICAgICAgICAgIHg9Ii00NjIuMTQ3IgogICAgICAgICAgIHk9IjEzNS45MTkzMSIgLz4KICAgICAgPC9nPgogICAgICA8ZwogICAgICAgICBpZD0iZzI5NDYiCiAgICAgICAgIHRyYW5zZm9ybT0ibWF0cml4KDAuODY2MDI1LC0wLjUsMC41LDAuODY2MDI1LC0yMTIuNTQ1OCwtMTUwLjg1MDMpIgogICAgICAgICBzdHlsZT0iZmlsbDpibGFjaztzdHJva2U6YmxhY2siPgogICAgICAgIDxyZWN0CiAgICAgICAgICAgc3R5bGU9ImZpbGw6YmxhY2s7ZmlsbC1vcGFjaXR5OjE7c3Ryb2tlOmJsYWNrO3N0cm9rZS13aWR0aDowLjg4NTgyNjY1O3N0cm9rZS1saW5lY2FwOnNxdWFyZTtzdHJva2UtbWl0ZXJsaW1pdDo0O3N0cm9rZS1kYXNoYXJyYXk6bm9uZTtzdHJva2UtZGFzaG9mZnNldDowO3N0cm9rZS1vcGFjaXR5OjEiCiAgICAgICAgICAgaWQ9InJlY3QyOTQ4IgogICAgICAgICAgIHdpZHRoPSI4LjkzMjE4OCIKICAgICAgICAgICBoZWlnaHQ9IjIyNS44ODU3NyIKICAgICAgICAgICB4PSItMzkyLjIyOTQ2IgogICAgICAgICAgIHk9IjIwOC4yNDc4IiAvPgogICAgICAgIDxyZWN0CiAgICAgICAgICAgeT0iMTM1LjkxOTMxIgogICAgICAgICAgIHg9Ii00NjIuMTQ3IgogICAgICAgICAgIGhlaWdodD0iMTQ3LjkzMzA0IgogICAgICAgICAgIHdpZHRoPSI4LjkzMjE4OCIKICAgICAgICAgICBpZD0icmVjdDI5NTAiCiAgICAgICAgICAgc3R5bGU9ImZpbGw6YmxhY2s7ZmlsbC1vcGFjaXR5OjE7c3Ryb2tlOmJsYWNrO3N0cm9rZS13aWR0aDowLjg4NTgyNjUzO3N0cm9rZS1saW5lY2FwOnNxdWFyZTtzdHJva2UtbWl0ZXJsaW1pdDo0O3N0cm9rZS1kYXNoYXJyYXk6bm9uZTtzdHJva2UtZGFzaG9mZnNldDowO3N0cm9rZS1vcGFjaXR5OjEiCiAgICAgICAgICAgdHJhbnNmb3JtPSJtYXRyaXgoMC45NjU5MjYsLTAuMjU4ODE5LDAuMjU4ODE5LDAuOTY1OTI2LDAsMCkiIC8+CiAgICAgIDwvZz4KICAgICAgPGcKICAgICAgICAgdHJhbnNmb3JtPSJtYXRyaXgoMC41LC0wLjg2NjAyNSwwLjg2NjAyNSwwLjUsLTQ3Mi4wNDA5LC0xNzUuMjE3NSkiCiAgICAgICAgIGlkPSJnMjk1MiIKICAgICAgICAgc3R5bGU9ImZpbGw6YmxhY2s7c3Ryb2tlOmJsYWNrIj4KICAgICAgICA8cmVjdAogICAgICAgICAgIHk9IjIwOC4yNDc4IgogICAgICAgICAgIHg9Ii0zOTIuMjI5NDYiCiAgICAgICAgICAgaGVpZ2h0PSIyMjUuODg1NzciCiAgICAgICAgICAgd2lkdGg9IjguOTMyMTg4IgogICAgICAgICAgIGlkPSJyZWN0Mjk1NCIKICAgICAgICAgICBzdHlsZT0iZmlsbDpibGFjaztmaWxsLW9wYWNpdHk6MTtzdHJva2U6YmxhY2s7c3Ryb2tlLXdpZHRoOjAuODg1ODI2NjU7c3Ryb2tlLWxpbmVjYXA6c3F1YXJlO3N0cm9rZS1taXRlcmxpbWl0OjQ7c3Ryb2tlLWRhc2hhcnJheTpub25lO3N0cm9rZS1kYXNob2Zmc2V0OjA7c3Ryb2tlLW9wYWNpdHk6MSIgLz4KICAgICAgICA8cmVjdAogICAgICAgICAgIHRyYW5zZm9ybT0ibWF0cml4KDAuOTY1OTI2LC0wLjI1ODgxOSwwLjI1ODgxOSwwLjk2NTkyNiwwLDApIgogICAgICAgICAgIHN0eWxlPSJmaWxsOmJsYWNrO2ZpbGwtb3BhY2l0eToxO3N0cm9rZTpibGFjaztzdHJva2Utd2lkdGg6MC44ODU4MjY1MztzdHJva2UtbGluZWNhcDpzcXVhcmU7c3Ryb2tlLW1pdGVybGltaXQ6NDtzdHJva2UtZGFzaGFycmF5Om5vbmU7c3Ryb2tlLWRhc2hvZmZzZXQ6MDtzdHJva2Utb3BhY2l0eToxIgogICAgICAgICAgIGlkPSJyZWN0Mjk1NiIKICAgICAgICAgICB3aWR0aD0iOC45MzIxODgiCiAgICAgICAgICAgaGVpZ2h0PSIxNDcuOTMzMDQiCiAgICAgICAgICAgeD0iLTQ2Mi4xNDciCiAgICAgICAgICAgeT0iMTM1LjkxOTMxIiAvPgogICAgICA8L2c+CiAgICAgIDxyZWN0CiAgICAgICAgIHk9Ii01MDAuNzA1OTkiCiAgICAgICAgIHg9Ii0zMjUuNjU2ODkiCiAgICAgICAgIGhlaWdodD0iMzAyLjI0MDM2IgogICAgICAgICB3aWR0aD0iOC45MzIxODgiCiAgICAgICAgIGlkPSJyZWN0Mjk2MCIKICAgICAgICAgc3R5bGU9ImZpbGw6YmxhY2s7ZmlsbC1vcGFjaXR5OjE7c3Ryb2tlOmJsYWNrO3N0cm9rZS13aWR0aDowLjg4NTgyNjU5O3N0cm9rZS1saW5lY2FwOnNxdWFyZTtzdHJva2UtbWl0ZXJsaW1pdDo0O3N0cm9rZS1kYXNoYXJyYXk6bm9uZTtzdHJva2UtZGFzaG9mZnNldDowO3N0cm9rZS1vcGFjaXR5OjEiCiAgICAgICAgIHRyYW5zZm9ybT0ibWF0cml4KDIuNzAxMzY1ZS03LC0xLDEsMS41MDg4ODRlLTcsMCwwKSIgLz4KICAgICAgPHJlY3QKICAgICAgICAgdHJhbnNmb3JtPSJtYXRyaXgoLTAuMjU4ODE5LC0wLjk2NTkyNiwwLjk2NTkyNiwtMC4yNTg4MTksMCwwKSIKICAgICAgICAgc3R5bGU9ImZpbGw6YmxhY2s7ZmlsbC1vcGFjaXR5OjE7c3Ryb2tlOmJsYWNrO3N0cm9rZS13aWR0aDowLjg4NTgyNjY1O3N0cm9rZS1saW5lY2FwOnNxdWFyZTtzdHJva2UtbWl0ZXJsaW1pdDo0O3N0cm9rZS1kYXNoYXJyYXk6bm9uZTtzdHJva2UtZGFzaG9mZnNldDowO3N0cm9rZS1vcGFjaXR5OjEiCiAgICAgICAgIGlkPSJyZWN0Mjk2MiIKICAgICAgICAgd2lkdGg9IjguOTMyMTg5IgogICAgICAgICBoZWlnaHQ9IjE0Ny45MzMwNyIKICAgICAgICAgeD0iLTIxNC4zNTIxIgogICAgICAgICB5PSItNTMxLjY0NzI4IiAvPgogICAgICA8ZwogICAgICAgICB0cmFuc2Zvcm09Im1hdHJpeCgtMC41LC0wLjg2NjAyNiwwLjg2NjAyNiwtMC41LC04NTkuODA0MywxNDUuOTczMSkiCiAgICAgICAgIGlkPSJnMjk2NCIKICAgICAgICAgc3R5bGU9ImZpbGw6YmxhY2s7c3Ryb2tlOmJsYWNrIj4KICAgICAgICA8cmVjdAogICAgICAgICAgIHk9IjIwOC4yNDc4IgogICAgICAgICAgIHg9Ii0zOTIuMjI5NDYiCiAgICAgICAgICAgaGVpZ2h0PSIyMjUuODg1NzciCiAgICAgICAgICAgd2lkdGg9IjguOTMyMTg4IgogICAgICAgICAgIGlkPSJyZWN0Mjk2NiIKICAgICAgICAgICBzdHlsZT0iZmlsbDpibGFjaztmaWxsLW9wYWNpdHk6MTtzdHJva2U6YmxhY2s7c3Ryb2tlLXdpZHRoOjAuODg1ODI2NjU7c3Ryb2tlLWxpbmVjYXA6c3F1YXJlO3N0cm9rZS1taXRlcmxpbWl0OjQ7c3Ryb2tlLWRhc2hhcnJheTpub25lO3N0cm9rZS1kYXNob2Zmc2V0OjA7c3Ryb2tlLW9wYWNpdHk6MSIgLz4KICAgICAgICA8cmVjdAogICAgICAgICAgIHRyYW5zZm9ybT0ibWF0cml4KDAuOTY1OTI2LC0wLjI1ODgxOSwwLjI1ODgxOSwwLjk2NTkyNiwwLDApIgogICAgICAgICAgIHN0eWxlPSJmaWxsOmJsYWNrO2ZpbGwtb3BhY2l0eToxO3N0cm9rZTpibGFjaztzdHJva2Utd2lkdGg6MC44ODU4MjY1MztzdHJva2UtbGluZWNhcDpzcXVhcmU7c3Ryb2tlLW1pdGVybGltaXQ6NDtzdHJva2UtZGFzaGFycmF5Om5vbmU7c3Ryb2tlLWRhc2hvZmZzZXQ6MDtzdHJva2Utb3BhY2l0eToxIgogICAgICAgICAgIGlkPSJyZWN0Mjk2OCIKICAgICAgICAgICB3aWR0aD0iOC45MzIxODgiCiAgICAgICAgICAgaGVpZ2h0PSIxNDcuOTMzMDQiCiAgICAgICAgICAgeD0iLTQ2Mi4xNDciCiAgICAgICAgICAgeT0iMTM1LjkxOTMxIiAvPgogICAgICA8L2c+CiAgICAgIDxnCiAgICAgICAgIGlkPSJnMjk3MCIKICAgICAgICAgdHJhbnNmb3JtPSJtYXRyaXgoLTAuODY2MDI2LC0wLjUwMDAwMSwwLjUwMDAwMSwtMC44NjYwMjYsLTg4NC4xNzE3LDQwNS40Njg0KSIKICAgICAgICAgc3R5bGU9ImZpbGw6YmxhY2s7c3Ryb2tlOmJsYWNrIj4KICAgICAgICA8cmVjdAogICAgICAgICAgIHN0eWxlPSJmaWxsOmJsYWNrO2ZpbGwtb3BhY2l0eToxO3N0cm9rZTpibGFjaztzdHJva2Utd2lkdGg6MC44ODU4MjY2NTtzdHJva2UtbGluZWNhcDpzcXVhcmU7c3Ryb2tlLW1pdGVybGltaXQ6NDtzdHJva2UtZGFzaGFycmF5Om5vbmU7c3Ryb2tlLWRhc2hvZmZzZXQ6MDtzdHJva2Utb3BhY2l0eToxIgogICAgICAgICAgIGlkPSJyZWN0Mjk3MiIKICAgICAgICAgICB3aWR0aD0iOC45MzIxODgiCiAgICAgICAgICAgaGVpZ2h0PSIyMjUuODg1NzciCiAgICAgICAgICAgeD0iLTM5Mi4yMjk0NiIKICAgICAgICAgICB5PSIyMDguMjQ3OCIgLz4KICAgICAgICA8cmVjdAogICAgICAgICAgIHk9IjEzNS45MTkzMSIKICAgICAgICAgICB4PSItNDYyLjE0NyIKICAgICAgICAgICBoZWlnaHQ9IjE0Ny45MzMwNCIKICAgICAgICAgICB3aWR0aD0iOC45MzIxODgiCiAgICAgICAgICAgaWQ9InJlY3QyOTc0IgogICAgICAgICAgIHN0eWxlPSJmaWxsOmJsYWNrO2ZpbGwtb3BhY2l0eToxO3N0cm9rZTpibGFjaztzdHJva2Utd2lkdGg6MC44ODU4MjY1MztzdHJva2UtbGluZWNhcDpzcXVhcmU7c3Ryb2tlLW1pdGVybGltaXQ6NDtzdHJva2UtZGFzaGFycmF5Om5vbmU7c3Ryb2tlLWRhc2hvZmZzZXQ6MDtzdHJva2Utb3BhY2l0eToxIgogICAgICAgICAgIHRyYW5zZm9ybT0ibWF0cml4KDAuOTY1OTI2LC0wLjI1ODgxOSwwLjI1ODgxOSwwLjk2NTkyNiwwLDApIiAvPgogICAgICA8L2c+CiAgICA8L2c+CiAgPC9nPgo8L3N2Zz4K" alt="Laser warning symbol" width="160">
+</div>
+<div class="title">Figure 1. Laser safety symbol</div>
+</div>
+<div class="paragraph">
+<p><a href="README.html">Project home</a> | <strong>Other formats:</strong> <span class="icon"><i class="fa fa-file-pdf-o"></i></span> <a href="https://donnels.github.io/wainlux-pi/DeveloperGuide.pdf">PDF</a> | <span class="icon"><i class="fa fa-github"></i></span> <a href="https://github.com/donnels/wainlux-pi">GitHub Repository</a></p>
+</div>
+<div class="paragraph lead">
+<p>Build, test, deploy and maintain the service, its containers and the documentation.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="getting-started">1. Getting Started</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Quick guide to using this repository.</p>
+</div>
+<div class="sect2">
+<h3 id="_for_users">1.1. For Users</h3>
+<div class="sect3">
+<h4 id="_deploy_to_pi">1.1.1. Deploy to Pi</h4>
+<div class="listingblock">
+<div class="title">Start the preloaded ARM image</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash"><span class="nb">cd </span>docker/docker-wainlux-rs
+docker compose up <span class="nt">-d</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Access: <code><a href="http://&lt;pi-ip&gt;:8081" class="bare">http://&lt;pi-ip&gt;:8081</a></code>. The ARM image must already be loaded on the Pi; this compose file does not build it.</p>
+</div>
+<div class="paragraph">
+<p>The base Compose file is sufficient for the Raspberry Pi service and dynamically exposes the host&#8217;s <code>/dev</code> namespace while restricting character-device access to the configured K6 serial major. The browser UI and API do not require the K6 USB node, HAT, UPS, microphone, speaker or MCP. Missing K6 USB is a degraded but running service.</p>
+</div>
+<div class="paragraph">
+<p>Card selection, editing and exact review are independent of K6 presence. The browser unlocks that workflow as soon as core card metadata loads, without waiting for optional analyzer, HAT or power checks. Simulator review and simulation remain available. Only switching to Real, planning Real work or starting a physical job requires a responding K6.</p>
+</div>
+<div class="paragraph">
+<p>Startup and the periodic monitor first query firmware VERSION directly. If this K6 firmware is silent at idle, they use its established safe <code>STOP &#8594; VERSION</code> flush handshake; no motion, framing or job data is sent. <code>GET /api/health</code> and <code>/api/state</code> report separate <code>usb_present</code> and <code>laser_detected</code> states. Simulator mode remains usable; Real mode and physical execution are refused when a configured serial port cannot answer.</p>
+</div>
+<div class="paragraph">
+<p>The HAT LED distinguishes connectivity from operation: a missing/unresponsive K6 is solid red; an active Real operation blinks red once per second. If the laser disappears while Real mode is selected, SPARE-style application health handling returns the UI switch to Simulator/OFF and never resumes interrupted work.</p>
+</div>
+<div class="paragraph">
+<p>To add the currently verified optional HAT/audio/power integration, merge the explicit override:</p>
+</div>
+<div class="listingblock">
+<div class="title">Start the optional HAT integration</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">docker compose <span class="se">\</span>
+	<span class="nt">-f</span> docker/docker-wainlux-rs/compose.yaml <span class="se">\</span>
+	<span class="nt">-f</span> docker/docker-wainlux-rs/compose.optional-hat.yaml <span class="se">\</span>
+	up <span class="nt">-d</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The HAT override adds cgroup access for its device majors while using the same dynamic <code>/dev</code> mount, so it does not require every optional node to exist before Compose starts.</p>
+</div>
+<div class="paragraph">
+<p>The Pi-host UPS/power capability is independent:</p>
+</div>
+<div class="listingblock">
+<div class="title">Attach the optional reusable power-health endpoint</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">docker compose <span class="se">\</span>
+	<span class="nt">-f</span> docker/docker-wainlux-rs/compose.yaml <span class="se">\</span>
+	<span class="nt">-f</span> docker/docker-wainlux-rs/compose.optional-power.yaml <span class="se">\</span>
+	up <span class="nt">-d</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Use either optional override, both overrides, or neither. They do not depend on one another.</p>
+</div>
+<div class="paragraph">
+<p>When the attached LAFVIN HAT is enabled, the service also renders the current state on its 240 x 280 display. It shows Simulator or Real mode, loaded review data, a pending burn and the operating warning. Browser actions wake the display; automatic API state polling does not. After <code>HAT_DISPLAY_OFF_SECS</code> seconds (default 300) without user activity, the backlight turns off. An operating warning forces full brightness. <code>HAT_DISPLAY=false</code> disables the display without disabling the laser service. <code>HAT_DISPLAY_URL</code> sets the access URL encoded in its QR code. The optional HAT override grants SPI, GPIO and sound-device access for the display and bounded audio diagnostics; the base service leaves those features disabled.</p>
+</div>
+<div class="paragraph">
+<p>Run the physical display smoke test from the workstation without restarting or opening the laser service:</p>
+</div>
+<div class="listingblock">
+<div class="title">Test RGB, QR and warning frames on an explicit idle target</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">./scripts/HAT_test.sh display <span class="nt">--target</span> USER@PI-HOST <span class="nt">--confirm</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The test image receives only SPI and GPIO devices. It never receives <code>/dev/ttyUSB0</code>, never starts a laser job and turns the backlight off when the test exits.</p>
+</div>
+<div class="paragraph">
+<p>Capture a bounded two-second microphone sample through the ARM container:</p>
+</div>
+<div class="listingblock">
+<div class="title">Test LAFVIN WM8960 audio input on an explicit idle target</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">./scripts/HAT_test.sh audio-in <span class="nt">--target</span> USER@PI-HOST <span class="nt">--confirm</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This test maps only <code>/dev/snd</code>. Before recording, the Rust probe applies the LAFVIN WM8960 capture route: both INPUT1 boost paths, both input-mixer boost gates and the calibrated capture/ADC gains. It records stereo S32_LE PCM at 16 kHz, validates the WAV structure and requires a settled AC signal on both channels after the startup period. Nonzero ADC samples alone do not pass. It does not map <code>/dev/ttyUSB0</code>, SPI, GPIO or a persistent storage volume, and it removes its temporary WAV on completion.</p>
+</div>
+<div class="paragraph">
+<p>The corresponding output-only test is:</p>
+</div>
+<div class="listingblock">
+<div class="title">Test LAFVIN WM8960 audio output on an explicit idle target</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">./scripts/HAT_test.sh audio-out <span class="nt">--target</span> USER@PI-HOST <span class="nt">--confirm</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>It generates and plays a bounded one-second stereo warble centred on 1 kHz. The operator UI&#8217;s Machine tests tab exposes the same 500 ms test in the live service. The HAT display changes to <code>LISTEN NOW</code> before playback and returns to its prior state afterward. The API refuses the test while an attempt is planned, running or awaiting verdict.</p>
+</div>
+<div class="paragraph">
+<p><code>HAT_AUDIO_INPUT</code> controls the bounded microphone test and HAT run recording; <code>HAT_AUDIO_OUTPUT</code> controls the speaker test and the HAT calibration cue. The optional HAT override enables both. <code>HAT_RECORDING_MAX_SECONDS</code> (default 3600) caps a run recording and <code>HAT_RECORDING_SYNC_CUE</code> (default <code>true</code>) plays the calibration cue; see the API guide&#8217;s Audio Recording Sync section. The base service keeps both disabled. For this installation the speaker selector must be in the position that powers the onboard black speaker; the opposite position selects the external PH2.0 connector. The Machine tests panel exposes the WM8960 speaker PGA as 0-100%; 86% is the vendor raw <code>109/127</code> calibration. The control changes the live mixer while idle; 100% is the loudest hardware setting, not a speech-optimized level.</p>
+</div>
+<div class="paragraph">
+<p>The operator UI and the MCP service expose bounded HAT diagnostic actions for the display, each RGB LED color, microphone input and optional output. The microphone diagnostic shows <code>SPEAK NOW</code>, waits 1.5 seconds, records for three seconds and then reports both channels separately. The HAT prompt overrides the normal Offline screen when the K6 is disconnected. The browser shows the lead and recording phases explicitly. Each action is refused while a laser attempt is planned, running or awaiting verdict. The Pi audit log/health remains the authoritative service state; diagnostics never open <code>/dev/ttyUSB0</code>.</p>
+</div>
+<div class="paragraph">
+<p>Entering Machine tests turns the HAT into <code>SYSTEM TEST</code> mode: the normal status LED turns off and a grey wrench appears. Individual display, LED, speaker and microphone tests temporarily replace that scene. Leaving the testing page restores the normal K6 state. Planned or active laser work takes priority over maintenance. Each LED test therefore has an observable start: the selected red, green or blue channel lights for four seconds and returns to off. The operator UI shows the expected result and records Pass, Deviation or Fail; its comment clears after submission.</p>
+</div>
+<div id="spare" class="paragraph">
+<p>For reusable SPARE power health, first ensure the target has working SSH and passwordless sudo:</p>
+</div>
+<div class="listingblock">
+<div class="title">Preflight a new Pi</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">ssh USER@PI-HOST <span class="s1">'uname -m; sudo -n true'</span>
+./scripts/SPARE_build.sh</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Bootstrap a fresh or restored Pi without rebooting it:</p>
+</div>
+<div class="listingblock">
+<div class="title">Normalize Pi UART and I2C prerequisites</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">./scripts/SPARE_pi_bootstrap.sh USER@PI-HOST</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The bootstrap requires SSH and passwordless sudo, installs <code>curl</code> and <code>i2c-tools</code>, enables I2C and UART, enables the 115200-baud <code>ttyS0</code> console, and places the SSH user in the <code>i2c</code> group. It deliberately does not reboot, set a hostname, change SSH credentials, discover a UPS, or enable shutdown. Review and reboot the target before relying on boot-time UART/I2C settings.</p>
+</div>
+<div id="serial-console-backdoor" class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+<div class="title">Serial console left on deliberately</div>
+<div class="paragraph">
+<p>The bootstrap enables a login prompt on the GPIO UART (header pins 8 TX, 10 RX, 6 GND; 115200 baud). Anyone with physical access and a USB-to-TTL adapter reaches that prompt and the boot messages; logging in still needs an account password. This is the recovery path when Wi-Fi or SSH fails, and it stays on until authentication is in place. Re-running the bootstrap turns it back on.</p>
+</div>
+<div class="paragraph">
+<p>To disable it:</p>
+</div>
+<div class="listingblock">
+<div class="title">Disable the serial console</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash"><span class="nb">sudo </span>systemctl disable <span class="nt">--now</span> serial-getty@ttyS0.service
+<span class="nb">sudo sed</span> <span class="nt">-i</span> <span class="s1">'s/console=serial0,115200 //'</span> /boot/firmware/cmdline.txt  <span class="c"># /boot/cmdline.txt on older images</span>
+<span class="nb">sudo </span>reboot</code></pre>
+</div>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Then install the read-only observer using a selected profile:</p>
+</div>
+<div class="listingblock">
+<div class="title">Install SPARE on a 32-bit or 64-bit Pi</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">./scripts/SPARE_install.sh USER@PI-HOST generic
+./scripts/SPARE_install.sh USER@OTHER-PI-HOST x1202</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Preview a deployment without changing the Pi:</p>
+</div>
+<div class="listingblock">
+<div class="title">Dry-run and profile-check SPARE installation</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">./scripts/SPARE_install.sh <span class="nt">--dry-run</span> USER@PI-HOST generic
+./scripts/SPARE_profiles_test.sh USER@PI-HOST</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The dry-run prints target architecture, selected artifact, profile, bind, unit state and every planned change. A real install creates a timestamped backup under <code>/var/backups/wainlux-spare/</code>. Restore an installation with:</p>
+</div>
+<div class="listingblock">
+<div class="title">Rollback a timestamped SPARE installation</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">./scripts/SPARE_rollback.sh USER@PI-HOST /var/backups/wainlux-spare/TIMESTAMP</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The installer selects one of two static Rust targets: ARMv6-compatible 32-bit for <code>armv6l</code>/<code>armv7l</code>/<code>armhf</code>, or AArch64 for <code>aarch64</code>. It refuses other architectures, missing binaries and a target without passwordless sudo. It retains an existing host configuration. <code>generic</code> probes CW2015, MAX17040/X1202 and INA219 independently; <code>x1202</code> is a documented board profile and does not enable write operations.</p>
+</div>
+<div class="paragraph">
+<p>SPARE binds to Docker&#8217;s bridge address when Docker exists, otherwise loopback. A failed host read returns <code>available: false</code>; it never fabricates battery or external-power values. The policy thresholds and autonomous endpoint are owned by ADR-035; the current read-only build records them without actuation. Wainlux-specific consumption is documented in the service/software design, not in the SPARE deployment contract.</p>
+</div>
+<div class="paragraph">
+<p>MQTT is configured as a future, disabled enterprise plane. The implementation stages and security rules are owned by ADR-036.</p>
+</div>
+<div class="paragraph">
+<p>Over SSH or an attached serial adapter, the same Pi-local commands work without a browser:</p>
+</div>
+<div class="listingblock">
+<div class="title">SPARE from SSH or the serial console</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">/usr/local/lib/wainlux-pi/spare <span class="nt">--config</span> /etc/wainlux-pi/pi-health.toml status
+/usr/local/lib/wainlux-pi/spare <span class="nt">--config</span> /etc/wainlux-pi/pi-health.toml capabilities
+journalctl <span class="nt">-u</span> wainlux-spare.service <span class="nt">-n</span> 50 <span class="nt">--no-pager</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The serial console is available at 115200 baud when <code>enable_uart=1</code>, <code>console=serial0,115200</code> and <code>serial-getty@ttyS0</code> are active. This is an operator OOB path only with a physical serial adapter; it is not an interface exported by the UPS.</p>
+</div>
+<div class="paragraph">
+<p>The Machine tests tab separates Laser/K6 tests from Pi/HAT tests. Pi tests follow the same review pattern: select one diagnostic, run it, observe the physical result, then record Pass, Deviation or Fail with a comment. <code>get_hat_test_feedback</code> returns these operator results through MCP, alongside the existing laser-run history.</p>
+</div>
+<div class="paragraph">
+<p>After a successful microphone diagnostic, the Machine tests panel provides a standard browser audio player for immediate playback. The service removes each channel&#8217;s DC offset and converts the S32_LE samples into peak-normalized S16_LE PCM. A failed route produces no browser sample. The recording exists only in Pi service memory, expires after 60 seconds and can be discarded immediately with the UI&#8217;s Discard sample action. It is not added to <code>/data</code> or forwarded to the external analyzer.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_for_developers">1.2. For Developers</h3>
+<div class="sect3">
+<h4 id="_read_code">1.2.1. Read Code</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="#api-contract">Service API and operator workflow</a></p>
+</li>
+<li>
+<p><a href="Reference.html#protocol-reference">K6 Raster Protocol</a> for K6 serial behavior</p>
+</li>
+<li>
+<p><a href="UserManual.html#first-card">Card Placement and Reuse</a> for the embedded operator UI preview</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="build-and-test-the-rust-service">1.2.2. Build and Test the Rust Service</h4>
+<div class="paragraph">
+<p>Build on the Steam Deck or another development workstation, not on the Pi Zero W. Run the one canonical build command from the repository root:</p>
+</div>
+<div class="listingblock">
+<div class="title">Test Rust, then build the Pi image</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">./scripts/LASER_build.sh</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The script runs <code>cargo test --workspace --locked</code> in a pinned Rust container, then builds the service Dockerfile for <code>linux/arm/v6</code> as <code>localhost/laser-app:arm</code>. The release binary is compiled for the Pi Zero W&#8217;s <code>arm1176jzf-s</code> CPU; the container platform selects the matching ARMv6 runtime image. The Cargo registry and compiled host test artifacts persist in named volumes <code>wainlux-pi-cargo-registry</code> and <code>wainlux-pi-cargo-target</code>. Repeated tests reuse the target volume; the ARM release build is a separate target and is rebuilt when source changes invalidate the container build cache. The Cargo lockfile, target platform, test image, cross-compiler image and runtime image are fixed inputs. The result uses the same local image name as the Pi Compose file.</p>
+</div>
+<div class="paragraph">
+<p>The script prefers a running Docker engine, then Podman; <code>CONTAINER_ENGINE=docker</code> or <code>CONTAINER_ENGINE=podman</code> selects one explicitly. In a Flatpak, it prefers <code>flatpak-spawn --host</code> so piped data such as an image stream reaches SSH correctly, then falls back to <code>host-spawn</code>; outside Flatpak it invokes the engine normally. Install and start Docker or Podman on the host. No host Rust toolchain is needed. It does not push, transfer, load, or deploy the image to the Pi.</p>
+</div>
+<div class="paragraph">
+<p>The image digests are intentional pins. When updating them, verify the replacement manifests still include the build platform and <code>linux/arm/v6</code>, then rerun the build command and documentation checks.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_analyze_a_run_recording">1.2.3. Analyze a Run Recording</h4>
+<div class="paragraph">
+<p>Analyze a phone recording without installing audio software on the workstation:</p>
+</div>
+<div class="listingblock">
+<div class="title">Match the recording to run logs and processing timings</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">./scripts/LASER_audio_analyze.sh /path/to/recording.m4a <span class="se">\</span>
+	<span class="nt">--attempt-id</span> ATTEMPT-ID <span class="nt">--expected-id</span> DDDDDD</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The script builds/reuses the pinned <code>docker/docker-audio-analysis</code> container, mounts the input and optional API log read-only, prints a JSON report, and writes the HTML report beside the recording. The HTML embeds a browser-compatible mono MP3 preview up to 40 MiB; larger reports write an MP3 sidecar. The analyzer decodes the optional DTMF recording ID only to associate it with the attempt, then shows the full recording waveform with time/amplitude zoom and seek, timestamp-aligned run events, and measured processing timings. When the run log includes a receive trace, each captured byte and decoded frame is shown on the waveform and in the packet table; an untraced or older run has no packet-level data to align. It does not classify audible activity or infer motion or laser state. Docker or Podman must be available on the host; Flatpak host routing is handled by the shared script helper.</p>
+</div>
+<div class="paragraph">
+<p>The UI&#8217;s <strong>Machine tests &gt; Archived exploratory audio report</strong> opens an earlier self-contained example built from an actual 2 mm frame recording. Its sound-activity annotations are historical and are not generated by current uploads. The source recording is embedded in that archive; the old <code>Verification/</code> working folder is not needed.</p>
+</div>
+<div class="paragraph">
+<p>For a manual iPhone Voice Memos recording, use Share in Voice Memos and save the <code>.m4a</code> to Files, then transfer it to the analysis host. Analyze it with the matching attempt and a sanitized API log export:</p>
+</div>
+<div class="listingblock">
+<div class="title">Analyze a manually imported iPhone recording</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">./scripts/LASER_audio_analyze.sh /path/to/voice-memo.m4a <span class="se">\</span>
+	<span class="nt">--run-log</span> /path/to/sanitized-run-log.json <span class="se">\</span>
+	<span class="nt">--attempt-id</span> ATTEMPT-ID <span class="nt">--expected-id</span> DDDDDD</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_recording_a_run">1.2.4. Recording a Run</h4>
+<div class="paragraph">
+<p>For every Real card stage or machine test, the planned-run screen offers a recording choice: None, HAT microphone or External recorder. HAT microphone is preselected when the HAT and the analyzer are available. The Pi records the run, stops 3 seconds after it ends, sends the recording to the analyzer and shows the report on the inspection panel. No preamble is needed because the recording and the run log share the Pi clock; the HAT speaker plays the cue once as a calibration check. Choose External recorder for a phone: start Voice Memos, confirm it is running, and the browser plays the attempt ID cue before the run. After the run, upload the recording from the inspection panel or the phone QR. Recording does not block the burn, and logs and timings remain the primary record.</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+This is an audio recording of the room for the whole run. Speech, phone calls and anyone coming in are recorded and also degrade the analysis. Tell anyone present, and choose None if they do not agree. <strong>Delete this recording</strong> (running panel, inspection panel and Analysis tab) asks for confirmation, then stops or discards the HAT recording, or deletes the stored audio after analysis. <strong>Delete serial log</strong> removes the receive trace and any saved raster bytes. The report and timings stay; after audio deletion the report keeps an amplitude-only waveform. An external recorder keeps its own copy; delete that on the device. On the Analysis tab, <strong>Select all</strong> or the run checkboxes pick runs to compare or to delete together; <strong>Delete selected</strong> removes their recordings, traces and reports and keeps the audit log entries.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The analyzer-gated audio test offers two separate choices over the same 20 mm box plus nine 19 mm lines: minimum nonzero power (1/1000, nominally no-mark but not guaranteed) and full power (1000/1000, marking expected). Each is a distinct, human-started run; the full-power comparison is never triggered automatically. Use sacrificial stock and keep the beam path clear for both. Both tests require a recording; with the HAT unavailable the UI falls back to External recorder. The Pi forwards the recording with only the matching sync marker and run outcome and retains no audio or HTML. The analyzer stores audio, filtered events, and the report under <code>docker/docker-audio-analysis/data/ATTEMPT-ID/</code>. It has no restart policy: stopping it releases resources and hides both audio profiles/report controls, while ordinary burns continue normally.</p>
+</div>
+<div class="paragraph">
+<p>The measured 50.15-second sample was 836,997 bytes. A successful Wi-Fi card content run lasted 2,054 seconds; at the observed rate, with 36 seconds of recording margin, the estimated file is about 33.3 MiB. The matching Pi/analyzer upload cap is 64 MiB, roughly 1.9x headroom. Actual Voice Memos bitrate and duration may vary.</p>
+</div>
+<div class="paragraph">
+<p>Run the analyzer on the Deck only when tuning or reviewing test evidence. Keep the shared bearer token out of source control and restrict the analyzer port at the host firewall to the Pi:</p>
+</div>
+<div class="listingblock">
+<div class="title">Start the external analyzer on the workstation</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash"><span class="nb">export </span><span class="nv">AUDIO_ANALYZER_TOKEN</span><span class="o">=</span><span class="s1">'set-the-same-private-token-on-both-hosts'</span>
+<span class="nb">export </span><span class="nv">AUDIO_ANALYZER_BIND_ADDRESS</span><span class="o">=</span>0.0.0.0
+./scripts/CONTAINER_build.sh mcp audio-analysis
+podman compose <span class="nt">-f</span> docker/docker-audio-analysis/compose.yaml up <span class="nt">-d</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>In the Pi&#8217;s <code>docker/docker-wainlux-rs/.env</code>, set <code>AUDIO_ANALYZER_URL</code> to <code><a href="http://WORKSTATION-LAN-IP:8090/api/analyze" class="bare">http://WORKSTATION-LAN-IP:8090/api/analyze</a></code> and set <code>AUDIO_ANALYZER_TOKEN</code> to the same secret. Keep <code>.env</code> private. Recreate the Pi service after setting these values. The analyzer&#8217;s port is loopback-only by default; only bind it to the LAN after firewalling access to the Pi. When analysis is no longer needed, stop the optional container:</p>
+</div>
+<div class="listingblock">
+<div class="title">Stop the analyzer without affecting the Pi laser service</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">podman compose <span class="nt">-f</span> docker/docker-audio-analysis/compose.yaml down</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Its bind-mounted data remains on the Deck and is available when the container is started again. With it down, the Pi hides the audio-only test and report features. Standard test and burn controls are unaffected.</p>
+</div>
+<div class="paragraph">
+<p>If the Pi proxy or analyzer is unavailable, the separate CLI workflow above remains usable after transferring the <code>.m4a</code> and a sanitized matching run-log export to the analysis host.</p>
+</div>
+<div class="paragraph">
+<p>To move the finished image from the Deck to the original Pi Zero W, first make sure no job is running and no in-memory review needs to be kept. Then explicitly deploy:</p>
+</div>
+<div class="listingblock">
+<div class="title">Transfer, load, and restart the Pi container</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">./scripts/LASER_deploy.sh <span class="nt">--target</span> USER@PI-HOST <span class="nt">--confirm</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Replace the example host with the SSH name or IP for the intended Pi, or set <code>LASER_SSH_TARGET</code> in the environment. The script refuses unless the remote model is Raspberry Pi Zero W Rev 1.1 (<code>armv6l</code>) and the service API reports idle, Simulator mode, no attempt, no outcome, and no loaded review. It streams the already-built ARM image from the Deck, verifies the loaded image ID matches, and recreates <code>laser-app</code> through the Pi&#8217;s Compose file. SSH host-key verification remains enabled. The Pi only loads and runs the image; Rust compilation stays on the Deck. The script never starts a laser job.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>The Pi&#8217;s persistent hostname file is <code>piz-k6</code>; the currently running kernel may continue reporting the previous <code>piz-k3</code> until the next reboot. Router DNS, mDNS and an explicit LAN address can differ by network. Never assume the SSH destination: pass an explicit target and verify the idle preflight.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_generate_diagrams">1.2.5. Generate Diagrams</h4>
+<div class="listingblock">
+<div class="title">Render all PlantUML and Bytefield diagrams and refresh the image catalog</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">./scripts/DOCS_diagrams_generate.sh</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Outputs: <code>documentation/images/<strong>.svg</code> and companion <code>documentation/images/</strong>.png</code> files, rendered in the pinned local containers.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_for_documentation_writers">1.3. For Documentation Writers</h3>
+<div class="sect3">
+<h4 id="_add_diagram">1.3.1. Add Diagram</h4>
+<div class="paragraph">
+<p>Create a <code>.plantuml</code> file in <code>documentation/images/</code> that includes the shared style:</p>
+</div>
+<div class="listingblock">
+<div class="title">Minimal source for a PlantUML diagram</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="plantuml">@startuml
+!include style-plantuml.puml
+
+actor User
+User --&gt; System
+@enduml</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">Render the diagram and update the catalog</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">./scripts/DOCS_diagrams_generate.sh</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">Reference the rendered diagram from AsciiDoc (relative to <code>:imagesdir:</code>)</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="asciidoc">.Diagram caption
+image::new-diagram.png[Description]</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_for_contributors">1.4. For Contributors</h3>
+<div class="sect3">
+<h4 id="_clone_repository">1.4.1. Clone Repository</h4>
+<div class="listingblock">
+<div class="title">Clone the repository</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">git clone &lt;repo-url&gt; wainlux-pi
+<span class="nb">cd </span>wainlux-pi</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_follow_style">1.4.2. Follow Style</h4>
+<div class="ulist">
+<ul>
+<li>
+<p>DRY - Don&#8217;t Repeat Yourself</p>
+</li>
+<li>
+<p>KISS - Keep It Simple, Stupid</p>
+</li>
+<li>
+<p>Hemingway - Short, direct sentences</p>
+</li>
+<li>
+<p>No fluff - Essential info only</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_quick_commands">1.5. Quick Commands</h3>
+<div class="listingblock">
+<div class="title">Run documentation and Rust checks</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash"><span class="c"># First time on a container engine, or after changing these image inputs</span>
+./scripts/CONTAINER_update.sh asciidoctor bytefield plantuml
+
+<span class="c"># Check documentation</span>
+./scripts/DOCS_test.sh
+
+<span class="c"># Test Rust and build the local ARM image</span>
+./scripts/LASER_build.sh</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_development_guide">2. Development Guide</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>This document covers cross-compilation, rollback, and local container workflow for the Wainlux K6 laser service.
+For day-to-day build, audio analysis, and Pi deployment commands, see <a href="#build-and-test-the-rust-service">Build and Test the Rust Service</a>.</p>
+</div>
+<div class="sect2">
+<h3 id="_cross_compilation_container">2.1. Cross-Compilation Container</h3>
+<div class="paragraph">
+<p>The Pi Zero W never compiles Rust. <code>docker/docker-wainlux-rs/Dockerfile</code> cross-compiles a static musl binary for <code>arm-unknown-linux-musleabihf</code> (<code>-C target-cpu=arm1176jzf-s</code>, Raspberry Pi Zero W Rev 1.1) and copies it into a digest-pinned multi-arch Alpine runtime image. Base-image pins are indexed in <code>docker/IMAGES.adoc</code>.</p>
+</div>
+<div class="listingblock">
+<div class="title">Laser service Dockerfile (<code>docker/docker-wainlux-rs/Dockerfile</code>)</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="dockerfile"><span class="c"># Build on the Deck, run on the Pi Zero W (armv6). See ADR-022.</span>
+<span class="c"># From the repository root, run ./scripts/LASER_build.sh.</span>
+
+<span class="c"># Pinned multi-platform index for rust-musl-cross:arm-musleabihf.</span>
+<span class="k">FROM</span><span class="w"> </span><span class="s">--platform=$BUILDPLATFORM ghcr.io/rust-cross/rust-musl-cross@sha256:90fc4876d17c21346e55dfd4a344924b72c3bb38380749647461cd9595174789</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">build</span>
+<span class="k">WORKDIR</span><span class="s"> /w</span>
+<span class="k">COPY</span><span class="s"> docker/ ./docker/</span>
+<span class="k">WORKDIR</span><span class="s"> /w/docker</span>
+<span class="k">RUN </span><span class="nv">RUSTFLAGS</span><span class="o">=</span><span class="s2">"-C target-cpu=arm1176jzf-s"</span> cargo build <span class="nt">--release</span> <span class="nt">--locked</span> <span class="nt">-p</span> app <span class="nt">-p</span> hat-display <span class="nt">--target</span> arm-unknown-linux-musleabihf
+
+<span class="c"># Extract only the ARMv6 ALSA command and library. Alpine's package indexes are</span>
+<span class="c"># mutable, so verify the three runtime inputs after installing the pinned version.</span>
+<span class="k">FROM</span><span class="w"> </span><span class="s">--platform=$BUILDPLATFORM docker.io/library/alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">audio</span>
+<span class="k">RUN </span><span class="nb">mkdir</span> <span class="nt">-p</span> /audio-root <span class="se">\
+</span>    <span class="o">&amp;&amp;</span> apk <span class="nt">--root</span> /audio-root <span class="nt">--arch</span> armhf <span class="nt">--initdb</span> <span class="nt">--no-scripts</span> <span class="nt">--allow-untrusted</span> <span class="se">\
+</span>      <span class="nt">--repositories-file</span> /etc/apk/repositories <span class="nt">--keys-dir</span> /etc/apk/keys <span class="se">\
+</span>      add alsa-utils<span class="o">=</span>1.2.12-r2 <span class="se">\
+</span>    <span class="o">&amp;&amp;</span> <span class="nb">echo</span> <span class="s2">"2c71f2c2abc42466bb968435b1d24bbf163a353aedf0a037d1e81d59b0b367af  /audio-root/usr/bin/aplay"</span> | <span class="nb">sha256sum</span> <span class="nt">-c</span> - <span class="se">\
+</span>    <span class="o">&amp;&amp;</span> <span class="nb">echo</span> <span class="s2">"cef14032d5cb44b7c08c48979a8908a34d8f6fab267259971428ae7d1aaba4c2  /audio-root/usr/bin/amixer"</span> | <span class="nb">sha256sum</span> <span class="nt">-c</span> - <span class="se">\
+</span>    <span class="o">&amp;&amp;</span> <span class="nb">echo</span> <span class="s2">"749b83cbd8946253d80006c57905dba842dc9d8d5b5ce457413cc7a92f65cae7  /audio-root/usr/lib/libasound.so.2.0.0"</span> | <span class="nb">sha256sum</span> <span class="nt">-c</span> - <span class="se">\
+</span>    <span class="o">&amp;&amp;</span> <span class="nb">echo</span> <span class="s2">"fbcae1033c90a32bbda2d88296ba104ee0527dcbe2fec4380b1cee65f895b89c  /audio-root/usr/share/alsa/alsa.conf"</span> | <span class="nb">sha256sum</span> <span class="nt">-c</span> -
+
+<span class="c"># Runtime: COPY only, so the workstation never runs ARM code.</span>
+<span class="c"># Pinned multi-platform Alpine 3.21 index, including linux/arm/v6.</span>
+<span class="k">FROM</span><span class="s"> docker.io/library/alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab</span>
+<span class="k">COPY</span><span class="s"> --from=build /w/docker/target/arm-unknown-linux-musleabihf/release/laser-app /usr/local/bin/laser-app</span>
+<span class="k">COPY</span><span class="s"> --from=build /w/docker/target/arm-unknown-linux-musleabihf/release/smoke /usr/local/bin/hat-display-smoke</span>
+<span class="k">COPY</span><span class="s"> --from=build /w/docker/target/arm-unknown-linux-musleabihf/release/hat-audio-capture /usr/local/bin/hat-audio-capture</span>
+<span class="k">COPY</span><span class="s"> --from=build /w/docker/target/arm-unknown-linux-musleabihf/release/hat-audio-beep /usr/local/bin/hat-audio-beep</span>
+<span class="k">COPY</span><span class="s"> --from=audio /audio-root/usr/bin/aplay /usr/bin/aplay</span>
+<span class="k">COPY</span><span class="s"> --from=audio /audio-root/usr/bin/arecord /usr/bin/arecord</span>
+<span class="k">COPY</span><span class="s"> --from=audio /audio-root/usr/bin/amixer /usr/bin/amixer</span>
+<span class="k">COPY</span><span class="s"> --from=audio /audio-root/usr/lib/libasound.so.2.0.0 /usr/lib/libasound.so.2.0.0</span>
+<span class="k">COPY</span><span class="s"> --from=audio /audio-root/usr/lib/libasound.so.2 /usr/lib/libasound.so.2</span>
+<span class="k">COPY</span><span class="s"> --from=audio /audio-root/usr/share/alsa /usr/share/alsa</span>
+<span class="k">COPY</span><span class="s"> docker/materials.toml /etc/laser/materials.toml</span>
+<span class="k">COPY</span><span class="s"> docker/tests.toml /etc/laser/tests.toml</span>
+<span class="k">COPY</span><span class="s"> docker/use-cases /etc/laser/use-cases</span>
+<span class="k">COPY</span><span class="s"> docker/jigs /etc/laser/jigs</span>
+<span class="k">COPY</span><span class="s"> docker/compose/assets/DejaVuSansMono-LICENSE /usr/share/licenses/laser-app/DejaVuSansMono-LICENSE</span>
+<span class="k">ENV</span><span class="s"> LISTEN=0.0.0.0:8081 \</span>
+    DATA_DIR=/data \
+    MACHINE=k6 \
+    LASER_PORT=/dev/ttyUSB0 \
+    MATERIALS=/etc/laser/materials.toml \
+    TEST_CATALOG=/etc/laser/tests.toml \
+    USE_CASES=/etc/laser/use-cases \
+    JIGS=/etc/laser/jigs
+<span class="k">VOLUME</span><span class="s"> /data</span>
+<span class="k">EXPOSE</span><span class="s"> 8081</span>
+<span class="k">CMD</span><span class="s"> ["laser-app"]</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_build_test_and_rollback">2.2. Build, Test, and Rollback</h3>
+<div class="paragraph">
+<p>Run <code>./scripts/LASER_build.sh</code> from the repository root to execute the locked CLI and Rust workspace simulator tests in <code>localhost/wainlux-rust-toolchain:locked</code> and build <code>localhost/laser-app:arm</code> for <code>linux/arm/v6</code> (no deployment).</p>
+</div>
+<div class="paragraph">
+<p>On a fresh engine, build the Rust toolchain with <code>./scripts/CONTAINER_build.sh rust-toolchain</code>. To scan and promote an image update, run <code>./scripts/CONTAINER_update.sh NAME</code>; ordinary task scripts use the selected local tag without rescanning.</p>
+</div>
+<div class="paragraph">
+<p>Deployment (<code>./scripts/LASER_deploy.sh --target USER@PI-HOST --confirm</code>) retains the Pi&#8217;s previous image on the Pi as <code>localhost/laser-app:retained-sha-&lt;image-id&gt;</code>, while local updates (<code>CONTAINER_update.sh</code>) retain previous local builds as <code>localhost/laser-app:retained-&lt;image-id&gt;</code>. To roll back locally and redeploy through the idle Simulator checks:</p>
+</div>
+<div class="listingblock">
+<div class="title">Rollback commands</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">./scripts/CONTAINER_rollback.sh laser-app localhost/laser-app:retained-&lt;image-id&gt;
+./scripts/LASER_deploy.sh <span class="nt">--target</span> USER@PI-HOST <span class="nt">--confirm</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_flatpak_development">2.3. Flatpak Development</h3>
+<div class="paragraph">
+<p>When running an IDE inside Flatpak (such as VS Code on Steam Deck), repository scripts detect Flatpak automatically via <code>scripts/lib/container.sh</code> and bridge Docker, Podman, and SSH calls through <code>flatpak-spawn --host</code> (falling back to <code>host-spawn</code>). No host Rust toolchain is required.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_see_also">2.4. See Also</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Service API and operator workflow (<a href="#api-contract">Wainlux Rust Service Container</a>)</p>
+</li>
+<li>
+<p>Repository scripts (<code>scripts/README.adoc</code>)</p>
+</li>
+<li>
+<p>ARM Packaging Decision Record (<a href="Architecture.html#adr-022-build-packaging">ADR-022: ARM Packaging</a>)</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="pi-health">3. SPARE</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><em>Sean&#8217;s Power Assurance and Resilience Engine — spare us the trouble of rebuilding an application or recovering a database.</em></p>
+</div>
+<div class="paragraph">
+<p>SPARE is a generic, host-owned Raspberry Pi power-health and resilience product. Its current <code>pi-health</code> component exists outside application containers so clients can share bounded telemetry without receiving direct I2C or GPIO access. A laser, printer, database, media device or manufacturing controller is an integration example, not a defining dependency.</p>
+</div>
+<div class="sect2">
+<h3 id="_why_this_is_rust">3.1. Why this is Rust</h3>
+<div class="paragraph">
+<p>SPARE is a long-lived native daemon. The initial Python probe proved the protocol but added an interpreter, Python allocator, <code>ctypes</code> and a threaded HTTP server to a low-memory Pi. Rust is preferable because the hardware loop and HTTP listener are small, single-binary, fail-fast and independently measurable. Shell remains appropriate for build, installation and systemd wiring—not request handling or I2C probing.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_api">3.2. API</h3>
+<div class="ulist">
+<ul>
+<li>
+<p><code>GET /health</code> and <code>GET /api/power</code>: latest fuel-gauge reading or an explicit unavailable result.</p>
+</li>
+<li>
+<p><code>GET /api/capabilities</code>: configured detectors, bus, external-power pin, shutdown policy and build write capabilities.</p>
+</li>
+<li>
+<p><code>spare status</code>: one local JSON reading suitable for SSH or the UART console.</p>
+</li>
+<li>
+<p><code>spare capabilities</code>: local configuration and actuator inventory.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>No write endpoint exists. I2C reads are the only hardware operation.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_design_rules">3.3. Design rules</h3>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>The UPS protects the application, not merely the filesystem. A battery buffer has little value if applications receive no warning and are killed mid-transaction.</p>
+</li>
+<li>
+<p>Thresholds are policy, while detector values are evidence. SPARE must not turn an unavailable reading into zero percent or claim that external power is present.</p>
+</li>
+<li>
+<p>SPARE applies the warning, drain and shutdown transitions owned by ADR-035.</p>
+</li>
+<li>
+<p>Protected applications implement their own safe-stop contract; SPARE observes acknowledgement rather than guessing device behavior.</p>
+</li>
+<li>
+<p>Power restoration follows ADR-035. It does not imply that any stateful job may resume.</p>
+</li>
+<li>
+<p>A missing acknowledgement is <code>DrainFailed</code>, never <code>Quiesced</code>. The operator console and logs must name the failed application and remain available over SSH and the serial console.</p>
+</li>
+<li>
+<p>Shutdown actuation is disabled in this build and remains host/profile-specific. No HTTP client can request host shutdown.</p>
+</li>
+<li>
+<p>UPS telemetry, serial login, and power control are separate capabilities. The serial console is an out-of-band operator path; it is not a UPS protocol.</p>
+</li>
+<li>
+<p>MQTT is governed by ADR-036 and is not a local safety dependency.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_detectors">3.4. Detectors</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 33.3333%;">
+<col style="width: 50.0001%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Detector</th>
+<th class="tableblock halign-left valign-top">I2C</th>
+<th class="tableblock halign-left valign-top">Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>cw2015</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>0x62</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">UPS Lite v1.3-style gauge; VCELL/SOC registers.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>max17040</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>0x36</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">UPS Lite v1.2-style gauge and the core battery gauge used by Geekworm X1202.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>x1202</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>0x36</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Alias/profile for MAX17040. It is reported separately so Atlas can preserve board identity; current reads remain gauge-only.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ina219</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>0x40</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Voltage-only detector for INA219-based UPS/current-monitor modules. It reports bus voltage but not state of charge.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The service probes configured detectors independently and returns per-detector result/error data. <code>0x62</code> and <code>0x36</code> therefore do not depend on the printed product label.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_measured_footprint">3.5. Measured footprint</h3>
+<div class="paragraph">
+<p>On the Raspberry Pi Zero W:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Previous temporary Python threaded-HTTP parity process: 14,056 KiB RSS.</p>
+</li>
+<li>
+<p>Rust <code>pi-health</code> service after startup: 1,096 KiB RSS, 7 threads.</p>
+</li>
+<li>
+<p>Stripped Rust ARMv6 binary: 1,088,036 bytes.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The Python comparison is conservative because it served an equivalent HTTP endpoint without the full detector loop. The result still exposes the architectural issue: maintaining an interpreter/runtime for a small always-on health service costs roughly 12.8 times the resident memory of the native daemon.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuration">3.6. Configuration</h3>
+<div class="paragraph">
+<p>Copy and edit <code>config.example.toml</code> to <code>/etc/wainlux-pi/pi-health.toml</code>.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>server.bind</code>: normally the Pi Docker bridge address, not <code>0.0.0.0</code>.</p>
+</li>
+<li>
+<p><code>server.poll_secs</code>: bounded cache refresh interval.</p>
+</li>
+<li>
+<p><code>i2c.device</code>: usually <code>/dev/i2c-1</code>.</p>
+</li>
+<li>
+<p><code>i2c.detectors</code>: ordered gauge candidates.</p>
+</li>
+<li>
+<p><code>external_power.pin</code>: negative means unconfigured. On HAT deployments, do not configure BCM4 because the HAT display owns it.</p>
+</li>
+<li>
+<p><code>shutdown.warning_percent</code>, <code>shutdown.application_quiesce_percent</code>, <code>shutdown.low_battery_percent</code>: profile values for the policy transitions in ADR-035.</p>
+</li>
+<li>
+<p><code>shutdown.enabled</code>: policy record only in this build. A command is never executed.</p>
+</li>
+<li>
+<p><code>mqtt.enabled</code>: deferred enterprise transport flag. This build refuses <code>true</code>; broker loss must never gate local shutdown.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_shutdown_critique_and_future_contract">3.7. Shutdown critique and future contract</h3>
+<div class="paragraph">
+<p>Automatic shutdown is an actuation policy, not a measurement feature. Cortex&#8217;s X1202 monitor proves that an explicit power-loss grace period, unreadable-gauge fail-safe and shutdown command can be useful, but folding that into a generic health reader would make read-only consumers unexpectedly power off shared hosts.</p>
+</div>
+<div class="paragraph">
+<p>This build intentionally has:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>no write endpoint;</p>
+</li>
+<li>
+<p>no GPIO write;</p>
+</li>
+<li>
+<p>no shutdown call;</p>
+</li>
+<li>
+<p>no automatic retry/resume of interrupted work.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><code>shutdown.enabled=true</code> is refused at startup rather than accepted as a cosmetic setting. This prevents a configuration file from implying that an actuator exists when it does not.</p>
+</div>
+<div class="paragraph">
+<p>A later actuator should be a separate <code>pi-power-policy</code> service or explicit mode in this binary. It must be implemented because automatic local shutdown is the intended end state, after it has:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>a unique board profile and verified external-power pin;</p>
+</li>
+<li>
+<p>exclusive ownership of the policy;</p>
+</li>
+<li>
+<p>a configured grace period and battery thresholds;</p>
+</li>
+<li>
+<p>a dry-run/preview endpoint;</p>
+</li>
+<li>
+<p>systemd operator controls;</p>
+</li>
+<li>
+<p>per-host approval and a tested shutdown permission;</p>
+</li>
+<li>
+<p>no ability to be triggered by untrusted application requests.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Once verified and enabled, the ADR-035 shutdown deadline proceeds without operator login. A failed or missing application acknowledgement is evidence of an incomplete drain, not a reason to abandon the host fail-safe.</p>
+</div>
+<div class="paragraph">
+<p>The preferred application contract is a local, authenticated <code>DRAIN</code> notification with:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>power_event</code>, battery percent, voltage, first-observed time and host deadline;</p>
+</li>
+<li>
+<p>application response <code>RUNNING</code>, <code>DRAINING</code>, <code>QUIESCED</code> or <code>REFUSED</code>;</p>
+</li>
+<li>
+<p>no automatic resumption after restart;</p>
+</li>
+<li>
+<p>a bounded acknowledgement timeout;</p>
+</li>
+<li>
+<p>a profile-owned privilege boundary for the eventual <code>systemctl poweroff</code> command.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>SPARE does not define how a particular device stops. Integration contracts must name the safe-stop action, new-work refusal, state persistence and restart recovery rule. For example, one client may stop a print queue while another stops a controller; Wainlux&#8217;s first integration is documented with the Wainlux application rather than as generic SPARE behavior.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_cross_pi_reuse">3.8. Cross-Pi Reuse</h3>
+<div class="paragraph">
+<p>The service can probe:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>UPS Lite v1.3/CW2015;</p>
+</li>
+<li>
+<p>UPS Lite v1.2/MAX17040;</p>
+</li>
+<li>
+<p>Geekworm/Suptronics X1202&#8217;s MAX17040 gauge.</p>
+</li>
+<li>
+<p>INA219 modules for a bounded, uncorrected bus-voltage reading.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The X1202 monitor in <code>HR/infra/cortex/platform/bin/x1202-monitor.py</code> additionally uses GPIO6 for external power and GPIO16 for charge control, then may invoke host shutdown. Those pins are device-profile facts, not generic UPS-Lite facts, and are not applied automatically by this service.</p>
+</div>
+<div class="paragraph">
+<p>Microscope-era code labeled address <code>0x36</code> as UPS Lite v1.3 in one place. The UPS reference and Cortex hardware report identify <code>0x36</code> as MAX17040 and <code>0x62</code> as CW2015. Treat the printed label as unverified and use detector results.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_build_and_install">3.9. Build and Install</h3>
+<div class="paragraph">
+<p>The executable procedure, architecture selection and CLI inspection commands live in <a href="#spare">Getting Started: SPARE</a>. The scripts are the executable source of truth.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>scripts/SPARE_build.sh</code>;</p>
+</li>
+<li>
+<p><code>scripts/SPARE_pi_bootstrap.sh</code>;</p>
+</li>
+<li>
+<p><code>scripts/SPARE_install.sh</code>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>This product README owns API, component boundaries and generic integration semantics rather than repeating the deployment procedure.</p>
+</div>
+<div class="paragraph">
+<p>For installation review, <code>./scripts/SPARE_install.sh --dry-run USER@PI-HOST PROFILE</code> prints the architecture, selected binary, bind address, target paths, planned actions and current unit state without changing the host. A real install writes a timestamped backup under <code>/var/backups/wainlux-spare/</code>; restore it with <code>./scripts/SPARE_rollback.sh USER@PI-HOST /var/backups/wainlux-spare/TIMESTAMP</code>.</p>
+</div>
+<div class="paragraph">
+<p><code>./scripts/SPARE_profiles_test.sh USER@PI-HOST</code> dry-runs <code>generic</code>, <code>ups-lite-auto</code> and <code>x1202</code>, then verifies that an unknown profile is refused.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_docker_containers">4. Docker Containers</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Docker Compose projects for the laser service and supporting tools live here.</p>
+</div>
+<div class="paragraph">
+<p>Base image pins and dependency lockfiles are indexed in <a href="https://github.com/donnels/wainlux-pi/blob/main/docker/IMAGES.adoc">Pinned Container Images</a>.
+Every container definition lives under <code>docker/</code>. Explicit candidate updates block HIGH and CRITICAL findings by default; <code>--allow-findings</code> records a compact CSV summary and Dockerfile in that image&#8217;s README before promotion. Image-specific exceptions are described in their README. Trivy needs database access on the first scan; see <code>docker-trivy/README.adoc</code> for manual reports.</p>
+</div>
+<div class="paragraph">
+<p>The Pi runs a prebuilt ARMv6 image. Compose does not build it.</p>
+</div>
+<div class="listingblock">
+<div class="title">Start the preloaded Rust service on the Pi</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash"><span class="nb">cd </span>docker/docker-wainlux-rs
+docker compose up <span class="nt">-d</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The service uses <code>/dev/ttyUSB0</code> and port <code>8081</code>.
+Build and deployment: <a href="#build-and-test-the-rust-service">Build and Test the Rust Service</a>.</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>All tool containers use <strong>local Dockerfiles</strong> with <strong>digest-pinned base images</strong>. Scripts and Compose files use those local images, never a mutable remote tag.</p>
+</div>
+<div class="paragraph">
+<p>A digest identifies the exact base image. Lockfiles and checksums pin application dependencies and downloaded tools. The image inventory records these inputs. Candidate images are scanned before promotion; a failed scan leaves the previous local image selected.</p>
+</div>
+<div class="paragraph">
+<p>See <a href="Architecture.html#adr-029-container-security">ADR-029: Local Container Builds for Supply Chain Security</a> for the full rationale.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_components">4.1. Components</h3>
+<div class="paragraph">
+<p>Each image directory has a short README describing its purpose. Files copied into an image live in that directory’s nested <code>docker/</code> folder; each description is included here.</p>
+</div>
+<div class="sect3">
+<h4 id="_asciidoctor">4.1.1. Asciidoctor</h4>
+<div class="paragraph">
+<p>Pinned local renderer for the repository’s HTML and PDF documentation builds.</p>
+</div>
+<div class="paragraph">
+<p>Temporary HIGH/CRITICAL findings are accepted for local repository documentation builds only, through 2027-02-14 or the next image update.</p>
+</div>
+<div class="paragraph">
+<p>&lt;!-- container-scan-evidence -&#8594;</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_audio_analysis">4.1.2. Audio Analysis</h4>
+<div class="paragraph">
+<p>Pinned Python and FFmpeg image for audio, report, and retained job-trace analysis.</p>
+</div>
+<div class="paragraph">
+<p>Temporary HIGH/CRITICAL findings are accepted for local analysis on a trusted operator host only, through 2027-02-14 or the next image update. Do not expose this service publicly.</p>
+</div>
+<div class="paragraph">
+<p>&lt;!-- container-scan-evidence -&#8594;</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="api-contract">4.1.3. Wainlux Rust Service Container</h4>
+<div class="paragraph">
+<p>Provides the ARMv6 laser service for the Raspberry Pi Zero W. The HTTP API contract is in <code>docker/app/api.adoc</code> and is served at <code>GET /api</code>. One HIGH busybox finding (CVE-2026-140044, <code>httpd</code> applet, never started here) is accepted under ADR-029 until 2027-01-31, waiting for a rebuilt Alpine 3.21 base; the runtime stage is COPY-only, so it cannot be upgraded in place.</p>
+</div>
+<div class="paragraph">
+<p><code>compose.yaml</code> is the mandatory core; it mounts <code>/dev</code> so the service survives USB replugs, and a device cgroup rule limits access to CP210x-class serial nodes. HAT/audio uses <code>compose.optional-hat.yaml</code>; reusable Pi power health uses the independent <code>compose.optional-power.yaml</code>. MCP and helper services are separate integrations and are never required for the browser UI or API to start.</p>
+</div>
+<div class="paragraph">
+<p>Standalone Pi Zero service. Clients submit content; the operator reviews exact 1-bit rasters and starts each burn separately. <code>GET /api</code> serves this contract. The browser and external clients use the same endpoints. OpenAPI 3.1 is at <code>GET /openapi.yaml</code>; Swagger UI is at <code>GET /docs</code> and enables Try It Out for GET only. License notices are in <code>docker/docker-wainlux-rs/docker/app/assets/swagger-ui/</code>.</p>
+</div>
+<div class="paragraph">
+<p>Card review is software-only and remains available without USB, HAT, UPS or a responding K6. It creates exact rasters without opening the serial port. Only Real mode, Real planning and physical execution require a responding K6.</p>
+</div>
+<div class="sect4">
+<h5 id="_timing">4.1.3.1. Timing</h5>
+<div class="paragraph">
+<p>Progress percentages are band-local, not full-side/card progress. <code>GET /api/state</code> exposes terminal bands in <code>band_timings</code> and the run outcome. Each band records <code>transfer_ms</code>, <code>setup_ms</code>, <code>wait_ms</code> and <code>elapsed_ms</code>. Sum them for run totals. Values are milliseconds.</p>
+</div>
+<div class="paragraph">
+<p>After the end marker <code>FF FF FF FF</code>, 5 seconds without a further byte completes the band (progress phase <code>end_marker</code>). Without the marker, completion is assumed after 90 seconds without a received byte (<code>assumed_complete</code>). Neither is a device-confirmed OK. The UI labels both; the next band event records whether the previous band was assumed complete.</p>
+</div>
+<div class="paragraph">
+<p>Each review response includes <code>timing.raster_generation_ms</code> for composing stage rasters and <code>timing.preview_encoding_ms</code> for PNG/SVG preview encoding. The browser reports its own review-request round trip; the CLI prints its client round trip separately. These boundaries overlap and must not be added as if they were disjoint server stages. Each run outcome includes <code>elapsed_ms</code>; its band measurements split K6 transfer, protocol setup and completion feedback wait. The Inspection panel shows those components and the residual outside bands. For audio upload, the response includes Pi receive/prepare/total, analyzer persistence/process/report-read/total and nested analyzer sub-phases. The browser separately reports its upload/analysis response and report-download time. Analyzer sub-phases are inside the analyzer process duration; do not sum overlapping measurements.</p>
+</div>
+<div class="paragraph">
+<p><code>GET /examples/audio-analysis</code> serves one self-contained report generated from a real recorded 2 mm frame test. It is an interpretation example, not a benchmark, statistical baseline or proof that audible activity is machine motion. Its embedded sample is loaded only when the user expands the example in the UI.</p>
+</div>
+<div class="paragraph">
+<p>Audio reports use a shared clock for the signed waveform and separate Laser RX, Host TX, Jobs / bands and Run / sync lanes. The full recording fits at 1x; up to 128x redraws a continuous min/max envelope from 2 ms signed 16-bit bins of the decoded mono 8 kHz signal. At high zoom, minor ruler ticks are 200 ms apart; fractional labels appear where pixel spacing permits. These display intervals are not a claim of sync accuracy. A draggable overview window, its resize edges, horizontal scrolling and keyboard panning replace the timeline-position slider. Amplitude accepts 0.25x through 32x with peak-relative or full-scale reference. Selecting a packet or table row retains its decoded/raw details without seeking; a separate action seeks playback. The red cursor spans every lane and reports its time and difference from the selected event. Template/review/stage and band metadata identify jobs without retaining private card content. Truncation and unavailable historical traces are explicit; missing packets or job boundaries are not reconstructed from sound. A software finish marker remains duration-aligned to the nominal request, not an observation of stopped motion.</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_run_analysis_with_optional_audio">4.1.3.2. Run Analysis With Optional Audio</h5>
+<div class="paragraph">
+<p><code>DEBUG</code> defaults to <code>true</code>. In this mode, every Real run streams a protocol trace to <code>/data/jobs/{attempt_id}/trace.jsonl</code> (received bytes, command boundaries, non-raster TX bytes, acknowledgements, status frames, job spans, errors, and timing; out-of-band STOP and direct-write paths are omitted) while the run outcome stores a compact trace summary. In-memory fallback capture remains bounded at 1,024 RX bytes and 2,048 events. Default traces omit raster <code>DATA</code> payloads; the UI offers an explicit per-run opt-in with confirmation because raster bytes can reveal the burned image or QR data. <code>DEBUG=false</code> disables serial tracing and hides the raster option. <code>RUN_TRACE_MAX_BYTES</code> defaults to 4 MiB; reaching the limit stops capture, keeps earlier events intact, and marks the trace incomplete. Before a Real run, the service checks free space for <code>RUN_TRACE_MAX_BYTES</code> plus 1 MiB. Use the bounded head/tail API or MCP tools to read trace windows.</p>
+</div>
+<div class="paragraph">
+<p>When an analysis URL and token are configured, every completed run is delivered in the background, including simulator runs. Delivery uses one attempt bundle, not the full audit history. The Pi keeps the latest ten successfully delivered job folders and all pending deliveries. Retries resume from the local run log and delivery state. Device completion and later operator actions do not wait for analyzer delivery.</p>
+</div>
+<div class="paragraph">
+<p>The audio analyzer accepts <code>application/json</code> at <code>/api/analyze</code> with one <code>attempt_id</code>, its completed <code>run_log</code> record, and optional trace data. It persists a timing report without FFmpeg or audio. It reports recorded events and band timings, and marks audio absent. It never infers physical completion. A later recording upload adds audio analysis to the same attempt.</p>
+</div>
+<div class="paragraph">
+<p>The Analysis tab links reports for all completed runs when the analyzer is available. <code>POST /api/audio-analyses/{attempt_id}/report</code> backfills an older run. The analyzer stores run logs, traces, optional recordings and reports under each attempt. It keeps unpinned artifacts within a 1 GiB rolling budget and allows up to 3 GiB of pinned artifacts, within a 4 GiB total cap. Pinning requires confirmation and warns when raster data is present. Set <code>ANALYSIS_DATA_MAX_BYTES</code>, <code>ANALYSIS_ROLLING_MAX_BYTES</code> or <code>ANALYSIS_PINNED_MAX_BYTES</code> in the analyzer container to change these limits.</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_audio_recording_sync">4.1.3.3. Audio Recording Sync</h5>
+<div class="paragraph">
+<p>The planned-run panel offers three recording choices for Real runs, tests and card stages alike:</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">None</dt>
+<dd>
+<p>No recording and no cue. The default when the HAT is unavailable and the test does not require a recording.</p>
+</dd>
+<dt class="hdlist1">HAT microphone</dt>
+<dd>
+<p>Preselected when <code>GET /api/hat/recording</code> reports it available. The Pi starts the recorder before the run and stops it 3 seconds after the run ends, so the recording and the run log share the Pi clock and need no audio preamble. With <code>HAT_RECORDING_SYNC_CUE=true</code> the HAT speaker plays the cue once after recording starts; the analyzer reports the difference between the decoded cue and the Pi-clock position as a calibration check. After the run the Pi sends the WAV to the analyzer, deletes it on success and shows the report on the inspection panel. A failed upload leaves the WAV on the Pi until the next HAT recording.</p>
+</dd>
+<dt class="hdlist1">External recorder</dt>
+<dd>
+<p>A phone or other recorder. The browser plays a three-tone preamble and six DTMF digits, the last six digits of the planned attempt&#8217;s timestamp ID, followed by a 700 ms lead before <code>/api/run</code>. The operator confirms the recording is running before Start. Upload the recording from the inspection panel or the attempt QR afterwards.</p>
+</dd>
+</dl>
+</div>
+<div class="paragraph">
+<p>Both recorded choices log a <code>sync_marker</code> audit event before the <code>ran</code> event. A HAT marker has <code>cue</code> <code>hat_clock</code> and <code>request_audio_ms</code>, the run request&#8217;s position in the recording. Tests with <code>requires_recording</code> refuse None. After an upload succeeds, <code>/api/log</code> receives an <code>audio_analysis</code> event with the attempt ID, phase timings and same-origin report URL. The Pi stores run bundles but does not retain uploaded audio or report HTML; analyzer availability does not gate ordinary burns.</p>
+</div>
+<div class="paragraph">
+<p><code>HAT_RECORDING_MAX_SECONDS</code> (default 3600, range 1 to 4000) caps a HAT recording; the recorder stops at the cap even if the run continues. The recording is 8 kHz 16-bit mono, about 16 KB per second.</p>
+</div>
+<div class="paragraph">
+<p>The operator UI&#8217;s Analysis tab shows the latest ten completed runs as a timing breakdown graph and links an uploaded report when available. Audio analysis allows up to 900 seconds of processing; the Pi waits 930 seconds for the analyzer. If analysis times out, the upload returns an error, but the analyzer retains the source recording and matching run log under its attempt directory. Re-uploading from the same attempt QR retries analysis.
+== Routes</p>
+</div>
+<div class="paragraph">
+<p>This inventory is extracted from the current <code>docker/docker-wainlux-rs/docker/app/src/lib.rs</code> dispatcher. <code>GET /openapi.yaml</code> is the machine-readable contract.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 14.2857%;">
+<col style="width: 28.5714%;">
+<col style="width: 57.1429%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Method</th>
+<th class="tableblock halign-left valign-top">Path</th>
+<th class="tableblock halign-left valign-top">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Embedded operator UI</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">This API guide</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/examples/audio-analysis</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Self-contained real timing/audio interpretation example; one run is not a benchmark</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/openapi.yaml</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">OpenAPI contract</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/docs</code>, <code>/docs/</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Bundled Swagger UI</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/docs/swagger-ui.css</code>, <code>/docs/swagger-ui-bundle.js</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Swagger UI assets</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/docs/favicon-16x16.png</code>, <code>/docs/favicon-32x32.png</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Swagger UI icons</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/assets/vsr-logo.png</code>, <code>/manifest.webmanifest</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Operator UI logo and standalone web-app manifest</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/assets/laser-symbol.svg</code>, <code>/assets/iso-7010-m004.svg</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Laser-radiation and mandatory eye-protection symbols used by the Real-mode safety dialog</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/machine</code>, <code>/api/mode</code>, <code>/api/materials</code>, <code>/api/jigs</code>, <code>/api/health</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Machine profile, mode, material settings, jig definitions (ADR-037), and service health</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/power</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">UPS Lite CW2015/MAX17040 battery telemetry, including detected gauge; external-power state is explicit <code>null</code> while the documented GPIO4 input conflicts with the HAT reset</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/config</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Runtime debug capture setting</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/jobs/toc?limit=N</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Compact recent job summaries</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/jobs/{attempt_id}/trace/head?count=N</code>, <code>/tail?count=N</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Bounded trace window and capture metadata</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/log</code>, <code>/api/log?cursor=N&amp;limit=N</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Redacted audit events (full array, or paged with <code>cursor</code> and <code>limit</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/pending-verdicts</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Completed attempts awaiting an operator verdict</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/audio-analyses/availability</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional analyzer reachability check</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/audio-analyses/{attempt_id}/metadata</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Latest audio-analysis timing/report metadata for an attempt</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/audio-analyses/retention</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Analyzer managed, pinned, rolling and oldest-attempt totals</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/templates</code>, <code>/api/assets</code>, <code>/api/assets/tiger.png</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Templates and prepared assets</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/steps</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Supported test-ladder steps</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET, DELETE</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/state</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read state; DELETE clears idle RAM state but retains the run log</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/attempt/preview</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Exact active-stage preview</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">POST</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/jobs/preview</code>, <code>/api/tests/preview</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Preview a card job or test pattern; no run</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET, POST, DELETE</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/jobs/review</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read, submit, or discard a review</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">POST</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/jobs/form</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Edit a template review</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">POST</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/mode</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Change real/simulator mode. A planned, unstarted attempt is discarded (<code>discarded_attempt_id</code>); refused while running or awaiting a verdict</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">POST</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/hat/audio-test</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wake the HAT display, show <code>LISTEN NOW</code> and play a bounded warbling alert; refuses an active or planned attempt</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET, POST</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/hat/audio-volume</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read or set the WM8960 speaker PGA volume from 0 to 100 percent; writes are refused during laser work or another HAT diagnostic</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">POST</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/hat/display-test</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Show a four-second RGB display diagnostic; refuses active or planned laser work</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">POST</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/hat/led-test</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Hold the requested <code>red</code>, <code>green</code>, <code>blue</code> or <code>off</code> LED state for four seconds, then return the maintenance page&#8217;s LED to off</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/hat/recording</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HAT run-recording availability, reason when unavailable, free space and latest recording status</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">POST</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/hat/maintenance</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enter/leave a renewable 120-second Pi/HAT maintenance session; the display shows a grey-wrench <code>SYSTEM TEST</code> scene and the status LED is off while idle</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">POST</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/hat/microphone-test</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Show <code>SPEAK NOW</code>, allow 1.5 seconds to react, capture three seconds of stereo audio and report levels in the service log; the prompt overrides HAT Offline while a K6 is disconnected</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/hat/microphone-test.wav</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Return the latest one-shot HAT microphone WAV for browser playback; expires after 60 seconds</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DELETE</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/hat/microphone-test</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Discard the one-shot HAT microphone WAV</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">POST, GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/hat/feedback</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Record or list Pi/HAT operator test feedback (<code>pass</code>, <code>deviation</code>, <code>fail</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">POST</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/plan</code>, <code>/api/run</code>, <code>/api/verdict</code>, <code>/api/stop</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Plan, run, judge, or request stop</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">POST</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/audio-analyses</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Upload a recording for a completed Real attempt with its matching sync marker; optional analyzer</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET, POST</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/audio-analyses/{attempt_id}/report</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read a report or request timing analysis for a completed run</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/audio-analyses/{attempt_id}/retention</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List stored files, sizes and pin state</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">POST</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/audio-analyses/{attempt_id}/pin</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pin or unpin retained artifacts</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">POST</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/audio-analyses/{attempt_id}/delete</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Delete the attempt&#8217;s recording, traces and report on the Pi and the analyzer; the audit log stays</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">POST</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/audio-analyses/{attempt_id}/redact</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Delete the recording and/or serial log (<code>{"audio":bool,"serial":bool}</code>), before or after analysis; the report and timings stay</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/audio-upload/{attempt_id}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">iPhone-friendly Voice Memo file picker for a completed marked Real attempt</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/api/audio-analyses/{attempt_id}/upload-qr.svg</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">QR code linking to that attempt&#8217;s phone upload page</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><code>GET /api/health</code> and <code>GET /api/state</code> expose separate USB and laser health:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>usb_present=false</code>, <code>state=usb-missing</code>: the service and Simulator remain available, but the configured serial bridge is absent.</p>
+</li>
+<li>
+<p><code>usb_present=true</code>, <code>laser_detected=false</code>, <code>state=laser-unresponsive</code>: the serial node exists but the firmware VERSION probe did not answer; the laser may be powered off or inaccessible.</p>
+</li>
+<li>
+<p><code>laser_detected=true</code>, <code>state=ready</code>: the VERSION query returned a firmware tuple.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The startup and periodic probes first issue a VERSION-only query. If the firmware stays silent at idle, the service uses the established safe <code>STOP &#8594; VERSION</code> flush handshake; no motion, framing, job or DATA command is sent. USB detection and powered-laser protocol detection are therefore distinguishable. Real mode and Real execution are refused while a configured physical port is not detected; the API/UI remain online in degraded mode.</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_submit_and_review">4.1.3.4. Submit and Review</h5>
+<div class="paragraph">
+<p>Two submission forms are available. Neither opens the serial connection or starts the laser.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Producer: <code>POST /api/jobs/review</code> with a <code>job</code> object: <code>template</code>, <code>piece</code>, optional <code>backing</code>, <code>placement</code>, optional <code>jig</code> and <code>symmetric</code> (defaults <code>true</code>), <code>guide</code>, <code>items</code>, optional <code>values</code>.</p>
+</li>
+<li>
+<p>Template form: <code>POST /api/jobs/form</code> with <code>template</code>, <code>review_id</code> (<code>null</code> for a new idle review), <code>piece</code>, optional <code>backing</code>, <code>placement</code>, optional <code>jig</code> and <code>symmetric</code>, <code>guide</code>, and changed <code>fields</code> keyed by template field ID. Field edit policy is enforced.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Each item names a declared element <code>id</code>, <code>side</code> (<code>front</code> or <code>back</code>) and <code>content</code>.
+Content kinds are <code>qr</code> (<code>text</code> payload), <code>text</code> (<code>text</code>, <code>font_size_mm</code>, optional <code>font</code>), <code>wifi</code> (network fields) or <code>image</code> (<code>asset_id</code>).
+Positions and dimensions omitted by a producer come from the template. An image asset ID refers to prepared pixels; it is not an arbitrary URL or Pi path.</p>
+</div>
+<div class="listingblock">
+<div class="title">Example vCard job with a prepared logo asset</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="json"><span class="p">{</span><span class="w">
+  </span><span class="nl">"job"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"template"</span><span class="p">:</span><span class="w"> </span><span class="s2">"vcard"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"piece"</span><span class="p">:</span><span class="w"> </span><span class="s2">"bamboo-ntag215-light"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"backing"</span><span class="p">:</span><span class="w"> </span><span class="s2">"backing-first"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"placement"</span><span class="p">:</span><span class="w"> </span><span class="s2">"left"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"guide"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"items"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+      </span><span class="p">{</span><span class="nl">"id"</span><span class="p">:</span><span class="s2">"contact-qr"</span><span class="p">,</span><span class="nl">"side"</span><span class="p">:</span><span class="s2">"front"</span><span class="p">,</span><span class="nl">"content"</span><span class="p">:{</span><span class="nl">"kind"</span><span class="p">:</span><span class="s2">"qr"</span><span class="p">,</span><span class="nl">"text"</span><span class="p">:</span><span class="s2">"BEGIN:VCARD</span><span class="se">\n</span><span class="s2">VERSION:3.0</span><span class="se">\n</span><span class="s2">FN:Jane Example</span><span class="se">\n</span><span class="s2">URL:https://example.com/cv</span><span class="se">\n</span><span class="s2">END:VCARD"</span><span class="p">}},</span><span class="w">
+      </span><span class="p">{</span><span class="nl">"id"</span><span class="p">:</span><span class="s2">"logo-back"</span><span class="p">,</span><span class="nl">"side"</span><span class="p">:</span><span class="s2">"back"</span><span class="p">,</span><span class="nl">"content"</span><span class="p">:{</span><span class="nl">"kind"</span><span class="p">:</span><span class="s2">"image"</span><span class="p">,</span><span class="nl">"asset_id"</span><span class="p">:</span><span class="s2">"tiger"</span><span class="p">}}</span><span class="w">
+    </span><span class="p">]</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The response contains <code>review_id</code>, <code>template</code>, policy-projected <code>fields</code>, geometry-only <code>job</code>, <code>layout</code>, <code>display</code>, ordered <code>stages</code> and <code>accepted_stages</code>.
+Each stage has <code>name</code>, <code>side</code>, <code>goal</code>, resolved <code>values</code>, and <code>burns</code> with PNG/SVG pixels, pixel dimensions and physical position/size.
+Different sides are separate rasters, never composited together.
+<code>guide=true</code> adds an optional guide stage before the front; existing markings can be reused with <code>guide=false</code>.</p>
+</div>
+<div class="paragraph">
+<p><code>GET /api/jobs/review</code> retrieves the current review. The UI discovers it from <code>GET /api/state</code> and loads it without a browser-file injection.
+<code>POST /api/jobs/form</code> edits and regenerates a review using its current ID. Stale IDs, undeclared fields and forbidden edits are rejected.
+<code>DELETE /api/jobs/review</code> explicitly discards an idle review; an active attempt blocks replacement/discard.</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_types">4.1.3.5. Types</h5>
+<div class="ulist">
+<ul>
+<li>
+<p><code>wifi-login</code>: network QR plus independently optional readable labels. Password is QR-only.</p>
+</li>
+<li>
+<p><code>vcard</code>: producer-supplied vCard text or CV URL, optional readable contact label, optional logo back. The producer owns vCard serialization/escaping and contact data; the laser does not query neocv&#8217;s graph.</p>
+</li>
+<li>
+<p><code>github-recovery</code>: recovery payload QR on the front and login URL QR on the back. Small required-by-default captions identify “GitHub MFA recovery codes” and “GitHub login to use these codes”. Recovery codes are transport data, not printable page text. A second small, optional caption can print the login URL.
+An optional front checklist adds 16 blank boxes (2 columns x 8 rows) beside the recovery QR for manually marking used codes. It defaults off and does not contain or encode code values. A producer opts in by submitting a <code>use-checklist</code> item with <code>kind: checkboxes</code>, <code>count: 16</code>, <code>columns: 2</code>, <code>box_mm: 3.5</code>, <code>gap_mm: 0.8</code>, and <code>line_mm: 0.35</code> at the declared <code>check-x</code> / <code>check-y</code> position.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The repository&#8217;s <code>cli/</code> card client only submits these same review requests. Its <code>inputs/wifi.json</code>, <code>inputs/github.json</code>, <code>inputs/vcard.json</code>, and <code>inputs/synthetic-codes.txt</code> are fictional demonstration inputs, not live credentials. <code>wainlux-client submit --text-file recovery-qr=FILE</code> loads codes from a UTF-8 file. The CLI has no PDF, QR, image or font generation; the Pi renders all card content.
+The operator can also paste codes or load a codes-only UTF-8 <code>.txt</code> file into the masked recovery field. The browser reads the file locally; clicking Preview submits the payload through the existing review API. Do not use a file that combines codes with unrelated instructions or a password.
+Fields declare optional <code>file_input</code> capability through <code>/api/templates</code>; only editable multiline fields may enable it. The browser uses that metadata for recovery-code and vCard file inputs, without template-specific form logic. File loading does not start a review or a burn; Review output submits it explicitly.
+The client submits both <code>recovery-qr</code> (front) and <code>login-qr</code> (back) items. Small front/back purpose captions are on by default and carry no secret data; <code>include-url-text</code> is off by default and can add the URL as an additional caption.
+Real recovery formats and line lengths must be previewed; overflow is rejected, not silently shrunk.
+Private payloads remain in RAM, not template files or operational logs.</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_execute_one_stage">4.1.3.6. Execute One Stage</h5>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Review both sides before starting. Confirm placement.</p>
+</li>
+<li>
+<p><code>POST /api/plan</code> with <code>review_id</code>, <code>stage</code> (zero-based) and <code>placement_confirmed</code> (<code>true</code> required for a back stage).</p>
+</li>
+<li>
+<p>Only <code>POST /api/run</code> starts the planned stage. Send <code>attempt_id</code> equal to the returned plan ID; a mismatch is refused without replacing the plan. The browser sends it on every start. Older clients may omit it; it is not authentication. A run never advances automatically to another user stage.</p>
+</li>
+<li>
+<p>Poll <code>GET /api/state</code>. <code>POST /api/stop</code> cancels queued driver work and requests stop; the operator confirms physical rest.</p>
+</li>
+<li>
+<p>Record <code>POST /api/verdict</code> with <code>status</code> (<code>ok</code>, <code>deviation</code>, or <code>skipped</code> for an unperformed plan) and an observation.</p>
+</li>
+<li>
+<p>A later stage requires accepted prior stages. Inspect the front, confirm motion stopped, flip the card and seat it against the same guide before planning the back.</p>
+</li>
+</ol>
+</div>
+<div class="listingblock">
+<div class="title">Plan the reviewed front stage</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="json"><span class="p">{</span><span class="nl">"review_id"</span><span class="p">:</span><span class="s2">"returned-review-id"</span><span class="p">,</span><span class="nl">"stage"</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span><span class="nl">"placement_confirmed"</span><span class="p">:</span><span class="kc">true</span><span class="p">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>An edited review clears stage acceptance. Re-running an earlier stage invalidates later acceptance. Simulator/Real mode changes clear acceptance too.
+The provisional completion rule (end marker plus 5 seconds, otherwise 90 seconds of silence) does not prove a physical OK.</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_trust_and_lifetime">4.1.3.7. Trust and Lifetime</h5>
+<div class="paragraph">
+<p>This is a trusted-LAN service, not a public authenticated API. Producer/operator role separation and session leases remain open.
+Non-revealable fields are omitted from operator source projections, but visible raster/QR pixels can disclose their contents.
+Reviews and acceptance are RAM-only; restart loses them. Do not write payloads into URLs, logs or template defaults.</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_clear_pi_and_account_state">4.1.3.8. Clear Pi and Account State</h5>
+<div class="paragraph">
+<p>The operator UI&#8217;s <strong>Options &gt; Clear session</strong> control calls <code>DELETE /api/state</code>. It clears the in-memory review, planned attempt, progress, and pending outcome, drops idle device handles, and refuses while a run is active. The redacted <code>runs.jsonl</code> audit log is retained; a clear event is appended. Clearing is not a laser command and does not prove or change physical machine state.</p>
+</div>
+<div class="paragraph">
+<p>Authentication is not implemented; this remains a trusted-LAN service, so session clearing is not logout. A future sign-in/access boundary must be implemented independently and is not enforced today.</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_tests">4.1.3.9. Tests</h5>
+<div class="paragraph">
+<p>Power and audio sweep previews composite the same positioned job rasters used for execution; line length and pixel rounding are not drawn by a separate schematic. Per-job powers and bed placement remain in the goal. Preview pixels do not simulate burn darkness or prove physical placement. Basic test dimensions are checked against reach before allocation, and QR-test goals omit payload text so audit logs do not retain it.</p>
+</div>
+<div class="paragraph">
+<p><code>cargo test --workspace</code> includes real-HTTP simulator tests for both new types, asset retrieval, front/back separation, stale review handling and manual flip gating.
+<code>docker/docker-wainlux-rs/docker/app/tests/ui.cjs</code> exercises the generic template editor and side controls using synthetic data. Safari/Firefox rendering still needs separate checks.</p>
+</div>
+<div class="paragraph">
+<p>&lt;!-- container-scan-evidence -&#8594;</p>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_k6_mcp_preview_client">4.1.4. K6 MCP Preview Client</h4>
+<div class="paragraph">
+<p>This is a networked Streamable HTTP MCP server for the current Rust API. It runs separately from the laser service on a trusted operator host and never owns the serial port. The current Deck-local instance calls the Pi API over Wi-Fi and binds MCP to Deck loopback for VS Code.</p>
+</div>
+<div class="paragraph">
+<p>Temporary HIGH findings are accepted for this trusted-network use only, through 2027-02-14 or the next image update. The service has no client authentication.</p>
+</div>
+<div class="sect4">
+<h5 id="_scope">4.1.4.1. Scope</h5>
+<div class="paragraph">
+<p>Tools exposed:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>get_machine</code>: current machine profile.</p>
+</li>
+<li>
+<p><code>get_power</code>: read-only UPS Lite CW2015/MAX17040 battery telemetry, including detected gauge, or an explicit unavailable state.</p>
+</li>
+<li>
+<p><code>list_materials</code>: configured pieces, backings and settings.</p>
+</li>
+<li>
+<p><code>list_templates</code>: declared card templates.</p>
+</li>
+<li>
+<p><code>preview_job</code>: calls <code>POST /api/jobs/preview</code> and returns layout/stage geometry only.</p>
+</li>
+<li>
+<p><code>get_updates</code>: polls state and new redacted run-log entries using an integer <code>cursor</code>; pass <code>next_cursor</code> on the next call.</p>
+</li>
+<li>
+<p><code>get_job_toc</code>: lists recent completed jobs with compact outcomes, final progress, trace retention flags, and verdicts. Use its <code>attempt_id</code> to inspect a specific trace.</p>
+</li>
+<li>
+<p><code>get_job_trace_head</code>: returns a bounded window from the beginning of the retained trace for one completed job.</p>
+</li>
+<li>
+<p><code>get_job_trace_tail</code>: returns a bounded window from the end of the retained trace for one completed job.</p>
+</li>
+<li>
+<p><code>get_audio_analysis</code>: returns analyzer availability and the latest timing/report metadata event for an attempt. It never returns audio bytes or report HTML.</p>
+</li>
+<li>
+<p><code>test_hat_display</code>: shows a bounded four-second display diagnostic.</p>
+</li>
+<li>
+<p><code>test_hat_led</code>: holds one explicit <code>red</code>, <code>green</code>, <code>blue</code> or <code>off</code> LED state for four seconds.</p>
+</li>
+<li>
+<p><code>test_hat_microphone</code>: records a bounded two-second HAT microphone sample and reports the service result.</p>
+</li>
+<li>
+<p><code>test_hat_audio_output</code>: requests the explicitly gated short speaker test.</p>
+</li>
+<li>
+<p><code>get_hat_test_feedback</code>: lists operator-recorded Pi/HAT diagnostic results and comments.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The inspection and preview tools are read-only. The four <code>test_hat_*</code> tools intentionally exercise physical HAT diagnostics and therefore are mutating relative to the HAT, but cannot open or command the laser: the Pi API refuses every HAT test while laser work is planned, running or awaiting a verdict. Speaker output is enabled only through the optional HAT profile and produces a bounded warbling alert. There is no push-notification path in this integration; <code>get_updates</code> is cursor polling. No MCP tool can create a review, plan, run, stop, or record a verdict.</p>
+</div>
+<div class="paragraph">
+<p>For log review, start with <code>get_job_toc</code> and use the returned attempt ID with the trace head or tail tool. These tools request bounded server-side windows, not the full audit log. Each trace call returns at most 100 events and reports whether capture was truncated. Raster payload events appear only when explicitly enabled for a run; they can reveal the burned image or QR data.</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_run">4.1.4.2. Run</h5>
+<div class="paragraph">
+<p>Build the MCP and analyzer images with <code>scripts/CONTAINER_build.sh mcp audio-analysis</code>. For explicit candidate scanning and promotion, use <code>scripts/CONTAINER_update.sh mcp audio-analysis</code>. Then start the MCP container on a trusted host. When running on the Deck, point it at the Pi API and bind the published port to loopback; a Pi-hosted deployment can use the Pi-local API address instead:</p>
+</div>
+<div class="listingblock">
+<div class="title">Build and start the network MCP service</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">./scripts/CONTAINER_build.sh mcp audio-analysis
+docker compose <span class="nt">-f</span> docker/docker-mcp/compose.yaml up <span class="nt">-d</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Compose requires <code>LASER_API_BASE_URL=http://PI-HOST:8081</code>; the container cannot reach the laser API on its own loopback. The Compose default publishes MCP on <code>127.0.0.1:8082</code>; a non-loopback bind must be explicit. The workspace&#8217;s <code>.vscode/mcp.json</code> connects to <code><a href="http://127.0.0.1:8082/mcp" class="bare">http://127.0.0.1:8082/mcp</a></code>.</p>
+</div>
+<div class="paragraph">
+<p>The host bind is port 8082. Neither the MCP service nor the Rust API authenticates clients; keep them on a trusted network and restrict non-loopback binds with firewall/TLS controls.</p>
+</div>
+<div class="paragraph">
+<p>After a successful optional audio upload, the Rust API appends an <code>audio_analysis</code> event containing only the attempt ID, timing values and same-origin report URL. <code>get_audio_analysis</code> exposes that metadata and analyzer availability, not the recording or HTML report.</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_api_2">4.1.4.3. API</h5>
+<div class="paragraph">
+<p>The canonical API guide is <code>docker/docker-wainlux-rs/docker/app/api.adoc</code>, served at <code>GET /api</code>. The OpenAPI 3.1 spec is served at <code>GET /openapi.yaml</code>; a Swagger UI can load that URL.</p>
+</div>
+<div class="paragraph">
+<p>&lt;!-- container-scan-evidence -&#8594;</p>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_bytefield_svg">4.1.5. Bytefield-SVG</h4>
+<div class="paragraph">
+<p>The container renders checked-in EDN packet specifications as SVG. Its pinned <code>librsvg</code> converter also creates PNG companions for every SVG in <code>documentation/images/</code>.</p>
+</div>
+<div class="paragraph">
+<p>From the repository root, run <code>./scripts/DOCS_diagrams_generate.sh</code>. It uses the selected local Bytefield and PlantUML images and regenerates both formats. To build or scan image updates, use <code>scripts/CONTAINER_update.sh</code>.</p>
+</div>
+<div class="paragraph">
+<p>Packet sources and rendered files live in <code>documentation/images/</code>.</p>
+</div>
+<div class="paragraph">
+<p>Packet specifications remain indexed in the repository&#8217;s <code>documentation/images/README.adoc</code>; the large generated index is intentionally omitted from the single-page handbook.</p>
+</div>
+<div class="paragraph">
+<p>&lt;!-- container-scan-evidence -&#8594;</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_pyghidra_mcp">4.1.6. PyGhidra MCP</h4>
+<div class="paragraph">
+<p>Local, loopback-only MCP wrapper for Ghidra analysis. Mount the vendor JAR read-only and keep the project under ignored <code>backup/</code>.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p><strong>Stale as of 2026-11-16.</strong> The pinned local image fails the current scan gate with 49 HIGH OS findings and 5 HIGH Python findings. Do not start it until this is revisited.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="https://github.com/clearbluejar/pyghidra-mcp">Upstream project</a></p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_plantuml">4.1.7. PlantUML</h4>
+<div class="paragraph">
+<p>Pinned official PlantUML CLI for local batch rendering of repository-controlled diagrams. One HIGH Guava finding is accepted under ADR-029 until 2027-02-14; do not run it as a server or feed it untrusted UML.</p>
+</div>
+<div class="paragraph">
+<p>&lt;!-- container-scan-evidence -&#8594;</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_rust_toolchain">4.1.8. Rust Toolchain</h4>
+<div class="paragraph">
+<p>Pinned native Rust formatter, compiler, and test runner used by <code>scripts/LASER_build.sh</code>.</p>
+</div>
+<div class="paragraph">
+<p>Temporary HIGH/CRITICAL findings are accepted for local build and test use only, through 2027-02-14 or the next image update.</p>
+</div>
+<div class="paragraph">
+<p>&lt;!-- container-scan-evidence -&#8594;</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_trivy">4.1.9. Trivy</h4>
+<div class="paragraph">
+<p>Digest-pinned scanner wrapper used by image update scripts to block promotion on HIGH or CRITICAL findings.</p>
+</div>
+<div class="sect4">
+<h5 id="_reports">4.1.9.1. Reports</h5>
+<div class="paragraph">
+<p>Update scripts save a compact CSV summary beside the image README. The report counts HIGH and CRITICAL vulnerabilities, ignored findings, and secrets. It omits package names and advisory text. <code>jq</code> must be installed on the host.</p>
+</div>
+<div class="paragraph">
+<p>Run commands from the repository root. Replace the image value to scan a different registry image. Use <code>--exit-code 0</code> for inspection so findings do not stop the JSON pipeline.</p>
+</div>
+<div class="listingblock">
+<div class="title">Scan a registry image and print the compact CSV summary</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash"><span class="nv">IMAGE</span><span class="o">=</span>docker.io/library/alpine:3.24
+podman run <span class="nt">--rm</span> <span class="nt">-v</span> wainlux-trivy-cache:/root/.cache <span class="se">\</span>
+  localhost/wainlux-trivy:0.76.2 image <span class="nt">--quiet</span> <span class="nt">--severity</span> HIGH,CRITICAL <span class="se">\</span>
+  <span class="nt">--format</span> json <span class="nt">--exit-code</span> 0 <span class="s2">"</span><span class="nv">$IMAGE</span><span class="s2">"</span> <span class="se">\</span>
+  | jq <span class="nt">-r</span> <span class="nt">--arg</span> image_id <span class="s2">"</span><span class="nv">$IMAGE</span><span class="s2">"</span> <span class="nt">--arg</span> scanned_utc <span class="s2">"</span><span class="si">$(</span><span class="nb">date</span> <span class="nt">-u</span> +%FT%TZ<span class="si">)</span><span class="s2">"</span> <span class="se">\</span>
+      <span class="nt">-f</span> scripts/CONTAINER_trivy-summary.jq</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">Example summary output (illustrative)</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="csv">"record","metric","value"
+"metadata","image_id","docker.io/library/alpine:3.24"
+"metadata","scanned_utc","2026-11-17T12:00:00Z"
+"count","vulnerability_critical","0"
+"count","vulnerability_high","2"
+"count","ignored_critical","0"
+"count","ignored_high","0"
+"count","secret_critical","0"
+"count","secret_high","0"</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Use the detail filter when the summary shows findings. It emits CVE IDs, package names, installed and fixed versions. Secret output contains rule identifiers and locations, never the matched secret value.</p>
+</div>
+<div class="listingblock">
+<div class="title">Write detailed findings to CSV</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash"><span class="nv">IMAGE</span><span class="o">=</span>docker.io/library/alpine:3.24
+podman run <span class="nt">--rm</span> <span class="nt">-v</span> wainlux-trivy-cache:/root/.cache <span class="se">\</span>
+  localhost/wainlux-trivy:0.76.2 image <span class="nt">--quiet</span> <span class="nt">--severity</span> HIGH,CRITICAL <span class="se">\</span>
+  <span class="nt">--format</span> json <span class="nt">--exit-code</span> 0 <span class="s2">"</span><span class="nv">$IMAGE</span><span class="s2">"</span> <span class="se">\</span>
+  | jq <span class="nt">-r</span> <span class="nt">-f</span> scripts/CONTAINER_trivy-findings.jq <span class="o">&gt;</span> /tmp/alpine-findings.csv</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">Example detailed output (truncated)</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="csv">"record","severity","identifier","component","installed_version","fixed_version"
+"vulnerability","CRITICAL","CVE-2026-111497","brotli-libs","1.2.0-r0","1.2.1-r0"
+"vulnerability","HIGH","CVE-2026-92392","curl","8.22.0-r0","8.23.0-r0"
+... remaining findings omitted ...</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>For a local image, save it as an archive and mount the containing directory read-only:</p>
+</div>
+<div class="listingblock">
+<div class="title">Scan a local image archive and print detailed CSV</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">podman save <span class="nt">--output</span> /tmp/candidate.tar localhost/example:tag
+podman run <span class="nt">--rm</span> <span class="nt">-v</span> /tmp:/scan:ro <span class="nt">-v</span> wainlux-trivy-cache:/root/.cache <span class="se">\</span>
+  localhost/wainlux-trivy:0.76.2 image <span class="nt">--input</span> /scan/candidate.tar <span class="nt">--quiet</span> <span class="se">\</span>
+  <span class="nt">--severity</span> HIGH,CRITICAL <span class="nt">--format</span> json <span class="nt">--exit-code</span> 0 <span class="se">\</span>
+  | jq <span class="nt">-r</span> <span class="nt">-f</span> scripts/CONTAINER_trivy-findings.jq</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Use <code>--exit-code 1</code> when the command should fail on HIGH or CRITICAL findings. The update scripts use that gate and preserve the previous selected image when scanning fails. See the <a href="https://trivy.dev/docs/latest/guide/configuration/reporting/">Trivy reporting guide</a> for supported output formats.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_scripts">5. Scripts</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Repository maintenance and documentation utilities.</p>
+</div>
+<div class="sect2">
+<h3 id="_commands">5.1. Commands</h3>
+<div class="paragraph">
+<p>Script names follow <code>DOMAIN_subject_action</code>: the uppercase domain comes first so related scripts sort together, for example <code>SPARE_profiles_test.sh</code>. Hyphens join words inside one part, for example <code>DOCS_image-index_generate.sh</code>. Run every command from the repository root.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Command</th>
+<th class="tableblock halign-left valign-top">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th class="tableblock halign-left valign-top" colspan="2"><p class="tableblock">container: local images</p></th>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>./scripts/CONTAINER_build.sh IMAGE-NAME &#8230;&#8203;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Build mapped images directly to their selected local tags. No scan, version tag or deployment. Example: <code>CONTAINER_build.sh mcp audio-analysis</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>./scripts/CONTAINER_update.sh [--rescan] [--allow-findings] [IMAGE-NAME &#8230;&#8203;]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Build a candidate, scan it, then promote. With no names it updates the default batch, which skips Ghidra; run <code>CONTAINER_update.sh ghidra-mcp</code> separately. <code>--allow-findings</code> records a CSV summary in the image README; secret findings cannot be overridden.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>./scripts/CONTAINER_rollback.sh IMAGE-NAME LOCAL-VERSION-TAG</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Select a retained local image version. The replaced image is retained too.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>scripts/CONTAINER_trivy-findings.jq</code>, <code>scripts/CONTAINER_trivy-summary.jq</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Package-level and summary CSV filters for Trivy reports.</p></td>
+</tr>
+<tr>
+<th class="tableblock halign-left valign-top" colspan="2"><p class="tableblock">docs: documentation</p></th>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>./scripts/DOCS_test.sh</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fail on AsciiDoc warnings; check standalone rendering, includes, graph, captions, PlantUML attribution and rendered fragment links.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>./scripts/DOCS_build.sh</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Build the books as self-contained HTML and PDF into <code>docs/</code>; reject broken fragment links and duplicate IDs.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>./scripts/DOCS_diagrams_generate.sh</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Regenerate SVG/PNG diagrams, the documentation graph and the image catalog from checked-in sources.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>./scripts/DOCS_graph_check.py --check-generated</code> or <code>--write-graph</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Validate or regenerate the include/link graph report and its PlantUML source.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>scripts/DOCS_html_check.py</code>, <code>scripts/DOCS_image-index_generate.sh</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Helpers called by the scripts above.</p></td>
+</tr>
+<tr>
+<th class="tableblock halign-left valign-top" colspan="2"><p class="tableblock">hat: LAFVIN HAT on the Pi</p></th>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>./scripts/HAT_test.sh display|audio-in|audio-out --target USER@PI-HOST --confirm</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Bounded HAT display, microphone or speaker test. Refused while laser work is active.</p></td>
+</tr>
+<tr>
+<th class="tableblock halign-left valign-top" colspan="2"><p class="tableblock">laser: K6 service</p></th>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>./scripts/LASER_build.sh</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Test the CLI examples and Rust service workspace, then build the ARMv6 image. Does not deploy.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>./scripts/LASER_deploy.sh --target USER@PI-HOST --confirm</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Transfer the image and recreate an idle Pi service. Never starts a laser job.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>./scripts/LASER_audio_analyze.sh RECORDING.m4a</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Analyze DTMF and laser audio activity in a container. No laser control.</p></td>
+</tr>
+<tr>
+<th class="tableblock halign-left valign-top" colspan="2"><p class="tableblock">spare: Pi power and health service</p></th>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>./scripts/SPARE_build.sh</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Build the SPARE binaries.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>./scripts/SPARE_pi_bootstrap.sh USER@PI-HOST</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Prepare a fresh Pi for SPARE: I2C, UART and a serial login console. The console is a deliberate back door; see the serial console warning in Getting Started.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>./scripts/SPARE_install.sh [--dry-run] USER@PI-HOST PROFILE</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Install SPARE with a power profile; writes a timestamped backup.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>./scripts/SPARE_profiles_test.sh USER@PI-HOST</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Dry-run every profile and confirm an unknown profile is refused.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>./scripts/SPARE_rollback.sh USER@PI-HOST BACKUP-DIR</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Restore a SPARE backup.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Build details: <a href="#build-and-test-the-rust-service">Build and Test the Rust Service</a>. Audio analysis: <a href="LabNotebook.html#burn-timing">Burn Timing</a>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_steam_deck_flatpak_host_commands">5.2. Steam Deck Flatpak Host Commands</h3>
+<div class="paragraph">
+<p>Flatpak VS Code cannot access host tools directly. Use <code>host-spawn</code> for host commands:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="console"><span class="gp">$</span><span class="w"> </span>host-spawn &lt;COMMAND&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Use <code>flatpak-spawn --host</code> for piped data such as image transfer. Repository scripts select it first and fall back to <code>host-spawn</code> through <code>scripts/lib/container.sh</code>.</p>
+</div>
+<div class="paragraph">
+<p>Task scripts use selected local tags and do not scan or version-tag images. <code>CONTAINER_build.sh</code> builds directly to a selected tag. Image maintenance uses a separate candidate path; it scans an image ID, preserves the previous version, and promotes only on success unless <code>--allow-findings</code> is explicitly supplied for vulnerability findings. Secret findings and operational scan errors cannot be overridden. Failed candidates stay tagged for review. Deployment requires an explicit target and confirmation.</p>
+</div>
+<div class="listingblock">
+<div class="title">Test rendered-link checks and nested scanner promotion without hardware or container builds</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">python3 <span class="nt">-m</span> unittest discover <span class="nt">-s</span> scripts/tests
+bash scripts/tests/test_container_promotion.sh</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="cli-client">6. Card CLI Client</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>wainlux-client</code> only submits content to the laser service for operator review. It does not generate PDFs, QRs or images, embed fonts, plan, run, flip, or judge a burn, change machine mode, or write NFC tags. The Pi owns templates, fonts, QR encoding, placement and exact raster generation.</p>
+</div>
+<div class="sect2">
+<h3 id="_build_and_test">6.1. Build and Test</h3>
+<div class="paragraph">
+<p>Run from the repository root with Rust/Cargo installed, or use <code>./scripts/LASER_build.sh</code> for containerized tests and the service image build.</p>
+</div>
+<div class="listingblock">
+<div class="title">Build and test the CLI</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="shell">cargo <span class="nb">test</span> <span class="nt">--locked</span> <span class="nt">--manifest-path</span> cli/Cargo.toml
+cargo build <span class="nt">--release</span> <span class="nt">--locked</span> <span class="nt">--manifest-path</span> cli/Cargo.toml</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Tests use synthetic data and a local API without serial access. They verify all three examples, text-file input, front/back separation, and review-only submission.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_submit_one_example">6.2. Submit One Example</h3>
+<div class="paragraph">
+<p>Choose one command below and replace <code>PI-HOST</code> with your explicit service host. Submission replaces an idle review; do not replace a review you still need. All examples use fictional data and <code>guide=false</code> to reuse existing backing marks. For a new backing, set <code>guide=true</code> and perform its separate markings stage with the card removed.</p>
+</div>
+<div class="listingblock">
+<div class="title">Submit a synthetic Wi-Fi card</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="shell">cli/target/release/wainlux-client submit <span class="nt">--server</span> http://PI-HOST:8081 cli/inputs/wifi.json</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">Submit synthetic GitHub codes from a file, with a login QR on the back</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="shell">cli/target/release/wainlux-client submit <span class="nt">--server</span> http://PI-HOST:8081 cli/inputs/github.json <span class="se">\</span>
+  <span class="nt">--text-file</span> recovery-qr<span class="o">=</span>cli/inputs/synthetic-codes.txt</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">Submit a fictional vCard from a file, with the prepared tiger image on the back</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="shell">cli/target/release/wainlux-client submit <span class="nt">--server</span> http://PI-HOST:8081 cli/inputs/vcard.json <span class="se">\</span>
+  <span class="nt">--text-file</span> contact-qr<span class="o">=</span>cli/inputs/contact.vcf</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Open the service UI, review the exact pixels and placement, and start each stage yourself. For two sides: finish and inspect the front, record the verdict, confirm physical rest, flip into the same guide, confirm placement and start the back separately. Submission never starts a burn.</p>
+</div>
+<div class="paragraph">
+<p>Input JSON is the service&#8217;s <code>POST /api/jobs/review</code> request, not another client-side template format. Repeat <code>--text-file ELEMENT=FILE</code> to replace a declared QR/text item&#8217;s text with a UTF-8 file. No truncation or formatting is applied. The success receipt reports server raster-generation and preview-encoding time plus client round-trip time; these boundaries overlap and should not be added as disjoint stages. Use a codes-only file for the recovery QR. Keep private inputs in ignored <code>cli/private/</code>, not tracked examples; the root <code>.gitignore</code> owns these rules. The CLI writes no generated outputs. Keep login passwords separate from recovery codes.</p>
+</div>
+<div class="paragraph">
+<p>Network submission uses the explicit URL and the service&#8217;s trusted-LAN boundary; HTTP is not encrypted. Redirects are not followed. Errors withhold server response bodies and never print file payloads. If a request times out, check the UI before resubmitting: the server may already have accepted it.</p>
+</div>
+<div class="paragraph">
+<p>NFC writing/read-back, recovery and custody: <a href="UserManual.html#nfc-cards">NFC Cards and Recovery Backups</a>. API: <a href="#api-contract">Wainlux Rust Service Container</a>. The same <a href="Reference.html#project-license">project license</a> covers the CLI and main project.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<div id="footer-text">
+Last updated 2026-12-10 14:56:33 UTC
+</div>
+</div>
+</body>
+</html>
