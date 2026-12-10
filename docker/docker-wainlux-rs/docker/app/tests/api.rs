@@ -17,6 +17,31 @@ fn start_with_template(driver: &str, source: Option<&str>) -> (SocketAddr, Strin
     start_with_template_and_port(driver, source, "")
 }
 
+fn test_config(data: &std::path::Path, driver: &str, port_path: &str, templates_path: String) -> app::Config {
+    app::Config {
+        listen: "127.0.0.1:0".into(),
+        data_dir: data.to_string_lossy().into(),
+        driver: driver.into(),
+        port_path: port_path.into(),
+        materials_path: concat!(env!("CARGO_MANIFEST_DIR"), "/../materials.toml").into(),
+        templates_path,
+        test_catalog_path: concat!(env!("CARGO_MANIFEST_DIR"), "/../tests.toml").into(),
+        jigs_path: concat!(env!("CARGO_MANIFEST_DIR"), "/../jigs").into(),
+        audio_analyzer_url: None,
+        audio_analyzer_token: None,
+        debug: true,
+        run_trace_max_bytes: 4 * 1024 * 1024,
+        hat_audio_input: false,
+        hat_audio_output: false,
+        hat_recording_max_seconds: 3600,
+        hat_recording_sync_cue: true,
+        ups_health_url: None,
+        hat_display: false,
+        hat_display_url: None,
+        hat_display_off_secs: 300,
+    }
+}
+
 fn start_with_template_and_port(driver: &str, source: Option<&str>, port_path: &str) -> (SocketAddr, String) {
     static N: AtomicUsize = AtomicUsize::new(0);
     let data = std::env::temp_dir().join(format!("laser-api-{}-{}", std::process::id(), N.fetch_add(1, Ordering::SeqCst)));
@@ -29,26 +54,7 @@ fn start_with_template_and_port(driver: &str, source: Option<&str>, port_path: &
             directory.to_string_lossy().into()
         }
     };
-    let addr = app::serve(app::Config {
-        listen: "127.0.0.1:0".into(),
-        data_dir: data.to_string_lossy().into(),
-        driver: driver.into(),
-        port_path: port_path.into(),
-        materials_path: concat!(env!("CARGO_MANIFEST_DIR"), "/../materials.toml").into(),
-        templates_path,
-        test_catalog_path: concat!(env!("CARGO_MANIFEST_DIR"), "/../tests.toml").into(),
-        audio_analyzer_url: None,
-        audio_analyzer_token: None,
-        debug: true,
-        run_trace_max_bytes: 4 * 1024 * 1024,
-        hat_audio_input: false,
-        hat_audio_output: false,
-        ups_health_url: None,
-        hat_display: false,
-        hat_display_url: None,
-        hat_display_off_secs: 300,
-    })
-    .unwrap();
+    let addr = app::serve(test_config(&data, driver, port_path, templates_path)).unwrap();
     (addr, data.join("runs.jsonl").to_string_lossy().into())
 }
 
@@ -57,25 +63,10 @@ fn start_with_analyzer(driver: &str, url: String, token: &str) -> (SocketAddr, S
     let data = std::env::temp_dir().join(format!("laser-api-audio-{}-{}", std::process::id(), N.fetch_add(1, Ordering::SeqCst)));
     let _ = std::fs::remove_dir_all(&data);
     std::fs::create_dir_all(&data).unwrap();
-    let addr = app::serve(app::Config {
-        listen: "127.0.0.1:0".into(),
-        data_dir: data.to_string_lossy().into(),
-        driver: driver.into(),
-        port_path: String::new(),
-        materials_path: concat!(env!("CARGO_MANIFEST_DIR"), "/../materials.toml").into(),
-        templates_path: concat!(env!("CARGO_MANIFEST_DIR"), "/../use-cases").into(),
-        test_catalog_path: concat!(env!("CARGO_MANIFEST_DIR"), "/../tests.toml").into(),
-        audio_analyzer_url: Some(url),
-        audio_analyzer_token: Some(token.into()),
-        debug: true,
-        run_trace_max_bytes: 4 * 1024 * 1024,
-        hat_audio_input: false,
-        hat_audio_output: false,
-        ups_health_url: None,
-        hat_display: false,
-        hat_display_url: None,
-        hat_display_off_secs: 300,
-    }).unwrap();
+    let mut config = test_config(&data, driver, "", concat!(env!("CARGO_MANIFEST_DIR"), "/../use-cases").into());
+    config.audio_analyzer_url = Some(url);
+    config.audio_analyzer_token = Some(token.into());
+    let addr = app::serve(config).unwrap();
     (addr, data.join("runs.jsonl").to_string_lossy().into())
 }
 
@@ -83,6 +74,17 @@ fn start_with_analyzer(driver: &str, url: String, token: &str) -> (SocketAddr, S
 fn hat_audio_test_is_disabled_explicitly_by_default() {
     let (addr, _) = start_with_template("sim", None);
     let (code, response) = call(addr, "POST", "/api/hat/audio-test", Some(json!({})));
+    assert_eq!(code, 503);
+    assert_eq!(response["error"], "HAT_AUDIO_OUTPUT is disabled");
+    let (code, response) = call(addr, "GET", "/api/hat/audio-volume", None);
+    assert_eq!(code, 503);
+    assert_eq!(response["error"], "HAT_AUDIO_OUTPUT is disabled");
+    let (code, response) = call(
+        addr,
+        "POST",
+        "/api/hat/audio-volume",
+        Some(json!({"percent": 100})),
+    );
     assert_eq!(code, 503);
     assert_eq!(response["error"], "HAT_AUDIO_OUTPUT is disabled");
 }
@@ -100,6 +102,27 @@ fn health_reports_missing_usb_without_stopping_the_service() {
     let (code, body) = call(addr, "POST", "/api/mode", Some(json!({"real":true})));
     assert_eq!(code, 503);
     assert_eq!(body["device"]["state"], "usb-missing");
+}
+
+#[test]
+fn card_review_does_not_require_laser_health() {
+    let (addr, _) = start_with_template_and_port("k6", None, "/definitely/missing/ttyUSB0");
+    let (templates_code, templates) = call(addr, "GET", "/api/templates", None);
+    assert_eq!(templates_code, 200);
+    assert!(!templates.as_array().unwrap().is_empty());
+
+    let (review_code, review) = call(
+        addr,
+        "POST",
+        "/api/jobs/review",
+        Some(json!({"job": wifi_job()})),
+    );
+    assert_eq!(review_code, 200, "{review}");
+    assert!(review["review_id"].as_str().is_some());
+    assert_eq!(
+        call(addr, "GET", "/api/state", None).1["mode"]["real_available"],
+        false
+    );
 }
 
 #[test]
@@ -472,8 +495,7 @@ fn audio_power_profiles_are_separate_real_mode_steps_with_identical_patterns() {
     assert_eq!(low_definition["controls"], json!(["x_mm"]));
     assert_eq!(low_definition["settings"], json!(["power", "depth"]));
     assert_eq!(low_definition["requires_analyzer"], true);
-    assert_eq!(low_definition["requires_sync_marker"], true);
-    assert_eq!(low_definition["requires_recording_ack"], true);
+    assert_eq!(low_definition["requires_recording"], true);
     assert_eq!(low_definition["fixed_size_mm"], 19.0);
     assert_eq!(call(addr, "POST", "/api/mode", Some(json!({"real":true}))).0, 200);
     let (code, planned) = call(addr, "POST", "/api/plan", Some(json!({"step":"audio_power_sweep_low","params":{"x_mm":20.0,"y_mm":30.0,"size_mm":77.0,"values":{"power":999}}})));
@@ -484,7 +506,7 @@ fn audio_power_profiles_are_separate_real_mode_steps_with_identical_patterns() {
     assert_eq!(planned["params"]["values"]["power"], 1);
     let (code, refused) = call(addr, "POST", "/api/run", None);
     assert_eq!(code, 409);
-    assert!(refused["error"].as_str().unwrap().contains("requires its recording-ID sync marker"));
+    assert!(refused["error"].as_str().unwrap().contains("requires a HAT recording or an external recording"));
     analyzer_thread.join().unwrap();
 }
 
@@ -624,6 +646,53 @@ fn analysis_without_recording_forwards_completed_run_and_leaves_device_idle() {
     let (status, cached) = call(addr, "POST", "/api/audio-analyses/123456-content/report", None);
     assert_eq!(status, 200);
     assert_eq!(cached["report_url"], result["report_url"]);
+    analyzer_thread.join().unwrap();
+}
+
+#[test]
+fn redact_deletes_the_pi_trace_and_forwards_the_choice() {
+    let analyzer = tiny_http::Server::http("127.0.0.1:0").unwrap();
+    let analyzer_addr = analyzer.server_addr().to_ip().unwrap();
+    let analyzer_thread = std::thread::spawn(move || {
+        let mut request = analyzer.recv().unwrap();
+        assert_eq!(request.url(), "/api/redact/123456-content");
+        let payload: Value = serde_json::from_reader(request.as_reader()).unwrap();
+        assert_eq!(payload, json!({"audio":false,"serial":true}));
+        request.respond(tiny_http::Response::from_string(r#"{"attempt_id":"123456-content","removed":{"audio":false,"serial":true}}"#)).unwrap();
+    });
+    let (addr, log_path) = start_with_analyzer("sim", format!("http://{analyzer_addr}/api/analyze"), "redact-token");
+    let trace = std::path::Path::new(&log_path).with_file_name("jobs/123456-content/trace.jsonl");
+    std::fs::create_dir_all(trace.parent().unwrap()).unwrap();
+    std::fs::write(&trace, "{}\n").unwrap();
+    assert_eq!(call(addr, "POST", "/api/audio-analyses/123456-content/redact", Some(json!({"audio":false,"serial":false}))).0, 400);
+    let (status, result) = call(addr, "POST", "/api/audio-analyses/123456-content/redact", Some(json!({"audio":false,"serial":true})));
+    assert_eq!(status, 200, "{result}");
+    assert_eq!(result["pi_trace_deleted"], true);
+    assert_eq!(result["analyzer"]["serial"], true);
+    assert!(!trace.exists());
+    let (_, entries) = call(addr, "GET", "/api/log", None);
+    assert!(entries.as_array().unwrap().iter().any(|entry| entry["event"] == "recording_redacted"));
+    analyzer_thread.join().unwrap();
+}
+
+#[test]
+fn delete_removes_the_pi_trace_even_without_an_analyzer_report() {
+    let analyzer = tiny_http::Server::http("127.0.0.1:0").unwrap();
+    let analyzer_addr = analyzer.server_addr().to_ip().unwrap();
+    let analyzer_thread = std::thread::spawn(move || {
+        let request = analyzer.recv().unwrap();
+        assert_eq!(request.url(), "/api/delete/123456-content");
+        request.respond(tiny_http::Response::from_string("{}").with_status_code(404)).unwrap();
+    });
+    let (addr, log_path) = start_with_analyzer("sim", format!("http://{analyzer_addr}/api/analyze"), "delete-token");
+    let trace = std::path::Path::new(&log_path).with_file_name("jobs/123456-content/trace.jsonl");
+    std::fs::create_dir_all(trace.parent().unwrap()).unwrap();
+    std::fs::write(&trace, "{}\n").unwrap();
+    let (status, result) = call(addr, "POST", "/api/audio-analyses/123456-content/delete", Some(json!({})));
+    assert_eq!(status, 200, "{result}");
+    assert_eq!(result["pi_trace_deleted"], true);
+    assert!(result["analyzer"].is_null());
+    assert!(!trace.exists());
     analyzer_thread.join().unwrap();
 }
 
@@ -1023,6 +1092,26 @@ fn sync_marker_is_logged_against_the_run_attempt() {
 }
 
 #[test]
+fn hat_recording_is_rejected_before_any_recorder_starts() {
+    let (addr, _) = start();
+    let (code, availability) = call(addr, "GET", "/api/hat/recording", None);
+    assert_eq!(code, 200);
+    assert_eq!(availability["available"], false);
+    assert_eq!(availability["reason"], "HAT_AUDIO_INPUT is disabled");
+    assert_eq!(availability["max_seconds"], 3600);
+    let (plan_code, planned) = call(addr, "POST", "/api/plan", Some(json!({"step":"talk"})));
+    assert_eq!(plan_code, 200, "{planned}");
+    let (both_code, _) = call(addr, "POST", "/api/run", Some(json!({"hat_recording":true,"sync_marker":true,"recording_id":"000000","cue_duration_ms":2000})));
+    assert_eq!(both_code, 400);
+    let (sim_code, response) = call(addr, "POST", "/api/run", Some(json!({"hat_recording":true})));
+    assert_eq!(sim_code, 409);
+    assert_eq!(response["error"], "HAT recording is only available for Real runs");
+    let (_, state) = call(addr, "GET", "/api/state", None);
+    assert_eq!(state["phase"], "planned");
+    assert!(state["hat_recording"].is_null());
+}
+
+#[test]
 fn idle_stop_does_not_cancel_the_next_explicit_attempt() {
     let (addr, _) = start();
     let (code, stopped) = call(addr, "POST", "/api/stop", None);
@@ -1147,15 +1236,35 @@ fn logged_attempt_can_be_judged_later_without_replacing_current_plan() {
 }
 
 #[test]
-fn mode_switch_is_idle_only_and_does_not_run_the_laser() {
+fn mode_switch_discards_an_unstarted_plan_and_does_not_run_the_laser() {
     let (addr, _) = start_with_driver("k6");
     assert_eq!(call(addr, "GET", "/api/mode", None).1["mode"], "simulator");
-    assert_eq!(call(addr, "POST", "/api/mode", Some(json!({"real":true}))).0, 200);
-    assert_eq!(call(addr, "POST", "/api/plan", Some(json!({"step":"talk"}))).0, 200);
-    assert_eq!(call(addr, "POST", "/api/mode", Some(json!({"real":false}))).0, 409);
-    assert_eq!(call(addr, "POST", "/api/verdict", Some(json!({"status":"skipped","comment":"No motion wanted"}))).0, 200);
+    let (_, planned) = call(addr, "POST", "/api/plan", Some(json!({"step":"talk"})));
+    let (code, mode) = call(addr, "POST", "/api/mode", Some(json!({"real":false})));
+    assert_eq!((code, mode.get("discarded_attempt_id")), (200, None), "same mode keeps the plan");
+    assert_eq!(call(addr, "GET", "/api/state", None).1["attempt"]["id"], planned["id"]);
+    let (code, mode) = call(addr, "POST", "/api/mode", Some(json!({"real":true})));
+    assert_eq!(code, 200);
+    assert_eq!(mode["discarded_attempt_id"], planned["id"]);
+    let (_, state) = call(addr, "GET", "/api/state", None);
+    assert_eq!((state["phase"].as_str(), state["running"].as_bool()), (Some("idle"), Some(false)));
+    assert!(state["attempt"].is_null() && state["outcome"].is_null());
     assert_eq!(call(addr, "POST", "/api/mode", Some(json!({"real":false}))).0, 200);
     assert_eq!(call(addr, "GET", "/api/machine", None).1["reach_mm"], json!([80.0,75.0]));
+}
+
+#[test]
+fn mode_switch_waits_for_the_verdict_of_a_completed_attempt() {
+    let (addr, _) = start_with_driver("k6");
+    assert_eq!(call(addr, "POST", "/api/plan", Some(json!({"step":"talk"}))).0, 200);
+    assert_eq!(call(addr, "POST", "/api/run", None).0, 202);
+    let end = Instant::now() + Duration::from_secs(10);
+    while call(addr, "GET", "/api/state", None).1["outcome"].is_null() {
+        assert!(Instant::now() < end, "no outcome");
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert_eq!(call(addr, "POST", "/api/mode", Some(json!({"real":true}))).0, 409);
+    assert!(call(addr, "GET", "/api/state", None).1["outcome"].is_object());
 }
 
 #[test]
@@ -1193,4 +1302,50 @@ fn job_toc_verdict_ok_trace_duration_and_body_cap_work() {
     let huge = "x".repeat(1024 * 1024 + 64);
     let response = ureq::post(&format!("http://{addr}/api/plan")).send_string(&huge);
     assert!(matches!(response, Err(ureq::Error::Status(413, _))));
+}
+
+#[test]
+fn jigs_and_dial_in_measurement_tests_work_end_to_end() {
+    let (addr, _) = start_with_driver("k6");
+    let (code, jigs) = call(addr, "GET", "/api/jigs", None);
+    assert_eq!(code, 200);
+    let ja1 = jigs.as_array().unwrap().iter().find(|j| j["id"] == "J-A1").expect("J-A1 registered");
+    assert_eq!(ja1["burn_area"]["width_mm"], 80.0);
+    assert_eq!(ja1["piece_offset_mm"], json!([0.0, 3.0]));
+
+    // Jig mode review in Cards API (no backing/guide, +3 mm Y shift, symmetric opt-out supported)
+    let (code, review) = call(addr, "POST", "/api/jobs/form", Some(json!({
+        "template": "wifi-login",
+        "review_id": null,
+        "fields": {"ssid": "Guest", "password": "synthetic-password"},
+        "piece": "bamboo-ntag215-light",
+        "backing": null,
+        "placement": "centred",
+        "jig": "J-A1",
+        "symmetric": false,
+        "guide": false
+    })));
+    assert_eq!(code, 200, "review failed: {review}");
+    assert_eq!(review["stages"].as_array().unwrap().len(), 1);
+    assert_eq!(review["layout"]["symmetric"], false);
+    assert!((review["layout"]["piece"]["y"].as_f64().unwrap() - 13.64).abs() < 0.02);
+    assert_eq!(review["layout"]["burn_area"]["w"], 80.0);
+    assert_eq!(review["job"]["jig"], "J-A1");
+
+    // Caliper vertical & horizontal previews + jig_outline
+    for step in ["caliper_vertical", "caliper_horizontal"] {
+        let (code, prev) = call(addr, "POST", "/api/tests/preview", Some(json!({"step": step, "material": "backing-first"})));
+        assert_eq!(code, 200, "{step} preview failed: {prev}");
+        assert!(prev["svg"].as_str().unwrap().contains("<svg"));
+    }
+    assert_eq!(call(addr, "POST", "/api/tests/preview", Some(json!({"step": "jig_outline"}))).0, 400);
+    let (code, prev) = call(addr, "POST", "/api/tests/preview", Some(json!({"step": "jig_outline", "jig": "J-A1", "material": "backing-first"})));
+    assert_eq!(code, 200, "jig_outline preview failed: {prev}");
+    assert!(prev["goal"].as_str().unwrap().contains("J-A1"));
+    assert!(prev["svg"].as_str().unwrap().contains("<svg"));
+
+    // Plan and run caliper_vertical on simulator
+    let (code, planned) = call(addr, "POST", "/api/plan", Some(json!({"step": "caliper_vertical", "material": "backing-first"})));
+    assert_eq!(code, 200, "caliper_vertical plan failed: {planned}");
+    assert_eq!(planned["step"], "caliper_vertical");
 }

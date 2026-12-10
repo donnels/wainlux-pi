@@ -15,13 +15,14 @@ pub struct TestDefinition {
     #[serde(default)]
     pub materials: bool,
     #[serde(default)]
+    pub jigs: bool,
+    #[serde(default)]
     pub requires_real: bool,
     #[serde(default)]
     pub requires_analyzer: bool,
+    /// The run must be recorded, by the HAT microphone or by an external recorder with the sync cue.
     #[serde(default)]
-    pub requires_sync_marker: bool,
-    #[serde(default)]
-    pub requires_recording_ack: bool,
+    pub requires_recording: bool,
     #[serde(default)]
     pub stock_confirmation: Option<String>,
     #[serde(default)]
@@ -54,11 +55,11 @@ pub fn load(path: &str, info: &Info) -> Result<Vec<TestDefinition>, String> {
             return Err("test catalog titles must be non-empty and recipes unique".into());
         }
         steps.push(test.step);
-        if test.requires_analyzer && (!test.requires_real || !test.requires_sync_marker) {
-            return Err(format!("{} requires Real mode and a sync marker when analyzer-gated", test.step_id()));
+        if test.requires_analyzer && (!test.requires_real || !test.requires_recording) {
+            return Err(format!("{} requires Real mode and a recording when analyzer-gated", test.step_id()));
         }
-        if test.requires_sync_marker && !test.requires_real {
-            return Err(format!("{} requires Real mode when sync-marked", test.step_id()));
+        if test.requires_recording && !test.requires_real {
+            return Err(format!("{} requires Real mode when a recording is required", test.step_id()));
         }
         if test.requires_real && test.stock_confirmation.as_deref().unwrap_or("").trim().is_empty() {
             return Err(format!("{} requires a human confirmation message", test.step_id()));

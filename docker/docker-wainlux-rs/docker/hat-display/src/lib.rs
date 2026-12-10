@@ -14,10 +14,10 @@ pub fn browser_wav(input: &[u8]) -> Result<Vec<u8>, String> {
     while cursor + 8 <= input.len() {
         let size = u32::from_le_bytes(input[cursor + 4..cursor + 8].try_into().unwrap()) as usize;
         let start = cursor + 8;
-        let end = start + size;
-        if end > input.len() {
-            return Err("capture contains a truncated WAV chunk".into());
-        }
+        let end = match start.checked_add(size) {
+            Some(end) if end <= input.len() => end,
+            _ => return Err("capture contains a truncated WAV chunk".into()),
+        };
         match &input[cursor..cursor + 4] {
             b"fmt " => format = Some(&input[start..end]),
             b"data" => data = Some(&input[start..end]),
@@ -45,9 +45,24 @@ pub fn browser_wav(input: &[u8]) -> Result<Vec<u8>, String> {
         .chunks_exact(4)
         .map(|bytes| i32::from_le_bytes(bytes.try_into().unwrap()))
         .collect::<Vec<_>>();
-    let peak = samples.iter().map(|sample| sample.unsigned_abs()).max().unwrap_or(0) as f64;
+    let frames = samples.len() / channels as usize;
+    let mut means = vec![0.0_f64; channels as usize];
+    for frame in 0..frames {
+        for channel in 0..channels as usize {
+            means[channel] += samples[frame * channels as usize + channel] as f64;
+        }
+    }
+    for mean in &mut means {
+        *mean /= frames.max(1) as f64;
+    }
+    let peak = samples
+        .iter()
+        .enumerate()
+        .map(|(index, sample)| (*sample as f64 - means[index % channels as usize]).abs())
+        .reduce(f64::max)
+        .unwrap_or(0.0);
     if peak == 0.0 {
-        return Err("capture contains no signal".into());
+        return Err("capture contains no acoustic signal".into());
     }
     let raw_gain = 30_000.0 / peak;
     let data_bytes = samples.len() * 2;
@@ -64,8 +79,9 @@ pub fn browser_wav(input: &[u8]) -> Result<Vec<u8>, String> {
     wav.extend_from_slice(&16_u16.to_le_bytes());
     wav.extend_from_slice(b"data");
     wav.extend_from_slice(&(data_bytes as u32).to_le_bytes());
-    for sample in samples {
-        let converted = (sample as f64 * raw_gain).clamp(i16::MIN as f64, i16::MAX as f64) as i16;
+    for (index, sample) in samples.into_iter().enumerate() {
+        let centered = sample as f64 - means[index % channels as usize];
+        let converted = (centered * raw_gain).clamp(i16::MIN as f64, i16::MAX as f64) as i16;
         wav.extend_from_slice(&converted.to_le_bytes());
     }
     Ok(wav)
@@ -81,6 +97,7 @@ const GREEN: u16 = 0x07E0;
 const YELLOW: u16 = 0xFFE0;
 const RED: u16 = 0xF800;
 const BLUE: u16 = 0x001F;
+const GREY: u16 = 0xA514;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mode {
@@ -90,21 +107,46 @@ pub enum Mode {
 
 fn draw_display_test(pixels: &mut [u16; PIXELS], mode: Mode) {
     fill_rect(pixels, 0, 0, WIDTH, 44, BLUE);
-    draw_text(pixels, 8, 10, "DISPLAY TEST", 3, PAPER);
-    draw_text(pixels, 201, 12, mode.label(), 2, PAPER);
+    draw_text_centered_in(pixels, 16, 184, 10, "DISPLAY TEST", 2, PAPER);
+    draw_text_centered_in(pixels, 184, 232, 13, mode.label(), 1, PAPER);
     fill_rect(pixels, 16, 70, 208, 52, RED);
     fill_rect(pixels, 16, 122, 208, 52, GREEN);
     fill_rect(pixels, 16, 174, 208, 52, BLUE);
     draw_text(pixels, 42, 240, "HAT ONLINE", 3, INK);
 }
 
-fn draw_microphone_test(pixels: &mut [u16; PIXELS], mode: Mode) {
+fn draw_microphone_test(pixels: &mut [u16; PIXELS], mode: Mode, recording: bool) {
     fill_rect(pixels, 0, 0, WIDTH, 44, BLUE);
-    draw_text(pixels, 8, 10, "MIC TEST", 3, PAPER);
-    draw_text(pixels, 201, 12, mode.label(), 2, PAPER);
+    draw_text_centered_in(pixels, 16, 184, 10, "MIC TEST", 2, PAPER);
+    draw_text_centered_in(pixels, 184, 232, 13, mode.label(), 1, PAPER);
     fill_rect(pixels, 66, 80, 108, 108, YELLOW);
     draw_circle(pixels, 120, 120, 28, INK);
-    draw_text(pixels, 20, 210, "SPEAK NOW", 3, RED);
+    draw_text(
+        pixels,
+        if recording { 36 } else { 20 },
+        210,
+        if recording { "RECORDING" } else { "SPEAK NOW" },
+        3,
+        RED,
+    );
+}
+
+fn draw_system_test(pixels: &mut [u16; PIXELS], mode: Mode) {
+    fill_rect(pixels, 0, 0, WIDTH, 44, GREY);
+    draw_text_centered_in(pixels, 16, 184, 10, "SYSTEM TEST", 2, PAPER);
+    draw_text_centered_in(pixels, 184, 232, 13, mode.label(), 1, PAPER);
+    draw_wrench(pixels, 72, 70);
+    draw_text_centered(pixels, 204, "PI / HAT", 3, INK);
+    draw_text_centered(pixels, 242, "LED OFF", 2, GREY);
+}
+
+fn draw_wrench(pixels: &mut [u16; PIXELS], x: usize, y: usize) {
+    draw_circle(pixels, x + 28, y + 28, 28, GREY);
+    draw_circle(pixels, x + 28, y + 28, 14, PAPER);
+    fill_rect(pixels, x + 25, y, 24, 24, PAPER);
+    draw_line(pixels, x + 43, y + 43, x + 104, y + 104, 20, GREY);
+    draw_circle(pixels, x + 104, y + 104, 11, GREY);
+    draw_circle(pixels, x + 104, y + 104, 5, PAPER);
 }
 
 impl Mode {
@@ -122,9 +164,10 @@ pub enum State {
     Ready { mode: Mode },
     ReviewLoaded { mode: Mode },
     BurnPending { mode: Mode },
+    SystemTest { mode: Mode },
     AudioTest { mode: Mode },
     DisplayTest { mode: Mode },
-    MicrophoneTest { mode: Mode },
+    MicrophoneTest { mode: Mode, recording: bool },
     Operating { mode: Mode, percent: Option<u8> },
     Stopped { mode: Mode },
 }
@@ -134,6 +177,7 @@ pub enum Scene {
     Idle,
     Review,
     AudioTest,
+    SystemTest,
     Warning,
     Error,
 }
@@ -150,6 +194,7 @@ impl State {
         match self {
             Self::Ready { .. } => Rgb { red: false, green: true, blue: false },
             Self::ReviewLoaded { .. } | Self::BurnPending { .. } => Rgb { red: false, green: true, blue: false },
+            Self::SystemTest { .. } => Rgb { red: false, green: false, blue: false },
             Self::Operating { .. } | Self::Stopped { .. } | Self::Offline => Rgb { red: true, green: false, blue: false },
             Self::AudioTest { .. } | Self::MicrophoneTest { .. } => Rgb { red: false, green: false, blue: true },
             Self::DisplayTest { .. } => Rgb { red: false, green: true, blue: true },
@@ -182,6 +227,7 @@ impl Frame {
             State::Offline => Scene::Error,
             State::Ready { .. } => Scene::Idle,
             State::ReviewLoaded { .. } | State::BurnPending { .. } | State::Stopped { .. } => Scene::Review,
+            State::SystemTest { .. } => Scene::SystemTest,
             State::AudioTest { .. } => Scene::AudioTest,
             State::DisplayTest { .. } => Scene::AudioTest,
             State::MicrophoneTest { .. } => Scene::AudioTest,
@@ -192,8 +238,11 @@ impl Frame {
         match state {
             State::Operating { mode, percent } => draw_warning(&mut pixels, mode, percent),
             State::AudioTest { mode } => draw_audio_test(&mut pixels, mode),
+            State::SystemTest { mode } => draw_system_test(&mut pixels, mode),
             State::DisplayTest { mode } => draw_display_test(&mut pixels, mode),
-            State::MicrophoneTest { mode } => draw_microphone_test(&mut pixels, mode),
+            State::MicrophoneTest { mode, recording } => {
+                draw_microphone_test(&mut pixels, mode, recording)
+            }
             _ => draw_access_screen(&mut pixels, access_url, state)?,
         }
 
@@ -228,7 +277,7 @@ fn draw_access_screen(
         State::Ready { mode } => ("READY", GREEN, Some(mode)),
         State::ReviewLoaded { mode } => ("DATA LOADED", YELLOW, Some(mode)),
         State::BurnPending { mode } => ("BURN PENDING", YELLOW, Some(mode)),
-        State::AudioTest { .. } => unreachable!(),
+        State::SystemTest { .. } | State::AudioTest { .. } => unreachable!(),
         State::DisplayTest { .. } => unreachable!(),
         State::MicrophoneTest { .. } => unreachable!(),
         State::Stopped { mode } => ("STOPPED", RED, Some(mode)),
@@ -236,23 +285,23 @@ fn draw_access_screen(
     };
 
     fill_rect(pixels, 0, 0, WIDTH, 32, BLUE);
-    draw_text(pixels, 12, 8, "K6 STATUS", 2, PAPER);
+    draw_text_centered(pixels, 8, "K6 STATUS", 2, PAPER);
     let status_width = if status == "DATA LOADED" { 144 } else if status == "BURN PENDING" { 156 } else { 104 };
     fill_rect(pixels, 8, 46, status_width, 28, status_color);
-    draw_text(pixels, 14, 53, status, 2, INK);
+    draw_text_centered_in(pixels, 8, 8 + status_width, 53, status, 2, INK);
     if let Some(mode) = mode {
         draw_mode(pixels, mode);
     }
 
     draw_qr(pixels, access_url, 35, 82, 170)?;
-    draw_text(pixels, 30, 258, "SCAN TO OPEN", 2, INK);
+    draw_text_centered(pixels, 258, "SCAN TO OPEN", 2, INK);
     Ok(())
 }
 
 fn draw_warning(pixels: &mut [u16; PIXELS], mode: Mode, percent: Option<u8>) {
     fill_rect(pixels, 0, 0, WIDTH, 44, RED);
-    draw_text(pixels, 8, 10, "LASER ACTIVE", 3, PAPER);
-    draw_text(pixels, 201, 12, mode.label(), 2, PAPER);
+    draw_text_centered_in(pixels, 16, 184, 10, "LASER ACTIVE", 2, PAPER);
+    draw_text_centered_in(pixels, 184, 232, 13, mode.label(), 1, PAPER);
     draw_laser_symbol(pixels, 58, 64, 124, 112);
     draw_text(pixels, 20, 184, "DO NOT OPEN", 3, RED);
     draw_text(pixels, 38, 214, "KEEP CLEAR", 3, INK);
@@ -271,8 +320,8 @@ fn draw_warning(pixels: &mut [u16; PIXELS], mode: Mode, percent: Option<u8>) {
 
 fn draw_audio_test(pixels: &mut [u16; PIXELS], mode: Mode) {
     fill_rect(pixels, 0, 0, WIDTH, 44, BLUE);
-    draw_text(pixels, 12, 10, "AUDIO TEST", 3, PAPER);
-    draw_text(pixels, 201, 12, mode.label(), 2, PAPER);
+    draw_text_centered_in(pixels, 16, 184, 10, "AUDIO TEST", 2, PAPER);
+    draw_text_centered_in(pixels, 184, 232, 13, mode.label(), 1, PAPER);
     draw_speaker(pixels, 62, 78);
     draw_text(pixels, 26, 190, "LISTEN NOW", 3, RED);
     draw_text(pixels, 44, 232, "SHORT TONE", 2, INK);
@@ -494,6 +543,35 @@ fn draw_text(pixels: &mut [u16; PIXELS], x: usize, y: usize, text: &str, scale: 
     }
 }
 
+fn draw_text_centered(
+    pixels: &mut [u16; PIXELS],
+    y: usize,
+    text: &str,
+    scale: usize,
+    color: u16,
+) {
+    draw_text_centered_in(pixels, 0, WIDTH, y, text, scale, color);
+}
+
+fn draw_text_centered_in(
+    pixels: &mut [u16; PIXELS],
+    left: usize,
+    right: usize,
+    y: usize,
+    text: &str,
+    scale: usize,
+    color: u16,
+) {
+    let width = text
+        .chars()
+        .count()
+        .saturating_mul(6)
+        .saturating_mul(scale);
+    let available = right.saturating_sub(left);
+    let x = left + available.saturating_sub(width) / 2;
+    draw_text(pixels, x, y, text, scale, color);
+}
+
 fn glyph(character: char) -> Option<[u8; 7]> {
     let character = character.to_ascii_uppercase();
     Some(match character {
@@ -650,6 +728,45 @@ mod tests {
     }
 
     #[test]
+    fn system_test_has_grey_wrench_scene_and_led_off() {
+        let state = State::SystemTest {
+            mode: Mode::Simulator,
+        };
+        let frame = Frame::render("http://piz-k6.local:8081", state).unwrap();
+        assert_eq!(frame.scene(), Scene::SystemTest);
+        assert_eq!(
+            state.led(),
+            Rgb {
+                red: false,
+                green: false,
+                blue: false,
+            }
+        );
+    }
+
+    #[test]
+    fn microphone_test_distinguishes_lead_from_recording() {
+        let lead = Frame::render(
+            "http://piz-k6.local:8081",
+            State::MicrophoneTest {
+                mode: Mode::Simulator,
+                recording: false,
+            },
+        )
+        .unwrap();
+        let recording = Frame::render(
+            "http://piz-k6.local:8081",
+            State::MicrophoneTest {
+                mode: Mode::Simulator,
+                recording: true,
+            },
+        )
+        .unwrap();
+        assert_eq!(lead.scene(), Scene::AudioTest);
+        assert_ne!(lead.pixels(), recording.pixels());
+    }
+
+    #[test]
     fn browser_wav_normalizes_s32_to_audible_s16() {
         let mut input = b"RIFF".to_vec();
         input.extend_from_slice(&44_u32.to_le_bytes());
@@ -674,6 +791,29 @@ mod tests {
             .max()
             .unwrap();
         assert_eq!(peak, 30_000);
+    }
+
+    #[test]
+    fn browser_wav_rejects_dc_only_capture() {
+        let mut input = b"RIFF".to_vec();
+        input.extend_from_slice(&44_u32.to_le_bytes());
+        input.extend_from_slice(b"WAVEfmt ");
+        input.extend_from_slice(&16_u32.to_le_bytes());
+        input.extend_from_slice(&1_u16.to_le_bytes());
+        input.extend_from_slice(&1_u16.to_le_bytes());
+        input.extend_from_slice(&16_000_u32.to_le_bytes());
+        input.extend_from_slice(&64_000_u32.to_le_bytes());
+        input.extend_from_slice(&4_u16.to_le_bytes());
+        input.extend_from_slice(&32_u16.to_le_bytes());
+        input.extend_from_slice(b"data");
+        input.extend_from_slice(&8_u32.to_le_bytes());
+        for sample in [12_000_000_i32, 12_000_000] {
+            input.extend_from_slice(&sample.to_le_bytes());
+        }
+        assert_eq!(
+            browser_wav(&input).unwrap_err(),
+            "capture contains no acoustic signal"
+        );
     }
 
     #[test]

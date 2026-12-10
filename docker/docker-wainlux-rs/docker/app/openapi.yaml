@@ -82,7 +82,7 @@ paths:
                 $ref: '#/components/schemas/Mode'
     post:
       operationId: setMode
-      summary: Select real or simulator mode while idle
+      summary: Select real or simulator mode; discards an unstarted plan, refused while running or awaiting a verdict
       requestBody:
         required: true
         content:
@@ -123,7 +123,7 @@ paths:
   /api/hat/audio-test:
     post:
       operationId: testHatAudio
-      summary: Wake the HAT display and play a bounded diagnostic tone
+      summary: Wake the HAT display and play a bounded diagnostic warble
       description: Requires HAT_AUDIO. Refused while a laser attempt is planned, running, or awaiting a verdict. No laser command is sent.
       responses:
         '202':
@@ -132,6 +132,43 @@ paths:
           $ref: '#/components/responses/Problem'
         '503':
           $ref: '#/components/responses/Problem'
+  /api/hat/audio-volume:
+    get:
+      operationId: getHatAudioVolume
+      summary: Read the HAT speaker PGA volume
+      responses:
+        '200':
+          description: Speaker volume
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [percent, raw, maximum_raw]
+                properties:
+                  percent: {type: integer, minimum: 0, maximum: 100}
+                  raw: {type: integer, minimum: 0, maximum: 127}
+                  maximum_raw: {type: integer, enum: [127]}
+        '503': {$ref: '#/components/responses/Problem'}
+    post:
+      operationId: setHatAudioVolume
+      summary: Set the bounded HAT speaker PGA volume
+      description: Accepts 0–100 percent and maps it linearly to the WM8960 speaker volume range. Refused while laser work or another HAT diagnostic is active.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [percent]
+              properties:
+                percent: {type: integer, minimum: 0, maximum: 100}
+      responses:
+        '200':
+          description: Updated speaker volume
+        '400': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+        '503': {$ref: '#/components/responses/Problem'}
   /api/hat/display-test:
     post:
       operationId: testHatDisplay
@@ -168,11 +205,32 @@ paths:
         '202': {description: Microphone test accepted}
         '409': {$ref: '#/components/responses/Problem'}
         '503': {$ref: '#/components/responses/Problem'}
+  /api/hat/recording:
+    get:
+      operationId: getHatRecording
+      summary: Report whether a Real run can be recorded with the HAT microphone
+      description: Unavailable when HAT_AUDIO_INPUT is off, the analyzer is unconfigured or unreachable, a HAT diagnostic or recording is active, or free space is below the configured maximum length plus a 32 MiB margin.
+      responses:
+        '200':
+          description: HAT recording availability and the latest recording status
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [available, max_seconds, sync_cue]
+                properties:
+                  available: {type: boolean}
+                  reason: {type: [string, 'null']}
+                  free_bytes: {type: [integer, 'null']}
+                  required_bytes: {type: integer}
+                  max_seconds: {type: integer, minimum: 1, maximum: 4000}
+                  sync_cue: {type: boolean, description: The HAT speaker plays the calibration cue after recording starts.}
+                  status: {$ref: '#/components/schemas/HatRecordingStatus'}
   /api/hat/maintenance:
     post:
       operationId: setHatMaintenance
       summary: Enter or leave a bounded Pi HAT maintenance session
-      description: While active and idle, the Ready status LED is off so individual LED diagnostics are observable. Automatically expires after 120 seconds without renewal.
+      description: While active and idle, the HAT shows a grey-wrench SYSTEM TEST screen and the Ready status LED is off. Automatically expires after 120 seconds without renewal. Planned or active laser work takes priority.
       requestBody:
         required: true
         content:
@@ -235,6 +293,20 @@ paths:
       responses:
         '200':
           description: Configured materials
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+  /api/jigs:
+    get:
+      operationId: listJigs
+      summary: List registered jig placement and burn-area definitions (ADR-037)
+      responses:
+        '200':
+          description: Configured jigs loaded from JIGS directory
           content:
             application/json:
               schema:
@@ -519,7 +591,7 @@ paths:
     post:
       operationId: runPlannedStage
       summary: Run the explicitly planned attempt
-      description: When sync_marker is true, the client plays a three-tone preamble and six DTMF digits encoding the planned attempt's last six timestamp digits before calling this route. The marker is audit metadata, not proof that audio played.
+      description: With sync_marker, the client has played a three-tone preamble and six DTMF digits encoding the planned attempt's last six timestamp digits for an external recorder. With hat_recording, the Pi records the run on the HAT microphone, optionally plays the same cue from the HAT speaker as a calibration check, and sends the recording to the analyzer after the run; the request returns after the recorder has started. The two options are exclusive.
       requestBody:
         required: false
         content:
@@ -529,6 +601,7 @@ paths:
               properties:
                 attempt_id: {type: string, description: Expected planned attempt ID; mismatches are refused without changing the plan. Omission remains supported for older clients.}
                 sync_marker: {type: boolean, default: false}
+                hat_recording: {type: boolean, default: false, description: Record this Real run with the HAT microphone. Refused in Simulator mode or when GET /api/hat/recording reports unavailable.}
                 recording_id: {type: string, pattern: '^[0-9]{6}$'}
                 cue_duration_ms: {type: integer, const: 2000}
                 post_cue_lead_ms: {type: integer, minimum: 0, maximum: 2000, default: 700}
@@ -545,6 +618,7 @@ paths:
                   running: {type: boolean, const: true}
                   attempt_id: {type: string}
                   sync_marker: {type: boolean}
+                  hat_recording: {type: boolean}
                   recording_id: {type: [string, 'null'], pattern: '^[0-9]{6}$'}
         '409':
           $ref: '#/components/responses/Problem'
@@ -829,8 +903,11 @@ paths:
   /api/audio-analyses/{attempt_id}/delete:
     post:
       operationId: deleteAnalysisArtifacts
-      summary: Delete stored analyzer artifacts for an attempt
-      description: The UI asks for confirmation and warns when raster bytes were captured. Deletion cannot run while analysis is active.
+      summary: Delete every stored recording, trace and report for an attempt
+      description: >-
+        Removes the analyzer artifacts (audio, trace, report), the Pi job trace and any HAT WAV.
+        Succeeds when the analyzer holds nothing for the attempt. The audit log entries stay.
+        The UI asks for confirmation, singly or for a selection. Deletion cannot run while analysis is active.
       parameters:
         - in: path
           name: attempt_id
@@ -843,6 +920,42 @@ paths:
             application/json:
               schema: {type: object, additionalProperties: true}
         '409':
+          $ref: '#/components/responses/Problem'
+  /api/audio-analyses/{attempt_id}/redact:
+    post:
+      operationId: redactRecording
+      summary: Delete the recording and/or the serial log for an attempt
+      description: >-
+        Audio stops or discards the HAT recording on the Pi and deletes analyzer audio.
+        Serial deletes the Pi job trace and the analyzer trace, including saved raster bytes.
+        The report is rebuilt from what remains; timings stay. Works before and after analysis.
+      parameters:
+        - in: path
+          name: attempt_id
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [audio, serial]
+              additionalProperties: false
+              properties:
+                audio: {type: boolean}
+                serial: {type: boolean}
+      responses:
+        '200':
+          description: What was removed on the Pi and the analyzer
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        '400':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '502':
           $ref: '#/components/responses/Problem'
   /api/verdict:
     post:
@@ -930,6 +1043,7 @@ components:
         mode: {type: string, enum: [real, simulator]}
         real_available: {type: boolean}
         device_state: {type: string, enum: [simulator, unknown, usb-missing, laser-unresponsive, ready]}
+        discarded_attempt_id: {type: string, description: Planned attempt discarded by this mode change}
     DeviceHealth:
       type: object
       required: [driver, port_path, usb_present, laser_detected, laser_version, checked_at_unix, state]
@@ -951,8 +1065,10 @@ components:
       properties:
         template: {type: string}
         piece: {type: string}
-        backing: {type: string}
+        backing: {type: [string, 'null']}
         placement: {type: string, enum: [left, centred]}
+        jig: {type: [string, 'null']}
+        symmetric: {type: [boolean, 'null']}
         guide: {type: boolean}
         items:
           type: array
@@ -961,13 +1077,15 @@ components:
       additionalProperties: false
     FormRequest:
       type: object
-      required: [template, piece, backing, placement, guide, fields]
+      required: [template, piece, placement, guide, fields]
       properties:
         template: {type: string}
         review_id: {type: [string, 'null']}
         piece: {type: string}
-        backing: {type: string}
+        backing: {type: [string, 'null']}
         placement: {type: string, enum: [left, centred]}
+        jig: {type: [string, 'null']}
+        symmetric: {type: [boolean, 'null']}
         guide: {type: boolean}
         fields: {type: object, additionalProperties: true}
       additionalProperties: false
@@ -977,6 +1095,7 @@ components:
         step: {type: string}
         params: {type: object, additionalProperties: true}
         material: {type: string}
+        jig: {type: string}
         review_id: {type: string}
         stage: {type: integer, minimum: 0}
         placement_confirmed: {type: boolean}
@@ -1029,6 +1148,15 @@ components:
               height_px: {type: integer}
               png: {type: string, description: PNG data URI}
               svg: {type: string}
+    HatRecordingStatus:
+      type: [object, 'null']
+      description: Latest HAT run recording. The WAV is deleted after a successful analyzer upload; after a failed upload it stays on the Pi until the next HAT recording.
+      properties:
+        attempt_id: {type: string}
+        state: {type: string, enum: [starting, recording, stopping, uploading, analyzed, failed, cancelled]}
+        report_url: {type: string}
+        error: {type: string}
+      additionalProperties: true
     State:
       type: object
       properties:
@@ -1052,6 +1180,7 @@ components:
             receive_trace: {type: [object, 'null'], additionalProperties: true}
           additionalProperties: true
         mode: {$ref: '#/components/schemas/Mode'}
+        hat_recording: {$ref: '#/components/schemas/HatRecordingStatus'}
         hat_microphone_result:
           type: [object, 'null']
           description: Latest two-channel capture summary with per-channel peak, RMS and nonzero sample counts.

@@ -1,0 +1,22 @@
+# Jig J-A1 for the VSR-K6 base mount (openscad-examples/openscad/laserRig/laserMount.scad, Rev 2.6).
+# Coordinates are in millimetres from K6 top-left home (0, 0).
+# Dial in the physical jig against the vertical caliper ruler burn, then adjust piece_offset_mm
+# (or set piece_origin_mm) only for fine object positioning inside burn_area.
+
+id = "J-A1"
+name = "NFC card insert J-A1 (VSR-K6)"
+mount = "VSR-K6"
+mount_revision = "2.6"
+note = "Horizontal NFC card pocket (86.5 x 54.5 mm) in VSR-K6 Rev 2.6. Initial provisional +3 mm Y offset; refine after vertical caliper ruler dial-in."
+
+# Clear opening in J-A1 is 83 x 83 mm, larger than the K6 80 x 75 mm reach.
+burn_area = { x_mm = 0.0, y_mm = 0.0, width_mm = 80.0, height_mm = 75.0 }
+
+# Shape fit only (not tied to bamboo vs oak vs plastic material settings).
+pocket_mm = [86.5, 54.5]
+
+# Provisional +3.0 mm downward shift from centred bed Y (10.64 -> 13.64 mm for 53.72 mm card).
+piece_offset_mm = [0.0, 3.0]
+
+# Default to centred etch area on the card; jobs may opt out for free placement.
+symmetric = true

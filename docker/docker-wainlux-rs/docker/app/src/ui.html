@@ -112,7 +112,8 @@
   .analysis-segment[data-kind=other] { background:#718394; }
   .analysis-legend { display:flex; flex-wrap:wrap; gap:12px; margin:8px 0; font-size:12px; color:var(--muted); }
   .analysis-legend span::before { content:''; display:inline-block; width:10px; height:10px; margin-right:5px; background:var(--swatch); }
-  .analysis-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .analysis-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
+  .analysis-toolbar>p { flex:1 1 240px; }
   .analysis-run-row { display:grid; grid-template-columns:24px minmax(0,1fr); align-items:stretch; gap:4px; }
   .analysis-run-row>label { align-self:center; margin:0; }
   #analysis-comparison-scroll { overflow-x:auto; }
@@ -129,14 +130,21 @@
   #analysis-report-frame { display:block; width:100%; height:80vh; margin-top:12px; border:1px solid var(--line); background:var(--panel); }
   button,input,select,textarea { font:inherit; border:1px solid var(--line); border-radius:3px; padding:8px; min-width:0; color:inherit; background:var(--panel); }
   button { cursor:pointer; padding:10px 16px; font-weight:bold; }
-  button,select,input:not([type=checkbox]) { min-height:44px; }
+  button,select,input:not([type=checkbox]):not([type=radio]) { min-height:44px; }
   button:disabled { opacity:.45; cursor:not-allowed; }
   button.primary { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
   #stop { background:#ac2632; color:white; border-color:#ac2632; font-size:17px; }
   button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
   label { display:block; margin:0 0 12px; font-size:13px; }
-  label>input:not([type=checkbox]),label>select,label>textarea { display:block; width:100%; margin-top:5px; }
-  input[type=checkbox] { width:18px; height:18px; vertical-align:middle; accent-color:var(--accent); }
+  label>input:not([type=checkbox]):not([type=radio]),label>select,label>textarea { display:block; width:100%; margin-top:5px; }
+  input[type=checkbox],input[type=radio] { width:18px; height:18px; margin:0 6px 0 0; vertical-align:middle; accent-color:var(--accent); }
+  .run-option { margin:0 0 8px; }
+  .run-option .meta { display:block; margin:2px 0 0 28px; }
+  #debug-capture,#recording-mode { margin:0 0 12px; }
+  .recording-warning { border:2px solid var(--danger); border-radius:3px; padding:8px 10px; margin:8px 0 12px; font-size:13px; }
+  .recording-warning strong { color:var(--danger); }
+  button.danger { color:var(--danger); border-color:var(--danger); }
+  #debug-capture legend,#recording-mode legend { font-weight:bold; margin-bottom:6px; }
   textarea { resize:vertical; } fieldset { border:0; padding:0; margin:0; min-width:0; }
   .secret-field { display:grid; grid-template-columns:minmax(0,1fr) 64px; align-items:start; gap:6px; margin-top:5px; }
   .secret-field>input,.secret-field>textarea { width:100%; margin:0; }
@@ -195,7 +203,7 @@
   .meta { color:var(--muted); font-size:12px; overflow-wrap:anywhere; }
   #audio-phone-upload { margin:12px 0; padding:12px; border:1px solid var(--line); background:var(--paper); }
   #audio-phone-upload-qr { display:block; width:192px; height:192px; margin:10px auto; background:#fff; image-rendering:pixelated; }
-  #audio-report { display:block; width:100%; min-height:70vh; margin-top:12px; border:1px solid var(--line); background:var(--panel); }
+  #audio-report,.audio-report { display:block; width:100%; min-height:70vh; margin-top:12px; border:1px solid var(--line); background:var(--panel); }
   #cards { --burn-ink:#000; --guide-ink:#000; --card:#eee5d2; }
   #card-scene { --canvas:#fff; --card:#eee5d2; --card-line:#958369; --reach-line:#687b88; --muted:#536574; display:block; width:100%; aspect-ratio:100/85; max-height:350px; background:var(--canvas); border:1px solid var(--line); }
   :root[data-preview-polarity=light] #cards { --burn-ink:#fff; --guide-ink:#fff; --card:#26312d; }
@@ -284,6 +292,8 @@
         <details id="machine-setup"><summary>Material and placement</summary><div>
         <div class="row"><label>Material <select id="piece"></select></label><label>Backing <select id="backing"></select></label></div>
         <label>Placement <select id="placement"><option value="left">Left</option><option value="centred">Centred</option></select></label>
+        <p id="jig-note" class="meta" hidden></p>
+        <label><input id="symmetric-etch" type="checkbox" checked> Keep etch centred on piece (symmetric)</label>
         <label><input id="include-guide" type="checkbox" checked> Include position markings</label>
         </div></details>
       </fieldset>
@@ -298,10 +308,6 @@
       <div class="preview-stage"><svg id="card-scene" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Card and burn preview" viewBox="-5 -5 100 85"></svg><div id="preview-empty"><strong>No reviewed output</strong></div></div>
       <div class="legend"><span style="--swatch:var(--card)">Card</span><span style="--swatch:var(--reach-line)">Reach</span><span style="--swatch:var(--guide-ink)">Markings</span><span style="--swatch:var(--burn-ink)">Content</span><span style="--swatch:#367abe">Item boxes</span></div>
       <details id="card-goal" class="goal" hidden><summary>Run goal and settings</summary><div id="card-goal-text"></div></details>
-      <div id="audio-recording-ack" hidden>
-        <label><input id="audio-recording-started" type="checkbox"> Voice Memos is recording for this run (optional for ordinary burns)</label>
-        <p class="meta">Start the iPhone recording before checking this box. The Pi will play this attempt's ID cue after you choose Burn card.</p>
-      </div>
       <section id="placement-check" hidden>
         <h2 id="placement-heading">Card placement</h2>
         <label><input id="card-placed" type="checkbox"> <span id="placement-label">Guide matches; card is placed</span></label>
@@ -322,6 +328,7 @@
     <label data-test-control="y_mm">Y mm <input id="y_mm" type="number" step="0.5"></label>
     <label id="test-material-control">Material <select id="test-material"><option value="">Driver defaults</option></select></label>
     <p id="test-material-note" class="meta" hidden></p>
+    <label id="test-jig-control" hidden>Jig <select id="test-jig"></select></label>
     <div id="settings"></div>
     <button class="primary" onclick="action(plan)">Review test plan</button>
   </section>
@@ -342,7 +349,13 @@
     <button class="pi-test-card" data-test="led-green" data-kind="green" type="button" onclick="runHatTest('led-green')"><strong>RGB green</strong><small>Hold green LED</small></button>
     <button class="pi-test-card" data-test="led-blue" data-kind="blue" type="button" onclick="runHatTest('led-blue')"><strong>RGB blue</strong><small>Hold blue LED</small></button>
     <button class="pi-test-card" data-test="microphone" type="button" onclick="runHatTest('microphone')"><strong>Microphone</strong><small>Capture and play in browser</small></button>
-    <button class="pi-test-card" data-test="audio" type="button" onclick="runHatTest('audio')"><strong>Speaker</strong><small>Bounded LISTEN NOW tone; may report unavailable</small></button>
+    <button class="pi-test-card" data-test="audio" type="button" onclick="runHatTest('audio')"><strong>Speaker</strong><small>Bounded warbling alert</small></button>
+  </div>
+  <div id="hat-audio-volume" hidden>
+    <label>Speaker volume <output id="hat-audio-volume-value">86%</output>
+      <input id="hat-audio-volume-slider" type="range" min="0" max="100" step="1" value="86" oninput="showHatAudioVolume(this.value)" onchange="setHatAudioVolume(this.value)">
+    </label>
+    <p class="meta">WM8960 speaker PGA: 0–100%. The vendor-calibrated setting is 86% (raw 109/127). Use 100% only to test audibility.</p>
   </div>
   <span id="hat-test-status" class="meta" role="status"></span>
   <div id="hat-microphone-playback" hidden><p class="meta">One-shot browser playback; the sample expires after one minute.</p><audio id="hat-microphone-audio" controls preload="none"></audio><button type="button" onclick="discardHatMicrophoneSample()">Discard sample</button></div>
@@ -352,7 +365,7 @@
 
 <section id="analysis" role="tabpanel" aria-labelledby="tab-analysis" hidden>
   <div class="section-heading"><h2>Recent run analysis</h2><button type="button" onclick="loadAnalysis()">Refresh</button></div>
-  <div class="analysis-toolbar"><p id="analysis-status" class="meta" role="status" aria-live="polite">Select a run to inspect its measured timings.</p><button id="analysis-compare" type="button" onclick="compareAnalysisRuns()" disabled>Compare selected</button></div>
+  <div class="analysis-toolbar"><p id="analysis-status" class="meta" role="status" aria-live="polite">Select a run to inspect its measured timings.</p><button id="analysis-select-all" type="button" onclick="toggleAnalysisSelectAll()">Select all</button><button id="analysis-compare" type="button" onclick="compareAnalysisRuns()" disabled>Compare selected</button><button id="analysis-delete-selected" type="button" class="danger" onclick="deleteSelectedAnalyses()" disabled>Delete selected</button></div>
   <div class="analysis-layout">
     <nav id="analysis-runs" aria-label="Last 10 runs"></nav>
     <section id="analysis-detail" hidden>
@@ -364,6 +377,8 @@
       <button id="analysis-generate" type="button" onclick="generateAnalysis()" hidden>Analyze</button>
       <button id="analysis-retain" type="button" onclick="toggleAnalysisRetention()" hidden>Retain run</button>
       <button id="analysis-delete" type="button" onclick="deleteAnalysisArtifacts()" hidden>Delete stored artifacts</button>
+      <button id="analysis-delete-audio" type="button" class="danger" onclick="redactSelectedAnalysis(true, false)" hidden>Delete this recording</button>
+      <button id="analysis-delete-serial" type="button" class="danger" onclick="redactSelectedAnalysis(false, true)" hidden>Delete serial log</button>
       <p id="analysis-retention-status" class="meta" role="status"></p>
       <section id="analysis-audio" hidden>
         <h3>Analysis report</h3>
@@ -380,14 +395,21 @@
 <section id="planned" class="hidden">
   <h2>Ready to start</h2>
   <div class="goal" id="goal"></div>
-  <fieldset id="debug-capture" hidden><legend>Serial capture</legend><label><input id="raster-trace" type="checkbox"> Include sent raster bytes</label><p class="meta">Raster bytes can reveal the burned image, including QR data. This setting applies to this run only.</p></fieldset>
-  <label id="audio-sync-cue-control" hidden><input id="audio-sync-cue" type="checkbox" checked> Play sync cue (preamble + 6 DTMF digits; recording ID <code id="sync-recording-id"></code>)</label>
+  <fieldset id="debug-capture" hidden><legend>Serial capture</legend><label class="run-option"><input id="raster-trace" type="checkbox"> Include sent raster bytes<span class="meta">Saves the bytes sent to the K6 in this run's serial trace. They can reveal the burned image, including QR data.</span></label></fieldset>
+  <fieldset id="recording-mode" hidden><legend>Recording</legend>
+    <label class="run-option"><input type="radio" name="recording-mode" value="none" onchange="selectRecordingMode(this.value)"> None</label>
+    <label class="run-option"><input type="radio" name="recording-mode" value="hat" onchange="selectRecordingMode(this.value)"> HAT microphone<span id="recording-hat-note" class="meta"></span></label>
+    <label class="run-option"><input type="radio" name="recording-mode" value="external" onchange="selectRecordingMode(this.value)"> External recorder<span class="meta">This browser plays the sync cue before the run. Recording ID <code id="sync-recording-id"></code>.</span></label>
+    <label id="recording-external-ack" class="run-option" hidden><input id="audio-recording-started" type="checkbox"> External recording is running</label>
+    <div id="recording-warning" class="recording-warning" role="note" hidden><strong>AUDIO RECORDING.</strong> The microphone records the whole room for the whole run: speech, phone calls, people coming in, anything dropped or moved. Noise also degrades the analysis. Tell anyone present, and choose None if they do not agree. The recording can be deleted at any time with Delete this recording.<span id="recording-warning-external" hidden> An external recorder keeps its own copy; delete that on the device.</span></div>
+  </fieldset>
   <button id="start-attempt" class="primary" onclick="action(run)">Start planned test</button>
   <button onclick="skip()">Skip with reason</button>
 </section>
 
 <section id="running" class="hidden">
   <h2>Running</h2><progress id="run-progress" max="100" aria-label="Current band progress" hidden></progress><p id="pct"></p>
+  <div id="hat-recording-running" class="recording-warning" hidden><strong>AUDIO RECORDING IN PROGRESS.</strong> <span id="hat-recording-running-text"></span> <button id="hat-recording-running-delete" type="button" class="danger" onclick="deleteRunRecording()">Delete this recording</button></div>
 </section>
 
 <section id="judge" class="hidden">
@@ -395,6 +417,12 @@
   <div class="goal" id="saw"></div>
   <section id="timing-panel" hidden aria-label="Run timing breakdown"><h3>Time breakdown</h3><dl class="timing-grid"><div><dt>Total operation</dt><dd id="time-total">-</dd></div><div><dt>Raster transfer</dt><dd id="time-transfer">-</dd></div><div><dt>Protocol setup</dt><dd id="time-setup">-</dd></div><div><dt>Laser feedback wait</dt><dd id="time-wait">-</dd></div><div><dt>Measured outside bands</dt><dd id="time-other">-</dd></div></dl><details id="band-timing-details" hidden><summary>Individual band measurements</summary><pre id="band-timing"></pre></details></section>
   <details id="receive-trace-details" hidden><summary>Receive trace</summary><pre id="receive-trace"></pre></details>
+  <section id="hat-recording-panel" hidden>
+    <h3>HAT recording</h3>
+    <p id="hat-recording-status" role="status" aria-live="polite"></p>
+    <button id="hat-recording-delete" type="button" class="danger" onclick="deleteRunRecording()" hidden>Delete this recording</button>
+    <iframe id="hat-recording-report" class="audio-report" title="Annotated HAT recording report" hidden></iframe>
+  </section>
   <section id="audio-upload-panel" hidden>
     <h3>iPhone recording</h3>
     <div id="audio-phone-upload" hidden>
@@ -426,7 +454,7 @@ const $ = id => document.getElementById(id);
 const fields = ["text", "size_mm", "x_mm", "y_mm"];
 let settings = [];
 let testDefinitions = [];
-let machine, materials = [], state = null, prepared = null, phase = null, ownedAttempt = null;
+let machine, materials = [], jigs = [], state = null, prepared = null, phase = null, ownedAttempt = null;
 let frozen = false, working = false, stopped = false, plannedAttempt = null;
 let stopGeneration = 0;
 let modeInfo = {real:false, real_available:false};
@@ -441,6 +469,7 @@ let selectedSide = "front";
 const changedFields = new Set();
 let testPreviewTimer = null, testPreviewGeneration = 0;
 let activeHatTest = null, hatTestScope = "laser";
+let hatRecordingInfo = null, hatRecordingCheck = Promise.resolve();
 let powerSweepOriginInitialized = false;
 let analysisSelectedAttemptId = null;
 let analysisRuns = [], analysisEntries = [];
@@ -491,7 +520,6 @@ function testScope(scope) {
   $("pi-test-controls").hidden = laser;
   $("tab-laser-tests").setAttribute("aria-selected", laser);
   $("tab-pi-tests").setAttribute("aria-selected", !laser);
-  setHatMaintenance(!laser);
 }
 async function runHatTest(selected) {
   activeHatTest = selected;
@@ -547,7 +575,9 @@ async function changeMachineMode(real) {
   }
   await action(async () => {
     modeInfo = await api("/api/mode", {real});
-    message(real ? "Real laser enabled. Idle." : "Simulator enabled. Idle.");
+    const discarded = modeInfo.discarded_attempt_id;
+    message((real ? "Real laser enabled." : "Simulator enabled.") + (discarded ? " The earlier plan was discarded; plan again." : " Idle."));
+    if (discarded) await poll();
     controls();
   });
 }
@@ -597,7 +627,7 @@ function refreshDeviceStatus(device) {
     copy.innerHTML = "<strong>Simulator driver</strong>no K6 required";
     holder.dataset.led = "green"; holder.dataset.blink = "false";
   } else {
-    copy.innerHTML = "<strong>K6 not responding</strong>USB present · laser may be off";
+    copy.innerHTML = "<strong>K6 switched off</strong>USB connected · switch on to enable Real";
     holder.dataset.led = "red"; holder.dataset.blink = "false";
     holder.title = device.error || "The serial bridge is present but VERSION did not respond";
   }
@@ -650,6 +680,7 @@ function progressText(progress) {
   if (progress.phase === "starting") return `${band}: uploading this raster section.${progress.previous_assumed ? " Previous band was assumed complete after 90 seconds without a response." : ""}`;
   if (progress.phase === "assumed_complete") return `${band}: assumed complete after 90 seconds without a response; moving to the next band if present.${timing}`;
   if (progress.phase === "reported_complete") return `${band}: device reported 100% for this band.${timing}`;
+  if (progress.phase === "end_marker") return `${band}: end marker FF FF FF FF received, then 5 seconds without a response.${timing}`;
   if (progress.percent == null) return `${band}: waiting for the laser's next status response. This is a band within the current stage, not a finished job.${timing}`;
   return `${band}: ${progress.percent}% of this band only, not the whole card. Waiting for the next laser response; 90 seconds of silence is temporarily assumed complete.${timing}`;
 }
@@ -659,7 +690,7 @@ function seconds(milliseconds) {
   return `${(value / 1000).toFixed(1)}s`;
 }
 function bandTimingText(events) {
-  return events.map(event => `Band ${event.band}/${event.bands} (rows ${event.row_start + 1}-${event.row_end}): transfer ${seconds(event.transfer_ms)}, setup ${seconds(event.setup_ms)}, laser wait ${seconds(event.wait_ms)}; ${event.phase === "assumed_complete" ? "completion assumed" : "device reported complete"}.`).join("\n");
+  return events.map(event => `Band ${event.band}/${event.bands} (rows ${event.row_start + 1}-${event.row_end}): transfer ${seconds(event.transfer_ms)}, setup ${seconds(event.setup_ms)}, laser wait ${seconds(event.wait_ms)}; ${event.phase === "assumed_complete" ? "completion assumed" : event.phase === "end_marker" ? "end marker" : "device reported complete"}.`).join("\n");
 }
 function msText(milliseconds) {
   const value = Number(milliseconds) || 0;
@@ -714,20 +745,24 @@ async function testHat(kind, payload = {}) {
   status.textContent = ` Expected: ${hatExpected(activeHatTest || kind)}. Running HAT ${kind} test…`;
   try {
     await api(`/api/hat/${kind}-test`, payload);
-    await new Promise(resolve => setTimeout(resolve, kind === "microphone" ? 5500 : 4500));
     if (kind === "microphone") {
+      status.textContent = "HAT: SPEAK NOW. Recording begins in 1.5 seconds…";
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      status.textContent = "Recording from both microphones for three seconds…";
+      await new Promise(resolve => setTimeout(resolve, 4000));
       await loadHatMicrophoneSample();
       const latest = await api("/api/state");
       const summary = latest.hat_microphone_result;
       if (summary?.ok && summary.channels_summary?.length) {
         const levels = summary.channels_summary.map(channel =>
-          `Ch ${channel.channel}: peak ${channel.peak}, RMS ${Number(channel.rms).toFixed(1)}, ${channel.nonzero}/${channel.frames} nonzero`
+          `Ch ${channel.channel}: peak ${channel.peak}, settled RMS ${Number(channel.settled_rms).toFixed(1)}, ${channel.nonzero}/${channel.frames} nonzero`
         ).join(" · ");
-        status.textContent = ` Both microphones captured. ${levels}`;
+        status.textContent = ` Microphone route passed. ${levels}`;
       } else {
         status.textContent = ` Failed capture: ${summary?.error || "no channel summary"}`;
       }
     } else {
+      await new Promise(resolve => setTimeout(resolve, 4500));
       status.textContent = " Test complete";
     }
     $("hat-test-feedback").hidden = false;
@@ -737,6 +772,30 @@ async function testHat(kind, payload = {}) {
     $("hat-test-feedback").hidden = false;
   }
 }
+function showHatAudioVolume(value) {
+  $("hat-audio-volume-value").textContent = `${value}%`;
+}
+async function loadHatAudioVolume() {
+  const volume = await api("/api/hat/audio-volume");
+  $("hat-audio-volume-slider").value = volume.percent;
+  showHatAudioVolume(volume.percent);
+}
+async function setHatAudioVolume(percent) {
+  showHatAudioVolume(percent);
+  try {
+    const volume = await api("/api/hat/audio-volume", {percent:Number(percent)});
+    $("hat-audio-volume-slider").value = volume.percent;
+    showHatAudioVolume(volume.percent);
+    $("hat-test-status").textContent = ` Speaker volume set to ${volume.percent}%`;
+  } catch (error) {
+    $("hat-test-status").textContent = ` Volume unavailable: ${error.message}`;
+    try {
+      await loadHatAudioVolume();
+    } catch (readError) {
+      $("hat-test-status").textContent = ` Volume unavailable: ${error.message}; cannot read current value: ${readError.message}`;
+    }
+  }
+}
 function hatExpected(test) {
   return ({
     display: "RGB test pattern appears for four seconds",
@@ -744,7 +803,7 @@ function hatExpected(test) {
     "led-green": "LED is off before, green for four seconds, then off",
     "led-blue": "LED is off before, blue for four seconds, then off",
     microphone: "SPEAK NOW appears, then browser playback is available",
-    audio: "LISTEN NOW appears and a short tone is audible",
+    audio: "LISTEN NOW appears and a warbling alert is audible",
   })[test] || "test-specific hardware result";
 }
 async function setHatMaintenance(active) {
@@ -774,8 +833,8 @@ async function discardHatMicrophoneSample() {
   $("hat-test-status").textContent = " Sample discarded";
 }
 function tab(name) {
-  if (hatTestScope === "pi" && name !== "tests") setHatMaintenance(false);
   for (const id of ["cards","tests","analysis"]) { $(id).hidden = id !== name; $("tab-" + id).setAttribute("aria-selected", id === name); $("tab-" + id).tabIndex = id === name ? 0 : -1; }
+  setHatMaintenance(name === "tests");
   if (name === "analysis") loadAnalysis().catch(error => { $("analysis-status").textContent = error.message; });
 }
 async function loadAnalysis() {
@@ -790,7 +849,7 @@ async function loadAnalysis() {
   for (const run of runs) {
     const attemptId = run.attempt.id, button = document.createElement("button");
     const row = document.createElement("div"), compareLabel = document.createElement("label"), compare = document.createElement("input");
-    row.className = "analysis-run-row"; compare.type = "checkbox"; compare.value = attemptId; compare.setAttribute("aria-label", `Include ${attemptId} in comparison`);
+    row.className = "analysis-run-row"; compare.type = "checkbox"; compare.value = attemptId; compare.setAttribute("aria-label", `Select ${attemptId}`);
     compare.addEventListener("change", updateAnalysisCompareButton); compareLabel.append(compare); row.append(compareLabel);
     button.type = "button"; button.className = "analysis-run";
     button.setAttribute("aria-pressed", String(attemptId === (analysisSelectedAttemptId || runs[0].attempt.id)));
@@ -819,11 +878,32 @@ async function generateAnalysis() {
   } catch (error) { $("analysis-status").textContent = error.message; }
   finally { button.disabled = false; }
 }
+function analysisCheckboxes() { return [...$("analysis-runs").querySelectorAll('input[type="checkbox"]')]; }
+function toggleAnalysisSelectAll() {
+  const boxes = analysisCheckboxes(), select = !boxes.every(box => box.checked);
+  for (const box of boxes) box.checked = select;
+  updateAnalysisCompareButton();
+}
+async function deleteSelectedAnalyses() {
+  const ids = analysisCheckboxes().filter(box => box.checked).map(box => box.value);
+  if (!ids.length || !confirm(`Delete the stored recordings, serial logs and reports for ${ids.length} run${ids.length === 1 ? "" : "s"}?\n\n${ids.join("\n")}\n\nThis removes audio, receive traces and raster bytes from the Pi and the analyzer, including pinned runs. It cannot be undone. The audit log entries stay.`)) return;
+  const failed = [];
+  for (const id of ids) {
+    try { await api(`/api/audio-analyses/${encodeURIComponent(id)}/delete`, {}); }
+    catch (error) { failed.push(`${id}: ${error.message}`); }
+  }
+  $("analysis-comparison").hidden = true;
+  await loadAnalysis();
+  $("analysis-status").textContent = failed.length ? `Deleted ${ids.length - failed.length} of ${ids.length}. Failed: ${failed.join("; ")}` : `Deleted stored data for ${ids.length} run${ids.length === 1 ? "" : "s"}.`;
+}
 function updateAnalysisCompareButton() {
   const selectedIds = [...$("analysis-runs").querySelectorAll('input[type="checkbox"]:checked')].map(input => input.value);
-  const count = selectedIds.length;
+  const count = selectedIds.length, boxes = analysisCheckboxes();
   $("analysis-compare").disabled = count < 2;
   $("analysis-compare").textContent = count ? `Compare selected (${count})` : "Compare selected";
+  $("analysis-delete-selected").disabled = count < 1;
+  $("analysis-delete-selected").textContent = count ? `Delete selected (${count})` : "Delete selected";
+  $("analysis-select-all").textContent = boxes.length && boxes.every(box => box.checked) ? "Clear selection" : "Select all";
   const reportCount = selectedIds.filter(id => analysisEntries.some(event => event.event === "audio_analysis" && event.attempt_id === id && event.report_url)).length;
   $("analysis-compare-waveforms").hidden = count < 2 || reportCount < 2;
 }
@@ -847,7 +927,8 @@ function compareAnalysisRuns() {
     totalCell.append(totalLabel,bar); row.append(totalCell);
     for (const value of [transfer,setup,wait,other]) { const cell=document.createElement("td"); cell.textContent=bands.length||value===total?msText(value):"n/a"; row.append(cell); }
     const assumed=bands.some(event=>event.phase==="assumed_complete")||String(outcome.saw||"").includes("assumed complete");
-    const completion=document.createElement("td"); completion.textContent=assumed?"Assumed":"Reported"; row.append(completion);
+    const endMarker=bands.some(event=>event.phase==="end_marker")||String(outcome.saw||"").includes("end marker received");
+    const completion=document.createElement("td"); completion.textContent=assumed?"Assumed":endMarker?"End marker":"Reported"; row.append(completion);
     const audioCell=document.createElement("td"), audio=analysisEntries.findLast(entry=>entry.event==="audio_analysis"&&entry.attempt_id===attempt.id);
     if(audio?.report_url){const link=document.createElement("a"),timing=document.createElement("small");link.href=audio.report_url;link.textContent="Open report";link.target="_blank";link.rel="noopener";timing.textContent=audio.has_audio===false?"Run timings; no audio":`Analyzer ${msText(audio.timing?.analysis_process_ms)} · Pi ${msText(audio.timing?.pi_total_ms)}`;audioCell.append(link,timing);}else audioCell.textContent="No report";
     row.append(audioCell); body.append(row);
@@ -886,6 +967,7 @@ function drawAnalysisRun(run, entries) {
   $("analysis-generate").hidden = Boolean(analysis?.report_url) || !audioAnalysisAvailable;
   $("analysis-retain").hidden = !audioAnalysisAvailable || !analysis?.report_url;
   $("analysis-delete").hidden = !audioAnalysisAvailable || !analysis?.report_url;
+  $("analysis-delete-audio").hidden = true; $("analysis-delete-serial").hidden = true;
   if (analysis?.report_url) refreshAnalysisRetention(attempt.id).catch(error => { $("analysis-retention-status").textContent = error.message; });
   else $("analysis-retention-status").textContent = "Waiting for analyzer delivery.";
   $("analysis-audio").hidden = !analysis;
@@ -906,7 +988,10 @@ async function refreshAnalysisRetention(attemptId) {
   button.dataset.pinned = String(Boolean(result.pinned));
   button.textContent = result.pinned ? "Unlock run" : "Retain run";
   const artifacts = result.artifacts?.join(", ") || "no stored artifacts";
-  $("analysis-retention-status").textContent = `${result.pinned ? "Retained" : "Unpinned"} · ${artifacts} · ${result.bytes} bytes`;
+  const removed = ["audio","serial"].filter(kind => result.removed?.[kind]).map(kind => `${kind} deleted`);
+  $("analysis-delete-audio").hidden = !result.has_audio;
+  $("analysis-delete-serial").hidden = !result.has_serial;
+  $("analysis-retention-status").textContent = [result.pinned ? "Retained" : "Unpinned", artifacts, `${result.bytes} bytes`, ...removed].join(" · ");
 }
 async function toggleAnalysisRetention() {
   const attemptId = analysisSelectedAttemptId;
@@ -932,6 +1017,34 @@ async function deleteAnalysisArtifacts() {
     await loadAnalysis();
   } catch (error) { $("analysis-retention-status").textContent = error.message; }
 }
+const REDACT_CONFIRM = {
+  audio: "Delete the audio recording? It cannot be recovered. Timings and the report stay; the report keeps an amplitude-only waveform.",
+  serial: "Delete the serial log? This removes the receive trace and any saved raster bytes from the Pi and the analyzer. Timings stay.",
+};
+async function redactRecording(attemptId, audio, serial) {
+  const text = [audio && REDACT_CONFIRM.audio, serial && REDACT_CONFIRM.serial].filter(Boolean).join("\n\n");
+  if (!attemptId || !confirm(`${attemptId}\n\n${text}`)) return null;
+  return api(`/api/audio-analyses/${encodeURIComponent(attemptId)}/redact`, {audio, serial});
+}
+async function redactSelectedAnalysis(audio, serial) {
+  const attemptId = analysisSelectedAttemptId;
+  try {
+    if (!await redactRecording(attemptId, audio, serial)) return;
+    await refreshAnalysisRetention(attemptId);
+    const frame = $("analysis-report-frame");
+    if (frame.getAttribute("src")) frame.src = frame.dataset.src;
+  } catch (error) { $("analysis-retention-status").textContent = error.message; }
+}
+async function deleteRunRecording() {
+  try {
+    const result = await redactRecording(state?.attempt?.id, true, false);
+    if (!result) return;
+    const frame = $("hat-recording-report");
+    if (frame.getAttribute("src")) frame.src = frame.dataset.src;
+    message("Recording deleted.");
+    await poll();
+  } catch (error) { message(error.message, true); }
+}
 function controls() {
   const active = Boolean(state?.attempt || state?.running);
   const stages = prepared?.preview.stages || [];
@@ -941,21 +1054,20 @@ function controls() {
   $("card-inputs").disabled = false;
   for (const field of $("card-inputs").querySelectorAll("input,select,textarea")) field.disabled = working || frozen || active || (field.definition && !field.definition.editable);
   $("preview-card").disabled = working || frozen || active || !activeTemplate;
-  $("real-laser-switch").disabled = working || frozen || active || !modeInfo.real_available;
+  $("real-laser-switch").disabled = working || Boolean(state?.running || state?.outcome) || !modeInfo.real_available;
   $("debug-capture").hidden = !debugEnabled || !modeInfo.real;
-  $("raster-trace").disabled = working || active || !debugEnabled || !modeInfo.real;
+  $("raster-trace").disabled = working || Boolean(state?.running || state?.outcome) || !debugEnabled || !modeInfo.real;
   $("clear-pi").disabled = working || Boolean(state?.running);
   const realUnavailable = modeInfo.real && !modeInfo.real_available;
   $("start-attempt").disabled = working || realUnavailable || Boolean(state?.running || state?.outcome);
-  const recordingAttempt = plannedAttempt || state?.attempt;
-  const recordingEnabled = attemptRequires("requires_recording_ack", recordingAttempt) || Boolean((recordingAttempt?.review_id || prepared?.review_id) && activeTemplate?.audio_recording_enabled);
-  $("audio-recording-ack").hidden = !modeInfo.real || Boolean(state?.running || state?.outcome) || !recordingEnabled;
-  $("audio-recording-started").disabled = working || Boolean(state?.running || state?.outcome);
+  const recordingLocked = working || Boolean(state?.running || state?.outcome);
+  for (const input of document.querySelectorAll('input[name="recording-mode"]')) input.disabled = recordingLocked || (input.value === "hat" && !hatRecordingInfo?.available);
+  $("audio-recording-started").disabled = recordingLocked;
   $("setup").inert = working || active;
   $("real-laser-switch").checked = modeInfo.real;
   $("mode-control").dataset.real = String(modeInfo.real);
   $("mode-label").textContent = modeInfo.real ? "ON" : "OFF";
-  $("audio-sync-cue-control").hidden = !modeInfo.real;
+  $("recording-mode").hidden = !modeInfo.real;
   $("burn-guide").textContent = modeInfo.real ? "Burn markings" : "Simulate markings";
   $("burn-card").textContent = (modeInfo.real ? "Burn " : "Simulate ") + ($("side-control").hidden ? "card" : selectedSide);
   $("burn-guide").disabled = working || active || frozen || realUnavailable || !prepared || !prepared.preview.stages.some(stage => stage.name === "guide");
@@ -966,7 +1078,10 @@ function controls() {
   const index = prepared?.preview.stages.findIndex(stage => stage.name !== "guide" && (stage.side || "front") === selectedSide) ?? -1;
   const priorAccepted = index >= 0 && prepared.preview.stages.slice(0,index).every((stage,stageIndex) => accepted.includes(stageIndex));
   if (index < 0 || !priorAccepted) $("burn-card").disabled = true;
-  $("placement-label").textContent = selectedSide === "back" ? "Front inspected; card flipped and back placed in the same guide" : "Guide matches; front is placed";
+  const activeJig = prepared?.job?.jig || null;
+  $("placement-label").textContent = activeJig
+    ? (selectedSide === "back" ? `Front inspected; card flipped and back placed in jig ${activeJig}` : `Jig ${activeJig} seated and front placed in pocket`)
+    : (selectedSide === "back" ? "Front inspected; card flipped and back placed in the same guide" : "Guide matches; front is placed");
   $("card-side").disabled = working || Boolean(state?.running);
   $("preview-card").classList.toggle("primary", !prepared);
   $("burn-guide").classList.toggle("primary", !$("burn-guide").disabled && !guideAccepted);
@@ -1050,11 +1165,14 @@ function svgNode(tag, attributes) {
   return node;
 }
 function drawPreview(job, preview) {
-  const scene = $("card-scene"), {piece,etch,reach_mm:reach} = preview.layout;
+  const scene = $("card-scene"), {piece,etch,burn_area:burnArea,reach_mm:reach} = preview.layout;
   scene.replaceChildren();
   scene.setAttribute("viewBox", `-5 -5 ${Math.max(reach[0],piece.x+piece.w)+10} ${Math.max(reach[1],piece.y+piece.h)+10}`);
   scene.append(svgNode("rect",{x:piece.x,y:piece.y,width:piece.w,height:piece.h,rx:2,fill:"var(--card)",stroke:"var(--card-line)","stroke-width":.15}));
   scene.append(svgNode("rect",{x:0,y:0,width:reach[0],height:reach[1],fill:"none",stroke:"var(--reach-line)","stroke-width":.3,"stroke-dasharray":"1 1"}));
+  if (burnArea && (burnArea.x > 0.01 || burnArea.y > 0.01 || Math.abs(burnArea.w - reach[0]) > 0.01 || Math.abs(burnArea.h - reach[1]) > 0.01)) {
+    scene.append(svgNode("rect",{x:burnArea.x,y:burnArea.y,width:burnArea.w,height:burnArea.h,fill:"none",stroke:"var(--accent)","stroke-width":.3,"stroke-dasharray":"2 1"}));
+  }
   if (etch) scene.append(svgNode("rect",{x:etch.x,y:etch.y,width:etch.w,height:etch.h,fill:"none",stroke:"var(--muted)","stroke-width":.12,"stroke-dasharray":".5 1"}));
   for (const stage of preview.stages.filter(stage => stage.name === "guide" || (stage.side || "front") === selectedSide)) for (const burn of stage.burns) {
     const raster = new DOMParser().parseFromString(burn.svg, "image/svg+xml");
@@ -1082,7 +1200,11 @@ async function prepare() {
     values[id] = field.type === "checkbox" ? field.checked : field.definition.type === "number" ? Number(field.value) : field.value;
   }
   const requestStarted = performance.now();
-  const preview = await api("/api/jobs/form", {template:activeTemplate.id,review_id:loadedReviewId,fields:values,piece:$("piece").value,backing:$("backing").value,placement:$("placement").value,guide:$("include-guide").checked});
+  const placementValue = $("placement").value;
+  const jigId = placementValue.startsWith("jig:") ? placementValue.slice(4) : null;
+  const placementMode = jigId ? "centred" : placementValue;
+  const guide = $("include-guide").checked;
+  const preview = await api("/api/jobs/form", {template:activeTemplate.id,review_id:loadedReviewId,fields:values,piece:$("piece").value,backing:guide ? $("backing").value : null,placement:placementMode,jig:jigId,symmetric:$("symmetric-etch").checked,guide});
   preview.timing = {...preview.timing,client_review_ms:Math.round(performance.now()-requestStarted)};
   loadReview(preview, true);
 }
@@ -1119,7 +1241,10 @@ function loadReview(preview, preserveSide = false) {
   selectedSide = preserveSide && previousTemplate === preview.template.id && preview.stages.some(stage => stage.side === previousSide)
     ? previousSide : next?.side || "front";
   $("card-side").value = selectedSide; showSideFields();
-  $("piece").value = job.piece; $("backing").value = job.backing; $("placement").value = job.placement;
+  $("piece").value = job.piece; if (job.backing) $("backing").value = job.backing;
+  $("placement").value = job.jig ? `jig:${job.jig}` : job.placement;
+  $("symmetric-etch").checked = job.symmetric !== false;
+  updateJigNote();
   $("include-guide").checked = job.guide;
   prepared = {job,preview,review_id:preview.review_id}; stopped = false;
   loadedReviewId = preview.review_id;
@@ -1129,12 +1254,21 @@ function loadReview(preview, preserveSide = false) {
   const timing = preview.timing;
   $("review-timing").textContent = timing ? `Raster generation ${msText(timing.raster_generation_ms)} · preview encoding ${msText(timing.preview_encoding_ms)}${timing.client_review_ms == null ? "" : ` · browser round-trip ${msText(timing.client_review_ms)}`}` : "";
   $("review-timing").hidden = !timing;
-  $("profiles").textContent = [["piece","Card"],["backing","Backing"]].map(([key,label]) => {
+  $("profiles").textContent = [["piece","Card"],["backing","Backing"]].filter(([key]) => job[key]).map(([key,label]) => {
     const entry = materials.find(entry => entry.material.id === job[key]);
     const values = {...entry?.values,...(key === "piece" ? job.values : {})};
     return label + ": " + Object.entries(values).map(([key,value]) => `${key} ${value}`).join(", ");
-  }).join(" / ");
-  message("Pi raster preview ready. Markings go on bare backing. No burn started.");
+  }).concat(job.jig ? [`Jig: ${job.jig}`] : []).join(" / ");
+  message(job.jig ? `Pi raster preview ready for jig ${job.jig}. No burn started.` : "Pi raster preview ready. Markings go on bare backing. No burn started.");
+}
+function updateJigNote() {
+  const value = $("placement").value;
+  const jig = value.startsWith("jig:") ? jigs.find(entry => entry.id === value.slice(4)) : null;
+  const note = $("jig-note");
+  if (!jig) { note.textContent = ""; note.hidden = true; return; }
+  const area = jig.burn_area;
+  note.textContent = `Burn area ${area.width_mm}×${area.height_mm} mm at (${area.x_mm}, ${area.y_mm}) mm.${jig.note ? " " + jig.note : ""}`;
+  note.hidden = false;
 }
 function prepareCard() { return action(async () => { await prepare(); $("review-surface").scrollIntoView?.({block:"start",behavior:"smooth"}); }); }
 async function startStage(stage) {
@@ -1143,9 +1277,10 @@ async function startStage(stage) {
   if (index < 0) throw new Error("This review has no " + stage + " stage.");
   const attempt = await api("/api/plan", {review_id:prepared.review_id,stage:index,placement_confirmed:$("card-placed").checked});
   if (generation !== stopGeneration) { await poll(); return; }
-  plannedAttempt = attempt; phase = stage; ownedAttempt = null; frozen = false; stopped = false;
+  phase = stage; ownedAttempt = null; frozen = false; stopped = false;
   state = {...state,phase:"planned",attempt,running:false,outcome:null};
   presentPlan(attempt);
+  await hatRecordingCheck;
 }
 function burnGuide() { return action(async () => {
   if (!prepared || frozen || state?.attempt) return;
@@ -1168,7 +1303,7 @@ async function clearPi() {
     changedFields.clear(); contentVisible = false; markingsVisible = true;
     $("template").value = ""; $("template-fields").replaceChildren(); $("layout-fields").replaceChildren(); $("layout-controls").hidden = true;
     $("card-placed").checked = false;
-    $("profiles").textContent = ""; $("include-guide").checked = true; $("side-control").hidden = true;
+    $("profiles").textContent = ""; $("include-guide").checked = true; $("symmetric-etch").checked = true; $("placement").value = "left"; updateJigNote(); $("side-control").hidden = true;
     $("card-scene").replaceChildren(); $("output-stages").replaceChildren();
     $("laser-output").hidden = true; $("card-goal").hidden = true;
     $("comment").value = ""; $("text").value = ""; $("size_mm").value = 20;
@@ -1326,6 +1461,7 @@ async function updateTestPreview() {
     field.hidden = !controls.has(field.dataset.testControl);
   }
   $("test-material-control").hidden = !definition?.materials;
+  $("test-jig-control").hidden = !definition?.jigs;
   const visibleSettings = new Set(definition?.settings || []);
   for (const label of $("settings").querySelectorAll("[data-test-setting]")) label.hidden = !visibleSettings.has(label.dataset.testSetting);
   for (const key of ["x_mm", "y_mm", "size_mm"]) {
@@ -1353,6 +1489,7 @@ async function updateTestPreview() {
   try {
     const request = {step, params:testParams()};
     if (definition?.materials && $("test-material").value) request.material = $("test-material").value;
+    if (definition?.jigs && $("test-jig").value) request.jig = $("test-jig").value;
     const preview = await api("/api/tests/preview", request);
     if (generation !== testPreviewGeneration) return;
     $("test-preview-goal").textContent = preview.goal || "No goal returned.";
@@ -1392,10 +1529,12 @@ async function plan() {
   const params = testParams();
   const request = {step: $("step").value, params};
   if (definition?.materials && $("test-material").value) request.material = $("test-material").value;
+  if (definition?.jigs && $("test-jig").value) request.jig = $("test-jig").value;
   const a = await post("/api/plan", request);
   if (a) {
     state = {...state,phase:"planned",attempt:a,running:false,outcome:null};
     presentPlan(a);
+    await hatRecordingCheck;
   }
 }
 function presentPlan(a) {
@@ -1405,28 +1544,64 @@ function presentPlan(a) {
     $("raster-trace").checked = false;
     $("sync-recording-id").textContent = recordingIdForAttempt(a.id);
     audioUploadEligibilityAttemptId = null; audioUploadEligible = false;
-    const requiresSync = attemptRequires("requires_sync_marker", a);
-    const requiresRecordingAck = attemptRequires("requires_recording_ack", a);
-    const recordingEnabled = requiresRecordingAck || Boolean(a.review_id && activeTemplate?.audio_recording_enabled);
-    $("audio-recording-ack").hidden = !modeInfo.real || !recordingEnabled;
-    if (!(a.review_id && $("audio-recording-started").checked)) $("audio-recording-started").checked = false;
-    $("audio-sync-cue").checked = modeInfo.real || requiresSync; $("audio-sync-cue").disabled = requiresSync;
+    $("audio-recording-started").checked = false;
+    hatRecordingInfo = null; $("recording-hat-note").textContent = "Checking...";
+    selectRecordingMode(attemptRequires("requires_recording", a) ? "external" : "none");
+    hatRecordingCheck = modeInfo.real ? refreshHatRecording(a.id) : Promise.resolve();
     $("audio-upload-panel").hidden = true; $("audio-report").hidden = true;
     $("audio-recording-file").value = ""; $("audio-upload-status").textContent = ""; $("audio-upload-button").disabled = true;
   }
   $("start-attempt").textContent = `${modeInfo.real ? "Start" : "Simulate"} ${a.review_id ? (a.stage_name || "card stage") : "test"}`;
   show("planned");
 }
+function recordingMode() {
+  return document.querySelector('input[name="recording-mode"]:checked')?.value || "none";
+}
+function selectRecordingMode(mode) {
+  for (const input of document.querySelectorAll('input[name="recording-mode"]')) input.checked = input.value === mode;
+  $("recording-external-ack").hidden = mode !== "external";
+  $("recording-warning").hidden = mode === "none";
+  $("recording-warning-external").hidden = mode !== "external";
+}
+async function refreshHatRecording(attemptId) {
+  let info;
+  try {
+    const response = await fetch("/api/hat/recording", {cache:"no-store"});
+    info = await response.json();
+    if (!response.ok) throw new Error(info.error || `HTTP ${response.status}`);
+  } catch (error) { info = {available:false,reason:error.message}; }
+  if (plannedAttempt?.id !== attemptId) return;
+  hatRecordingInfo = info;
+  $("recording-hat-note").textContent = info.available ? `up to ${Math.round(info.max_seconds / 60)} min${info.sync_cue ? "; calibration cue from the HAT speaker" : ""}` : `unavailable: ${info.reason}`;
+  if (info.available) selectRecordingMode("hat");
+  else if (recordingMode() === "hat") selectRecordingMode(attemptRequires("requires_recording", plannedAttempt) ? "external" : "none");
+  controls();
+}
+function hatRecordingText(hat) {
+  const text = {starting:"Starting HAT recording.",recording:"Recording on the HAT microphone.",stopping:"Stopping HAT recording after the post-roll.",uploading:`Sending ${hat.seconds ?? "?"} s of HAT audio to the analyzer.`,analyzed:"HAT recording analyzed; report below.",failed:`HAT recording failed: ${hat.error}`,cancelled:`HAT recording cancelled: ${hat.error}`,discarded:"HAT recording deleted by the operator."};
+  return text[hat.state] || `HAT recording: ${hat.state}`;
+}
+function showHatRecording(hat) {
+  const frame = $("hat-recording-report");
+  $("hat-recording-panel").hidden = !hat;
+  $("hat-recording-status").textContent = hat ? hatRecordingText(hat) : "";
+  $("hat-recording-delete").hidden = !hat || ["starting","cancelled","discarded"].includes(hat.state) || Boolean(hat.audio_deleted);
+  const reportUrl = hat?.state === "analyzed" ? hat.report_url : null;
+  if (!reportUrl) { frame.hidden = true; if (frame.dataset.src) { frame.removeAttribute("src"); delete frame.dataset.src; } return; }
+  if (frame.dataset.src !== reportUrl) { frame.src = reportUrl; frame.dataset.src = reportUrl; }
+  frame.hidden = false;
+}
 async function run() {
   const generation = stopGeneration;
+  await hatRecordingCheck;
   const needsAnalyzer = attemptRequires("requires_analyzer");
-  const needsRecordingAck = attemptRequires("requires_recording_ack");
-  const recordingStarted = $("audio-recording-started").checked;
+  const mode = modeInfo.real ? recordingMode() : "none";
   if (needsAnalyzer && !await checkAudioAnalyzer(true)) {
     message("The required analysis service is unavailable; this test was not started.", true);
     return;
   }
-  if (needsRecordingAck && !$("audio-recording-started").checked) { message("Confirm the required recording is active before starting the test.", true); return; }
+  if (attemptRequires("requires_recording") && mode === "none") { message("This test requires a recording. Choose the HAT microphone or an external recorder.", true); return; }
+  if (mode === "external" && !$("audio-recording-started").checked) { message("Start the external recording and confirm it before starting.", true); return; }
   const definition = testDefinitions.find(definition => definition.step === plannedAttempt?.step);
   const stockConfirmation = definition?.stock_confirmation;
   if (stockConfirmation && modeInfo.real) {
@@ -1435,12 +1610,15 @@ async function run() {
       : "";
     if (!confirm(`${plannedAttempt.goal}\n\n${stockConfirmation}${sweepNote}`)) return;
   }
-  const syncMarker = modeInfo.real && (attemptRequires("requires_sync_marker") || recordingStarted || $("audio-sync-cue").checked);
   let runRequest = {attempt_id:plannedAttempt?.id};
   const rasterTrace = debugEnabled && $("raster-trace").checked;
   if (rasterTrace && !confirm("This run will save the raster bytes sent to the laser. They can reveal the full burned image, including QR data. Continue?")) return;
   runRequest.raster_trace = rasterTrace;
-  if (syncMarker) {
+  if (mode === "hat") {
+    runRequest.hat_recording = true;
+    message(hatRecordingInfo?.sync_cue ? "Starting HAT recording and calibration cue..." : "Starting HAT recording...");
+  }
+  if (mode === "external") {
     try {
       const recordingId = recordingIdForAttempt(plannedAttempt?.id);
       await playSyncCue(recordingId);
@@ -1450,7 +1628,7 @@ async function run() {
   }
   if (generation !== stopGeneration) { message("Start cancelled by STOP.", true); return; }
   if (await post("/api/run", runRequest)) {
-    rememberAudioRecordingAttempt(recordingStarted && syncMarker ? plannedAttempt.id : null);
+    rememberAudioRecordingAttempt(mode === "external" ? plannedAttempt.id : null);
     poll();
   }
 }
@@ -1501,6 +1679,10 @@ async function poll() {
     $("run-progress").setAttribute("aria-label", s.progress?.band == null ? "Current operation progress" : "Current band progress");
     if (percent != null) $("run-progress").value = percent;
     if (!stopped) message(`${modeInfo.real ? "Burning" : "Simulating"} ${phase || "attempt"}. ${progress}`);
+    const hat = s.hat_recording?.attempt_id === s.attempt?.id ? s.hat_recording : null;
+    const recordingActive = ["recording","stopping"].includes(hat?.state);
+    $("hat-recording-running").hidden = !recordingActive;
+    $("hat-recording-running-text").textContent = recordingActive ? hatRecordingText(hat) : "";
   }
   else if (s.outcome) {
     $("goal").textContent = s.attempt.goal;
@@ -1522,7 +1704,9 @@ async function poll() {
       audioUploadEligible = marked && completedReal;
       audioUploadEligibilityAttemptId = s.attempt.id;
     }
-    const canUpload = hasRecording || audioUploadEligible;
+    const hat = s.hat_recording?.attempt_id === s.attempt?.id ? s.hat_recording : null;
+    showHatRecording(hat);
+    const canUpload = !hat && (hasRecording || audioUploadEligible);
     if (needsAnalyzer || canUpload) await checkAudioAnalyzer();
     const uploadAvailable = canUpload && audioAnalysisAvailable;
     $("audio-upload-panel").hidden = !uploadAvailable;
@@ -1541,7 +1725,7 @@ async function poll() {
   else if (s.attempt) { presentPlan(s.attempt); message("Planned; waiting for operator start."); }
   else {
     $("audio-upload-panel").hidden = true;
-    $("audio-recording-ack").hidden = true;
+    showHatRecording(null);
     $("audio-analysis-unavailable").hidden = true;
     show("setup");
   }
@@ -1554,16 +1738,18 @@ async function init() {
   debugEnabled = config?.debug !== false;
   $("debug-capture").hidden = !debugEnabled;
   if (config?.hat_audio_input !== true) document.querySelector('[data-test="microphone"]').hidden = true;
+  if (config?.hat_audio_output !== true) document.querySelector('[data-test="audio"]').hidden = true;
+  $("hat-audio-volume").hidden = config?.hat_audio_output !== true;
   $("dark-theme-switch").checked = document.documentElement.dataset.theme === "dark";
   $("preview-polarity-switch").checked = document.documentElement.dataset.previewPolarity === "light";
   $("tab-pi-tests").hidden = config?.hat_display !== true;
   $("pi-test-controls").hidden = true;
   testScope("laser");
   setInterval(() => {
-    if (hatTestScope === "pi") setHatMaintenance(true);
+    if (!$("tests").hidden) setHatMaintenance(true);
   }, 30000);
   window.addEventListener("pagehide", () => {
-    if (hatTestScope === "pi") {
+    if (!$("tests").hidden) {
       fetch("/api/hat/maintenance", {
         method:"POST",
         headers:{"Content-Type":"application/json"},
@@ -1572,7 +1758,6 @@ async function init() {
       });
     }
   });
-  await checkAudioAnalyzer(true);
   const d = await (await fetch("/api/steps")).json();
   const m = d.machine;
   $("model").textContent = m.model;
@@ -1588,15 +1773,31 @@ async function init() {
     l.append(i, ` ${s.note}`);
     $("settings").append(l);
   }
-  for (const s of d.steps) if (!s.requires_analyzer || audioAnalysisAvailable) $("step").add(new Option(s.title, s.step));
+  for (const s of d.steps) if (!s.requires_analyzer) $("step").add(new Option(s.title, s.step));
   for (const f of fields) $(f).value = d.defaults[f];
   $("setup").addEventListener("input", scheduleTestPreview);
   $("setup").addEventListener("change", scheduleTestPreview);
-  await updateTestPreview();
   machine = m;
   materials = await api("/api/materials");
   for (const entry of materials) $("test-material").add(new Option(`${entry.material.name} (${entry.material.role})`, entry.material.id));
   $("test-material").addEventListener("change", testMaterialChanged);
+  jigs = await api("/api/jigs").catch(() => []);
+  for (const jig of jigs) {
+    $("placement").add(new Option(`Jig: ${jig.id} — ${jig.name}`, `jig:${jig.id}`));
+    $("test-jig").add(new Option(`${jig.id} — ${jig.name}`, jig.id));
+  }
+  $("placement").addEventListener("change", () => {
+    const value = $("placement").value;
+    if (value.startsWith("jig:")) {
+      const jig = jigs.find(entry => entry.id === value.slice(4));
+      $("include-guide").checked = false;
+      $("symmetric-etch").checked = jig ? jig.symmetric !== false : true;
+    } else {
+      $("symmetric-etch").checked = true;
+    }
+    updateJigNote();
+  });
+  await updateTestPreview();
   templates = await api("/api/templates");
   for (const template of templates) $("template").add(new Option(template.name, template.id));
   for (const entry of materials) $(entry.material.role === "piece" ? "piece" : "backing").add(new Option(entry.material.name, entry.material.id));
@@ -1614,6 +1815,25 @@ async function init() {
     dirty();
   }));
   $("card-placed").addEventListener("change", controls);
+  working = false;
+  controls();
+  message("Card review is ready. Real laser execution still requires a responding K6.");
+
+  if (config?.hat_audio_output === true) {
+    loadHatAudioVolume().catch(error => {
+      $("hat-audio-volume-slider").disabled = true;
+      $("hat-test-status").textContent = ` Speaker volume unavailable: ${error.message}`;
+    });
+  }
+  checkAudioAnalyzer(true).then(available => {
+    if (!available) return;
+    for (const s of d.steps.filter(item => item.requires_analyzer)) {
+      if (![...$("step").options].some(option => option.value === s.step)) {
+        $("step").add(new Option(s.title, s.step));
+      }
+    }
+  }).catch(() => {});
+
   $("timing-example").addEventListener("toggle", event => {
     const example = event.currentTarget.querySelector("iframe");
     if (event.currentTarget.open && !example.hasAttribute("src")) example.src = example.dataset.src;
@@ -1640,7 +1860,9 @@ document.querySelector('[role="tablist"]').addEventListener("keydown", event => 
 });
 setPreviewPolarity("dark");
 document.addEventListener("visibilitychange", () => { if (document.hidden) { hideSecrets(); setLayerVisible("content", false); } });
-action(init);
+init().catch(error => {
+  message(`Startup failed: ${error.message}`, true);
+});
 </script>
 </body>
 </html>

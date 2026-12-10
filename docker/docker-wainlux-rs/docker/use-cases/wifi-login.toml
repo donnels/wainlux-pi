@@ -1,6 +1,5 @@
 id = "wifi-login"
 name = "WiFi login"
-audio_recording_enabled = true
 
 fields = [
 	{ id="ssid", label="SSID", type="text", default="", editable=true, revealable=true, masked=true },

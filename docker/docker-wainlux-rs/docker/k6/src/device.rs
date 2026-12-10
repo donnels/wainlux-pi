@@ -1,6 +1,6 @@
 //! Device sequences over a serial port. Timings follow the first working burn.
 
-use crate::protocol::{self as p, ACK, HEARTBEAT, NACK};
+use crate::protocol::{self as p, ACK, END_MARKER, HEARTBEAT, NACK};
 use laser::{Done, Job, Machine, Progress, ProgressPhase, Raster, ReceiveTrace, ReceiveTraceEvent, Rect, TraceSink};
 use std::io::{self, Write};
 use std::sync::{Arc, Mutex, atomic::{AtomicBool, Ordering}};
@@ -84,6 +84,7 @@ pub struct Device<P: Port> {
 /// Bed size the firmware accepts, in pixels (0.05 mm). Mechanics reach less.
 pub const BED: u16 = 1600;
 const SILENT: Duration = Duration::from_secs(90);
+const END_MARKER_QUIET: Duration = Duration::from_secs(5);
 const MAX_TRACE_BYTES: usize = 1024;
 const MAX_TRACE_EVENTS: usize = 2048;
 
@@ -314,6 +315,7 @@ impl<P: Port> Device<P> {
             Ok(Done::Complete) => self.trace_event("job", "reported_complete", None, None, None, Some(100), None),
             Ok(Done::Stalled { last_pct }) => self.trace_event("job", "stalled", None, None, None, Some(*last_pct), None),
             Ok(Done::Silent { last_pct }) => self.trace_event("job", "silence_assumed", None, None, None, *last_pct, Some(SILENT.as_millis() as u64)),
+            Ok(Done::EndMarker { last_pct }) => self.trace_event("job", "end_marker_complete", None, None, None, *last_pct, Some(END_MARKER_QUIET.as_millis() as u64)),
             Err(_) => self.trace_event("job", "receive_error", None, None, None, None, None),
         }
         result
@@ -339,6 +341,7 @@ impl<P: Port> Device<P> {
         let mut buf: Vec<u8> = Vec::new();
         let mut last_pct: Option<u8> = None;
         let mut last_rx = Instant::now();
+        let mut end_marker = false;
         let wait_started = Instant::now();
         progress(Progress::band(ProgressPhase::Waiting, band.0, band.1, band.2, band.3, None, band.4).timings(transfer_ms, setup_ms, 0, band_started.elapsed().as_millis() as u64));
         loop {
@@ -352,6 +355,7 @@ impl<P: Port> Device<P> {
                     buf.remove(0);
                 }
                 if let [.., 0xFF, 0xFF, 0x00, pct] = buf[..] {
+                    end_marker = false;
                     self.trace_event("completion_wait", "status_frame", None, Some("progress"), Some(vec![0xFF, 0xFF, 0x00, pct]), Some(pct), None);
                     if last_pct != Some(pct) {
                         last_pct = Some(pct);
@@ -362,15 +366,21 @@ impl<P: Port> Device<P> {
                         self.trace_event("completion_wait", "reported_complete", None, None, None, Some(pct), None);
                         return Ok(Done::Complete);
                     }
+                } else if buf.ends_with(&END_MARKER) {
+                    end_marker = true;
+                    buf.clear();
+                    self.trace_event("completion_wait", "end_marker_frame", None, Some("end_marker"), Some(END_MARKER.to_vec()), last_pct, None);
                 } else if buf.ends_with(&HEARTBEAT) {
+                    end_marker = false;
                     self.trace_event("completion_wait", "heartbeat_frame", None, Some("heartbeat"), Some(HEARTBEAT.to_vec()), None, None);
                 }
                 continue;
             }
-            if let Some(done) = silence_completion(last_pct, last_rx.elapsed()) {
-                if matches!(done, Done::Silent { .. }) {
+            if let Some(done) = silence_completion(last_pct, last_rx.elapsed(), end_marker) {
+                if matches!(done, Done::Silent { .. } | Done::EndMarker { .. }) {
                     self.trace_event("completion_wait", "quiet_timeout", None, None, None, last_pct, Some(last_rx.elapsed().as_millis() as u64));
-                    progress(Progress::band(ProgressPhase::AssumedComplete, band.0, band.1, band.2, band.3, last_pct, band.4).timings(transfer_ms, setup_ms, wait_started.elapsed().as_millis() as u64, band_started.elapsed().as_millis() as u64));
+                    let phase = if end_marker { ProgressPhase::EndMarker } else { ProgressPhase::AssumedComplete };
+                    progress(Progress::band(phase, band.0, band.1, band.2, band.3, last_pct, band.4).timings(transfer_ms, setup_ms, wait_started.elapsed().as_millis() as u64, band_started.elapsed().as_millis() as u64));
                 }
                 return Ok(done);
             }
@@ -378,7 +388,10 @@ impl<P: Port> Device<P> {
     }
 }
 
-fn silence_completion(last_pct: Option<u8>, quiet: Duration) -> Option<Done> {
+fn silence_completion(last_pct: Option<u8>, quiet: Duration, end_marker: bool) -> Option<Done> {
+    if end_marker && quiet >= END_MARKER_QUIET {
+        return Some(Done::EndMarker { last_pct });
+    }
     (quiet >= SILENT).then_some(Done::Silent { last_pct })
 }
 
@@ -574,11 +587,35 @@ mod tests {
     #[test]
     fn assumed_completion_requires_90_seconds_at_every_percentage() {
         for last_pct in [None, Some(0), Some(65), Some(90), Some(99)] {
-            assert_eq!(silence_completion(last_pct, Duration::from_secs(20)), None);
-            assert_eq!(silence_completion(last_pct, Duration::from_millis(89_999)), None);
-            assert_eq!(silence_completion(last_pct, Duration::from_secs(90)), Some(Done::Silent { last_pct }));
-            assert_eq!(silence_completion(last_pct, Duration::from_secs(91)), Some(Done::Silent { last_pct }));
+            assert_eq!(silence_completion(last_pct, Duration::from_secs(20), false), None);
+            assert_eq!(silence_completion(last_pct, Duration::from_millis(89_999), false), None);
+            assert_eq!(silence_completion(last_pct, Duration::from_secs(90), false), Some(Done::Silent { last_pct }));
+            assert_eq!(silence_completion(last_pct, Duration::from_secs(91), false), Some(Done::Silent { last_pct }));
+            assert_eq!(silence_completion(last_pct, Duration::from_millis(4_999), true), None);
+            assert_eq!(silence_completion(last_pct, Duration::from_secs(5), true), Some(Done::EndMarker { last_pct }));
         }
+    }
+
+    #[test]
+    fn end_marker_completes_after_five_quiet_seconds() {
+        let mut device = script(&[]);
+        device.port.pending.extend([0xFF, 0xFF, 0x00, 99, 0xFF, 0xFF, 0xFF, 0xFF]);
+        Machine::set_receive_trace(&mut device, true);
+        let mut phases = Vec::new();
+        let started = Instant::now();
+        let done = device.wait_done(&mut |event| phases.push(event.phase), (1, 1, 0, 1, false), Instant::now(), 0, 0).unwrap();
+        assert_eq!(done, Done::EndMarker { last_pct: Some(99) });
+        assert!(started.elapsed() >= END_MARKER_QUIET && started.elapsed() < SILENT);
+        assert_eq!(phases.last(), Some(&ProgressPhase::EndMarker));
+        let trace = Machine::take_receive_trace(&mut device);
+        assert!(trace.events.iter().any(|event| event.kind == "end_marker_frame"));
+    }
+
+    #[test]
+    fn frame_after_end_marker_is_still_decoded() {
+        let mut device = script(&[]);
+        device.port.pending.extend([0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00, 100]);
+        assert_eq!(device.wait_done(&mut |_| {}, (1, 1, 0, 1, false), Instant::now(), 0, 0).unwrap(), Done::Complete);
     }
 
     #[test]

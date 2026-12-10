@@ -38,8 +38,20 @@ pub(crate) struct AttemptRecord {
 #[derive(Clone, Serialize)]
 #[serde(untagged)]
 pub(crate) enum Target {
-    Test { step: Step, material: Option<String> },
-    Card { review_id: String, stage: usize, stage_name: String, template: Option<String> },
+    Test {
+        step: Step,
+        material: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        jig: Option<String>,
+    },
+    Card {
+        review_id: String,
+        stage: usize,
+        stage_name: String,
+        template: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        jig: Option<String>,
+    },
 }
 
 impl AttemptRecord {
@@ -116,6 +128,12 @@ impl Workflow {
         Ok(())
     }
 
+    /// Drops a plan that has not started. Running and awaiting-verdict attempts are kept.
+    pub fn discard_plan(&mut self) -> Option<Attempt> {
+        if !matches!(self, Self::Planned(_)) { return None; }
+        match std::mem::take(self) { Self::Planned(attempt) => Some(attempt), _ => unreachable!() }
+    }
+
     pub fn start(&mut self, expected_id: Option<&str>) -> Result<Attempt, &'static str> {
         let Self::Planned(attempt) = self else { return Err("plan first; already running or awaiting verdict"); };
         if expected_id.is_some_and(|id| attempt.record.id != id) { return Err("planned attempt changed; reload before starting"); }
@@ -153,7 +171,7 @@ mod tests {
     use crate::ladder::{Params, Step};
 
     fn attempt(id: &str) -> Attempt {
-        Attempt { record: AttemptRecord { id:id.into(), goal:"talk".into(), machine:"sim".into(), mode:"simulator".into(), planned:0, target:Target::Test { step:Step::Talk, material:None } }, work:Work::Step(Step::Talk, Params::default(), Arc::new(Step::Talk.prepare(&Params::default(), &laser::sim::info()).unwrap())) }
+        Attempt { record: AttemptRecord { id:id.into(), goal:"talk".into(), machine:"sim".into(), mode:"simulator".into(), planned:0, target:Target::Test { step:Step::Talk, material:None, jig:None } }, work:Work::Step(Step::Talk, Params::default(), Arc::new(Step::Talk.prepare(&Params::default(), &laser::sim::info()).unwrap())) }
     }
     fn outcome(ok: bool) -> Outcome { Outcome { ok, saw: "synthetic outcome".into(), started: 1, ended: 2, elapsed_ms:1000, band_timings: vec![], receive_trace: None } }
 

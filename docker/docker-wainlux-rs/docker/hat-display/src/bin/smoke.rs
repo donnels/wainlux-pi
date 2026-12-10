@@ -12,7 +12,7 @@ fn main() {
 
 fn run() -> Result<(), String> {
     let mut args = std::env::args().skip(1);
-    let mut url = "http://piz-k6.fritz.box:8081".to_string();
+    let mut url = "http://piz-k6.local:8081".to_string();
     let mut hold_secs = 5_u64;
     while let Some(argument) = args.next() {
         match argument.as_str() {

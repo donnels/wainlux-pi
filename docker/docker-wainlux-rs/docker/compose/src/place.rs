@@ -16,56 +16,107 @@ pub const LEFT_MARGIN: f32 = 1.0;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Placement {
     pub reach: (f32, f32),
-    /// The piece on the bed. May overhang the reach.
+    /// Allowed burn region inside reach. No burn pixel may leave it.
+    pub burn_area: Rect,
+    /// The piece on the bed. May overhang `burn_area` or `reach`.
     pub piece: Rect,
+    /// True (default): etch area stays centred on the piece inside `piece ∩ burn_area`.
+    /// False: free placement anywhere inside `piece ∩ burn_area`.
+    pub symmetric: bool,
 }
 
 impl Placement {
     /// Piece centred on the reach: the biggest centred etch, the fewest guide sides.
     pub fn centred(reach: (f32, f32), w: f32, h: f32) -> Self {
-        Placement { reach, piece: Rect { x: (reach.0 - w) / 2.0, y: (reach.1 - h) / 2.0, w, h } }
+        Placement {
+            reach,
+            burn_area: Rect { x: 0.0, y: 0.0, w: reach.0, h: reach.1 },
+            piece: Rect { x: (reach.0 - w) / 2.0, y: (reach.1 - h) / 2.0, w, h },
+            symmetric: true,
+        }
     }
 
     /// Piece `margin` from the left edge: room for a left guide, smaller etch. The default (ADR-025 B).
     pub fn left(reach: (f32, f32), w: f32, h: f32, margin: f32) -> Self {
-        Placement { reach, piece: Rect { x: margin, y: (reach.1 - h) / 2.0, w, h } }
+        Placement {
+            reach,
+            burn_area: Rect { x: 0.0, y: 0.0, w: reach.0, h: reach.1 },
+            piece: Rect { x: margin, y: (reach.1 - h) / 2.0, w, h },
+            symmetric: true,
+        }
     }
 
-    /// Guide strips `t` mm thick, `gap` mm outside the piece. Only sides that fit wholly across.
+    /// Explicit burn keep-in area and piece rectangle on the bed (ADR-037 jig placement).
+    pub fn in_burn_area(reach: (f32, f32), burn_area: Rect, piece: Rect, symmetric: bool) -> Result<Self, String> {
+        let (rw, rh) = reach;
+        if ![burn_area.x, burn_area.y, burn_area.w, burn_area.h, piece.x, piece.y, piece.w, piece.h]
+            .iter()
+            .all(|v| v.is_finite())
+            || burn_area.w <= 0.0 || burn_area.h <= 0.0
+            || piece.w <= 0.0 || piece.h <= 0.0
+        {
+            return Err("burn area and piece dimensions must be finite and positive".into());
+        }
+        if burn_area.x < -EPS || burn_area.y < -EPS
+            || burn_area.x + burn_area.w > rw + EPS
+            || burn_area.y + burn_area.h > rh + EPS
+        {
+            return Err(format!(
+                "burn area {:.2}x{:.2} mm at ({:.2}, {:.2}) leaves machine reach {:.2}x{:.2} mm",
+                burn_area.w, burn_area.h, burn_area.x, burn_area.y, rw, rh
+            ));
+        }
+        Ok(Placement { reach, burn_area, piece, symmetric })
+    }
+
+    /// Guide strips `t` mm thick, `gap` mm outside the piece. Only sides that fit wholly inside `burn_area`.
     pub fn guide(&self, t: f32, gap: f32) -> Vec<Rect> {
-        let (rw, rh) = self.reach;
+        let b = self.burn_area;
+        let (bx0, by0, bx1, by1) = (b.x, b.y, b.x + b.w, b.y + b.h);
         let p = self.piece;
-        let span_x = ((p.x - gap - t).max(0.0), (p.x + p.w + gap + t).min(rw));
-        let span_y = ((p.y - gap - t).max(0.0), (p.y + p.h + gap + t).min(rh));
+        let span_x = ((p.x - gap - t).max(bx0), (p.x + p.w + gap + t).min(bx1));
+        let span_y = ((p.y - gap - t).max(by0), (p.y + p.h + gap + t).min(by1));
         let (top, bottom) = (p.y - gap - t, p.y + p.h + gap);
         let (left, right) = (p.x - gap - t, p.x + p.w + gap);
         let mut out = Vec::new();
         if span_x.1 > span_x.0 {
-            if top >= 0.0 && top + t <= rh {
+            if top >= by0 - EPS && top + t <= by1 + EPS {
                 out.push(Rect { x: span_x.0, y: top, w: span_x.1 - span_x.0, h: t });
             }
-            if bottom >= 0.0 && bottom + t <= rh {
+            if bottom >= by0 - EPS && bottom + t <= by1 + EPS {
                 out.push(Rect { x: span_x.0, y: bottom, w: span_x.1 - span_x.0, h: t });
             }
         }
         if span_y.1 > span_y.0 {
-            if left >= 0.0 && left + t <= rw {
+            if left >= bx0 - EPS && left + t <= bx1 + EPS {
                 out.push(Rect { x: left, y: span_y.0, w: t, h: span_y.1 - span_y.0 });
             }
-            if right >= 0.0 && right + t <= rw {
+            if right >= bx0 - EPS && right + t <= bx1 + EPS {
                 out.push(Rect { x: right, y: span_y.0, w: t, h: span_y.1 - span_y.0 });
             }
         }
         out
     }
 
-    /// Largest area centred on the piece, inside both piece and reach.
+    /// Etchable region inside both piece and `burn_area`.
+    /// When `symmetric` is true, keeps the largest rectangle centred on the piece;
+    /// otherwise returns the full intersection `piece ∩ burn_area`.
     pub fn etch_area(&self) -> Option<Rect> {
-        let (rw, rh) = self.reach;
+        let b = self.burn_area;
         let p = self.piece;
+        let x0 = p.x.max(b.x);
+        let y0 = p.y.max(b.y);
+        let x1 = (p.x + p.w).min(b.x + b.w);
+        let y1 = (p.y + p.h).min(b.y + b.h);
+        if x1 <= x0 || y1 <= y0 {
+            return None;
+        }
+        if !self.symmetric {
+            return Some(Rect { x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
+        }
         let (cx, cy) = (p.x + p.w / 2.0, p.y + p.h / 2.0);
-        let hw = (p.w / 2.0).min(cx).min(rw - cx);
-        let hh = (p.h / 2.0).min(cy).min(rh - cy);
+        let hw = (cx - x0).min(x1 - cx);
+        let hh = (cy - y0).min(y1 - cy);
         (hw > 0.0 && hh > 0.0).then(|| Rect { x: cx - hw, y: cy - hh, w: 2.0 * hw, h: 2.0 * hh })
     }
 
@@ -181,5 +232,32 @@ mod tests {
         let p = Placement::left(K6, CARD.0, CARD.1, 1.0);
         assert!(p.item_on_bed(Rect { x: 2.0, y: 7.0, w: 20.0, h: 20.0 }).is_err());
         assert!(p.item_on_bed(Rect { x: 70.0, y: 7.0, w: 10.0, h: 10.0 }).is_err());
+    }
+
+    #[test]
+    fn jig_burn_area_clamps_interior_coin_and_rejects_outside_reach() {
+        let bad = Rect { x: 70.0, y: 0.0, w: 15.0, h: 10.0 };
+        assert!(Placement::in_burn_area(K6, bad, Rect { x: 70.0, y: 0.0, w: 10.0, h: 10.0 }, true).is_err());
+        let coin_window = Rect { x: 29.0, y: 26.5, w: 22.0, h: 22.0 };
+        let coin = Rect { x: 27.5, y: 25.0, w: 25.0, h: 25.0 };
+        let p = Placement::in_burn_area(K6, coin_window, coin, true).unwrap();
+        let etch = p.etch_area().unwrap();
+        assert!(close(etch.x, 29.0) && close(etch.y, 26.5) && close(etch.w, 22.0) && close(etch.h, 22.0));
+        assert!(p.item_on_bed(Rect { x: 1.5, y: 1.5, w: 22.0, h: 22.0 }).is_ok());
+        assert!(p.item_on_bed(Rect { x: 0.5, y: 1.5, w: 22.0, h: 22.0 }).is_err());
+    }
+
+    #[test]
+    fn symmetric_vs_asymmetric_etch_area_on_shifted_card() {
+        let full = Rect { x: 0.0, y: 0.0, w: K6.0, h: K6.1 };
+        let shifted = Rect { x: -0.725, y: 13.64, w: CARD.0, h: CARD.1 };
+        let sym = Placement::in_burn_area(K6, full, shifted, true).unwrap();
+        let asym = Placement::in_burn_area(K6, full, shifted, false).unwrap();
+        let sym_etch = sym.etch_area().unwrap();
+        let asym_etch = asym.etch_area().unwrap();
+        assert!(close(sym_etch.x, 4.0) && close(sym_etch.w, 76.0) && close(sym_etch.y, 13.64));
+        assert!(close(asym_etch.x, 0.0) && close(asym_etch.w, 80.0) && close(asym_etch.y, 13.64));
+        assert!(sym.item_on_bed(Rect { x: 1.0, y: 5.0, w: 10.0, h: 10.0 }).is_err());
+        assert!(asym.item_on_bed(Rect { x: 1.0, y: 5.0, w: 10.0, h: 10.0 }).is_ok());
     }
 }

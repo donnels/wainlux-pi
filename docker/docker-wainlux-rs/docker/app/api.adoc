@@ -2,11 +2,13 @@
 
 Standalone Pi Zero service. Clients submit content; the operator reviews exact 1-bit rasters and starts each burn separately. `GET /api` serves this contract. The browser and external clients use the same endpoints. OpenAPI 3.1 is at `GET /openapi.yaml`; Swagger UI is at `GET /docs` and enables Try It Out for GET only. License notices are in `docker/docker-wainlux-rs/docker/app/assets/swagger-ui/`.
 
+Card review is software-only and remains available without USB, HAT, UPS or a responding K6. It creates exact rasters without opening the serial port. Only Real mode, Real planning and physical execution require a responding K6.
+
 == Timing
 
 Progress percentages are band-local, not full-side/card progress. `GET /api/state` exposes terminal bands in `band_timings` and the run outcome. Each band records `transfer_ms`, `setup_ms`, `wait_ms` and `elapsed_ms`. Sum them for run totals. Values are milliseconds.
 
-After 90 seconds without a received byte, completion is assumed, not device-confirmed. The UI labels this separately; the next band event records whether the previous band was assumed complete.
+After the end marker `FF FF FF FF`, 5 seconds without a further byte completes the band (progress phase `end_marker`). Without the marker, completion is assumed after 90 seconds without a received byte (`assumed_complete`). Neither is a device-confirmed OK. The UI labels both; the next band event records whether the previous band was assumed complete.
 
 Each review response includes `timing.raster_generation_ms` for composing stage rasters and `timing.preview_encoding_ms` for PNG/SVG preview encoding. The browser reports its own review-request round trip; the CLI prints its client round trip separately. These boundaries overlap and must not be added as if they were disjoint server stages. Each run outcome includes `elapsed_ms`; its band measurements split K6 transfer, protocol setup and completion feedback wait. The Inspection panel shows those components and the residual outside bands. For audio upload, the response includes Pi receive/prepare/total, analyzer persistence/process/report-read/total and nested analyzer sub-phases. The browser separately reports its upload/analysis response and report-download time. Analyzer sub-phases are inside the analyzer process duration; do not sum overlapping measurements.
 
@@ -26,9 +28,15 @@ The Analysis tab links reports for all completed runs when the analyzer is avail
 
 == Audio Recording Sync
 
-For Real-mode UI runs, the checked-by-default audio cue plays a short three-tone preamble followed by six standard DTMF digits. The six digits are the last six decimal digits of the planned attempt's timestamp ID and are shown in the planned-run panel. Leave the computer's speakers audible to the phone recorder; the cue takes about 2 seconds, followed by a logged 700 ms lead before `/api/run` is requested. The `sync_marker` audit event stores the attempt ID, six-digit recording ID, cue duration, lead and request timestamp. Use the digits in the audio filename or notes to match the recording to the run log. This is a timing marker, not confirmation of laser motion or completion.
+The planned-run panel offers three recording choices for Real runs, tests and card stages alike:
 
-A template can set `audio_recording_enabled = true` to show the optional Voice Memos confirmation for Real card stages. The card action now plans first and waits on the planned-run screen; checking recording causes the cue/marker, then the operator explicitly starts the run. After an optional upload succeeds, `/api/log` receives an `audio_analysis` event with the attempt ID, phase timings and same-origin report URL only. The Pi stores run bundles but does not retain uploaded audio or report HTML; analyzer availability does not gate ordinary burns.
+None:: No recording and no cue. The default when the HAT is unavailable and the test does not require a recording.
+HAT microphone:: Preselected when `GET /api/hat/recording` reports it available. The Pi starts the recorder before the run and stops it 3 seconds after the run ends, so the recording and the run log share the Pi clock and need no audio preamble. With `HAT_RECORDING_SYNC_CUE=true` the HAT speaker plays the cue once after recording starts; the analyzer reports the difference between the decoded cue and the Pi-clock position as a calibration check. After the run the Pi sends the WAV to the analyzer, deletes it on success and shows the report on the inspection panel. A failed upload leaves the WAV on the Pi until the next HAT recording.
+External recorder:: A phone or other recorder. The browser plays a three-tone preamble and six DTMF digits, the last six digits of the planned attempt's timestamp ID, followed by a 700 ms lead before `/api/run`. The operator confirms the recording is running before Start. Upload the recording from the inspection panel or the attempt QR afterwards.
+
+Both recorded choices log a `sync_marker` audit event before the `ran` event. A HAT marker has `cue` `hat_clock` and `request_audio_ms`, the run request's position in the recording. Tests with `requires_recording` refuse None. After an upload succeeds, `/api/log` receives an `audio_analysis` event with the attempt ID, phase timings and same-origin report URL. The Pi stores run bundles but does not retain uploaded audio or report HTML; analyzer availability does not gate ordinary burns.
+
+`HAT_RECORDING_MAX_SECONDS` (default 3600, range 1 to 4000) caps a HAT recording; the recorder stops at the cap even if the run continues. The recording is 8 kHz 16-bit mono, about 16 KB per second.
 
 The operator UI's Analysis tab shows the latest ten completed runs as a timing breakdown graph and links an uploaded report when available. Audio analysis allows up to 900 seconds of processing; the Pi waits 930 seconds for the analyzer. If analysis times out, the upload returns an error, but the analyzer retains the source recording and matching run log under its attempt directory. Re-uploading from the same attempt QR retries analysis.
 == Routes
@@ -47,7 +55,7 @@ This inventory is extracted from the current `docker/docker-wainlux-rs/docker/ap
 | GET | `/docs/favicon-16x16.png`, `/docs/favicon-32x32.png` | Swagger UI icons
 | GET | `/assets/vsr-logo.png`, `/manifest.webmanifest` | Operator UI logo and standalone web-app manifest
 | GET | `/assets/laser-symbol.svg`, `/assets/iso-7010-m004.svg` | Laser-radiation and mandatory eye-protection symbols used by the Real-mode safety dialog
-| GET | `/api/machine`, `/api/mode`, `/api/materials`, `/api/health` | Machine profile, mode, material settings, and service health
+| GET | `/api/machine`, `/api/mode`, `/api/materials`, `/api/jigs`, `/api/health` | Machine profile, mode, material settings, jig definitions (ADR-037), and service health
 | GET | `/api/power` | UPS Lite CW2015/MAX17040 battery telemetry, including detected gauge; external-power state is explicit `null` while the documented GPIO4 input conflicts with the HAT reset
 | GET | `/api/config` | Runtime debug capture setting
 | GET | `/api/jobs/toc?limit=N` | Compact recent job summaries
@@ -64,12 +72,14 @@ This inventory is extracted from the current `docker/docker-wainlux-rs/docker/ap
 | POST | `/api/jobs/preview`, `/api/tests/preview` | Preview a card job or test pattern; no run
 | GET, POST, DELETE | `/api/jobs/review` | Read, submit, or discard a review
 | POST | `/api/jobs/form` | Edit a template review
-| POST | `/api/mode` | Change real/simulator mode while idle
-| POST | `/api/hat/audio-test` | Wake the HAT display, show `LISTEN NOW` and play a short safe test tone; refuses an active or planned attempt
+| POST | `/api/mode` | Change real/simulator mode. A planned, unstarted attempt is discarded (`discarded_attempt_id`); refused while running or awaiting a verdict
+| POST | `/api/hat/audio-test` | Wake the HAT display, show `LISTEN NOW` and play a bounded warbling alert; refuses an active or planned attempt
+| GET, POST | `/api/hat/audio-volume` | Read or set the WM8960 speaker PGA volume from 0 to 100 percent; writes are refused during laser work or another HAT diagnostic
 | POST | `/api/hat/display-test` | Show a four-second RGB display diagnostic; refuses active or planned laser work
-| POST | `/api/hat/led-test` | Hold the requested `red`, `green` or `blue` LED state for four seconds, then return the maintenance page's LED to off
-| POST | `/api/hat/maintenance` | Enter/leave a 120-second Pi/HAT maintenance session; Ready LED is off while active
-| POST | `/api/hat/microphone-test` | Show `SPEAK NOW`, allow 1.5 seconds to react, capture three seconds of stereo audio and report levels in the service log
+| POST | `/api/hat/led-test` | Hold the requested `red`, `green`, `blue` or `off` LED state for four seconds, then return the maintenance page's LED to off
+| GET | `/api/hat/recording` | HAT run-recording availability, reason when unavailable, free space and latest recording status
+| POST | `/api/hat/maintenance` | Enter/leave a renewable 120-second Pi/HAT maintenance session; the display shows a grey-wrench `SYSTEM TEST` scene and the status LED is off while idle
+| POST | `/api/hat/microphone-test` | Show `SPEAK NOW`, allow 1.5 seconds to react, capture three seconds of stereo audio and report levels in the service log; the prompt overrides HAT Offline while a K6 is disconnected
 | GET | `/api/hat/microphone-test.wav` | Return the latest one-shot HAT microphone WAV for browser playback; expires after 60 seconds
 | DELETE | `/api/hat/microphone-test` | Discard the one-shot HAT microphone WAV
 | POST, GET | `/api/hat/feedback` | Record or list Pi/HAT operator test feedback (`pass`, `deviation`, `fail`)
@@ -78,7 +88,8 @@ This inventory is extracted from the current `docker/docker-wainlux-rs/docker/ap
 | GET, POST | `/api/audio-analyses/{attempt_id}/report` | Read a report or request timing analysis for a completed run
 | GET | `/api/audio-analyses/{attempt_id}/retention` | List stored files, sizes and pin state
 | POST | `/api/audio-analyses/{attempt_id}/pin` | Pin or unpin retained artifacts
-| POST | `/api/audio-analyses/{attempt_id}/delete` | Delete analyzer artifacts after confirmation
+| POST | `/api/audio-analyses/{attempt_id}/delete` | Delete the attempt's recording, traces and report on the Pi and the analyzer; the audit log stays
+| POST | `/api/audio-analyses/{attempt_id}/redact` | Delete the recording and/or serial log (`{"audio":bool,"serial":bool}`), before or after analysis; the report and timings stay
 | GET | `/audio-upload/{attempt_id}` | iPhone-friendly Voice Memo file picker for a completed marked Real attempt
 | GET | `/api/audio-analyses/{attempt_id}/upload-qr.svg` | QR code linking to that attempt's phone upload page
 |===
@@ -95,10 +106,8 @@ The startup and periodic probes first issue a VERSION-only query. If the firmwar
 
 Two submission forms are available. Neither opens the serial connection or starts the laser.
 
-* Producer: `POST /api/jobs/review` with a `job` object: `template`, `piece`, `backing`, `placement`, `guide`, `items`, optional `values`.
-* Template form: `POST /api/jobs/form` with `template`, `review_id` (`null` for a new idle review), `piece`, `backing`, `placement`, `guide`, and changed `fields` keyed by template field ID. Field edit policy is enforced.
-
-A template may set `audio_recording_enabled = true` to show the optional Voice Memos confirmation for Real card stages. This checkbox is not a run prerequisite when left unchecked and never requires the analyzer to be available. Checking it makes the UI play and log the attempt-ID cue; after the completed run, upload is offered only if the optional analyzer is reachable. Dedicated audio profiles retain their stricter recording requirements.
+* Producer: `POST /api/jobs/review` with a `job` object: `template`, `piece`, optional `backing`, `placement`, optional `jig` and `symmetric` (defaults `true`), `guide`, `items`, optional `values`.
+* Template form: `POST /api/jobs/form` with `template`, `review_id` (`null` for a new idle review), `piece`, optional `backing`, `placement`, optional `jig` and `symmetric`, `guide`, and changed `fields` keyed by template field ID. Field edit policy is enforced.
 
 Each item names a declared element `id`, `side` (`front` or `back`) and `content`.
 Content kinds are `qr` (`text` payload), `text` (`text`, `font_size_mm`, optional `font`), `wifi` (network fields) or `image` (`asset_id`).
@@ -161,7 +170,7 @@ Private payloads remain in RAM, not template files or operational logs.
 ----
 
 An edited review clears stage acceptance. Re-running an earlier stage invalidates later acceptance. Simulator/Real mode changes clear acceptance too.
-The K6's temporary completion policy assumes completion after 90 seconds without a response; it does not prove a physical OK.
+The provisional completion rule (end marker plus 5 seconds, otherwise 90 seconds of silence) does not prove a physical OK.
 
 == Trust and Lifetime
 

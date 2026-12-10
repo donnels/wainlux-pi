@@ -110,8 +110,7 @@ settings = ["power", "depth"]
 materials = true
 requires_real = true
 requires_analyzer = true
-requires_sync_marker = true
-requires_recording_ack = true
+requires_recording = true
 fixed_y_mm = 0
 fixed_size_mm = 19
 power_values = { "Wainlux K6" = [1], Simulator = [1] }
@@ -125,9 +124,34 @@ settings = ["power", "depth"]
 materials = true
 requires_real = true
 requires_analyzer = true
-requires_sync_marker = true
-requires_recording_ack = true
+requires_recording = true
 fixed_y_mm = 0
 fixed_size_mm = 19
 power_values = { "Wainlux K6" = [1000], Simulator = [100] }
 stock_confirmation = "Confirm sacrificial stock and a clear beam path. Full-power marking is expected."
+
+[[tests]]
+step = "caliper_vertical"
+title = "Dial-in: vertical caliper ruler (left & right, 1 mm)"
+settings = ["power", "depth"]
+materials = true
+fixed_x_mm = 0
+fixed_y_mm = 0
+stock_confirmation = "Confirm the jig is REMOVED and bare sacrificial backing is in the base."
+
+[[tests]]
+step = "caliper_horizontal"
+title = "Dial-in: horizontal caliper ruler (top & bottom, 1 mm)"
+settings = ["power", "depth"]
+materials = true
+fixed_x_mm = 0
+fixed_y_mm = 0
+stock_confirmation = "Confirm the jig is REMOVED and bare sacrificial backing is in the base."
+
+[[tests]]
+step = "jig_outline"
+title = "Dial-in: jig burn-area outline (jig removed)"
+settings = ["power", "depth"]
+materials = true
+jigs = true
+stock_confirmation = "Confirm the selected jig is REMOVED and bare sacrificial backing is in the base."

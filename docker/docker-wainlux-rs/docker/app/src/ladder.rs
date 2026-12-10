@@ -28,6 +28,9 @@ pub enum Step {
     PowerSweep,
     AudioPowerSweepLow,
     AudioPowerSweepFull,
+    CaliperVertical,
+    CaliperHorizontal,
+    JigOutline,
 }
 
 const POWER_SWEEP_COUNT: u8 = 10;
@@ -51,13 +54,16 @@ pub struct Params {
     pub limit_width_mm: f32,
     #[serde(default = "default_border")]
     pub limit_border_mm: f32,
+    /// Populated by the server from the selected jig for `Step::JigOutline`.
+    #[serde(skip)]
+    pub jig_burn_area: Option<(String, Rect)>,
 }
 
 fn default_border() -> f32 { 77.45 }
 
 impl Default for Params {
     fn default() -> Self {
-        Params { x_mm: 0.0, y_mm: 0.0, size_mm: 19.0, text: "https://github.com/donnels".into(), values: Values::new(), power_values: Vec::new(), limit_start_mm: 74.0, limit_end_mm: 80.0, limit_width_mm: 80.0, limit_border_mm: default_border() }
+        Params { x_mm: 0.0, y_mm: 0.0, size_mm: 19.0, text: "https://github.com/donnels".into(), values: Values::new(), power_values: Vec::new(), limit_start_mm: 74.0, limit_end_mm: 80.0, limit_width_mm: 80.0, limit_border_mm: default_border(), jig_burn_area: None }
     }
 }
 
@@ -129,6 +135,18 @@ impl Step {
             registration(p, i)?;
             return Ok(format!("Two passes, one session, no repositioning or inspection between. HOME before each pass. A: 2 mm filled square at ({}, {}) mm with a 3 mm horizontal witness line. B: same square and witness at the same requested coordinates, plus a vertical line from Y=0 to the square. {settings}. Goal: one deeper square and one witness line; two witness lines or displaced edges reveal drift. Stay away from the mechanical stop.", p.x_mm, p.y_mm));
         }
+        if self == Step::CaliperVertical {
+            caliper_vertical(i)?;
+            return Ok(format!("HOME first. Burn 1 mm vertical caliper rulers down the left (X=0) and right (X={:.2} mm) edges of the {:.2} x {:.2} mm bed (single-pixel lines, 5 mm medium ticks, 10 mm long ticks with numbers, continuous spines: one K6 cycle). {settings}. Remove any jig and place bare sacrificial backing inside the base before starting. After motion stops, seat the jig over the burned scale and read Y on both edges.", i.reach_mm.0, i.reach_mm.0, i.reach_mm.1));
+        }
+        if self == Step::CaliperHorizontal {
+            caliper_horizontal(i)?;
+            return Ok(format!("HOME first. Burn 1 mm horizontal caliper rulers along the top (Y=0) and bottom (Y={:.2} mm) edges of the {:.2} x {:.2} mm bed, linked by 1-px vertical side bridges (one K6 cycle). {settings}. Remove any jig and place bare sacrificial backing inside the base before starting. After motion stops, seat the jig over the burned scale and read X on both edges.", i.reach_mm.1, i.reach_mm.0, i.reach_mm.1));
+        }
+        if self == Step::JigOutline {
+            let (id, area) = jig_outline_rect(p, i)?;
+            return Ok(format!("HOME first. Burn the continuous 1-px outer perimeter of jig '{id}' allowed burn area: {:.2} x {:.2} mm at ({:.2}, {:.2}) mm (one K6 cycle). {settings}. Confirm the jig is REMOVED and bare sacrificial backing is in the base. After motion stops, seat jig '{id}' over the burned outline to confirm zero plastic overlap.", area.w, area.h, area.x, area.y));
+        }
         if self == Step::Corners || self == Step::CornersContinuous {
             if p.x_mm != 0.0 || p.y_mm != 0.0 {
                 return Err("the working-area corner test must start at X=0, Y=0".into());
@@ -166,6 +184,9 @@ impl Step {
             Step::PowerSweep => unreachable!(),
             Step::AudioPowerSweepLow => unreachable!(),
             Step::AudioPowerSweepFull => unreachable!(),
+            Step::CaliperVertical => unreachable!(),
+            Step::CaliperHorizontal => unreachable!(),
+            Step::JigOutline => unreachable!(),
             Step::BlankRows => format!(
                 "Burns two {s} mm squares in one image, {at}. The second {s} mm right of and below the first's corner. Both burn fully, nothing between. {settings}.",
                 s = p.size_mm
@@ -192,6 +213,12 @@ impl Step {
             Step::BlankRows => vec![burn(compose::pattern::blank_rows(info.px(p.size_mm), info.px(p.size_mm)), p.x_mm, p.y_mm)],
             Step::Corners => vec![burn(corners(info)?, p.x_mm, p.y_mm)],
             Step::CornersContinuous => vec![burn(continuous_corners(info)?, p.x_mm, p.y_mm)],
+            Step::CaliperVertical => vec![burn(caliper_vertical(info)?, 0.0, 0.0)],
+            Step::CaliperHorizontal => vec![burn(caliper_horizontal(info)?, 0.0, 0.0)],
+            Step::JigOutline => {
+                let (_, area) = jig_outline_rect(p, info)?;
+                vec![burn(compose::pattern::outline_box(info.px(area.w), info.px(area.h))?, area.x, area.y)]
+            }
             Step::VerticalComparisonD => vec![burn(vertical_d(info)?, 40.0, 0.0)],
             Step::VerticalComparison => vertical_strips(info)?.into_iter().map(|(_, x, raster)| burn(raster, x, 0.0)).collect(),
             Step::Registration => {
@@ -237,6 +264,24 @@ fn corners(info: &Info) -> Result<Raster, String> {
 
 fn continuous_corners(info: &Info) -> Result<Raster, String> {
     compose::pattern::corner_frame(info.px(info.reach_mm.0), info.px(info.reach_mm.1), info.px(2.0), 0)
+}
+
+fn caliper_vertical(info: &Info) -> Result<Raster, String> {
+    compose::pattern::caliper_vertical(info.px(info.reach_mm.0), info.px(info.reach_mm.1), info.px_per_mm)
+}
+
+fn caliper_horizontal(info: &Info) -> Result<Raster, String> {
+    compose::pattern::caliper_horizontal(info.px(info.reach_mm.0), info.px(info.reach_mm.1), info.px_per_mm)
+}
+
+fn jig_outline_rect(p: &Params, info: &Info) -> Result<(String, Rect), String> {
+    let (id, area) = p.jig_burn_area.clone().ok_or("select a registered jig for jig_outline")?;
+    info.check_fits(area).map_err(|e| e.to_string())?;
+    let (w, h) = (info.px(area.w), info.px(area.h));
+    if w < 2 || h < 2 {
+        return Err("jig burn area is smaller than 2 pixels".into());
+    }
+    Ok((id, area))
 }
 
 fn vertical_strips(info: &Info) -> Result<Vec<(&'static str, f32, Raster)>, String> {
@@ -471,6 +516,9 @@ mod tests {
             let mut params = Params { y_mm: if matches!(s, Step::PowerSweep | Step::AudioPowerSweepLow | Step::AudioPowerSweepFull) { 0.0 } else { 20.0 }, ..Params::default() };
             params.power_values = definition.power_values_for(&info).to_vec();
             if let Some(power) = params.power_values.first() { params.values.insert("power".into(), *power); }
+            if definition.jigs {
+                params.jig_burn_area = Some(("J-A1".into(), Rect { x: 0.0, y: 0.0, w: info.reach_mm.0, h: info.reach_mm.1 }));
+            }
             if s == Step::Corners || s == Step::CornersContinuous {
                 assert!(s.goal(&Params::default(), &info).is_ok());
             } else {
@@ -614,5 +662,21 @@ mod tests {
         let p = Params { y_mm: 70.0, ..Params::default() };
         assert!(Step::Square.run(&mut m, &p, &mut |_| {}).is_err());
         assert!(m.calls.is_empty());
+    }
+
+    #[test]
+    fn caliper_and_jig_outline_steps_compile_to_one_k6_band() {
+        let info = k6::info();
+        for step in [Step::CaliperVertical, Step::CaliperHorizontal] {
+            let raster = preview_raster(step, &Params::default(), &info).unwrap().unwrap();
+            assert_eq!((raster.width, raster.height), (1600, 1500));
+            assert_eq!(k6::protocol::bands(&raster).len(), 1);
+            assert!(!k6::protocol::has_zero_chunk(&k6::protocol::pack(&raster)));
+        }
+        assert!(Step::JigOutline.goal(&Params::default(), &info).is_err());
+        let p = Params { jig_burn_area: Some(("J-A1".into(), Rect { x: 0.0, y: 0.0, w: 80.0, h: 75.0 })), ..Params::default() };
+        let outline = preview_raster(Step::JigOutline, &p, &info).unwrap().unwrap();
+        assert_eq!((outline.width, outline.height), (1600, 1500));
+        assert_eq!(k6::protocol::bands(&outline).len(), 1);
     }
 }

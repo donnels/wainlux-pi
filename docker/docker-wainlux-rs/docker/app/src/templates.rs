@@ -29,8 +29,6 @@ impl Default for Display {
 pub struct Template {
     pub id: String,
     pub name: String,
-    #[serde(default)]
-    pub audio_recording_enabled: bool,
     pub fields: Vec<Field>,
     pub elements: Vec<Element>,
     #[serde(default)]
@@ -219,13 +217,11 @@ mod tests {
     fn wifi_defines_private_fields_and_visible_markings() {
         let templates = load(concat!(env!("CARGO_MANIFEST_DIR"), "/../use-cases")).unwrap();
         let wifi = templates.iter().find(|template| template.id == "wifi-login").unwrap();
-        assert!(wifi.audio_recording_enabled);
         assert!(wifi.display.masked_fields.contains(&"ssid".into()));
         assert!(wifi.display.masked_fields.contains(&"password".into()));
         assert!(wifi.display.masked_fields.contains(&"title".into()));
         assert!(!wifi.display.card_content_visible && wifi.display.markings_visible);
         assert!(wifi.fields.iter().find(|field| field.id == "security").unwrap().options.contains(&json!("WPA3")));
-        assert!(!templates.iter().find(|template| template.id == "vcard").unwrap().audio_recording_enabled);
         let file_fields: Vec<_> = templates.iter().flat_map(|template| &template.fields).filter(|field| field.file_input).map(|field| field.id.as_str()).collect();
         assert_eq!(file_fields, ["recovery-payload", "contact"]);
     }
@@ -263,7 +259,7 @@ mod tests {
         let job = template.compose(&base, &values).unwrap();
         let materials = crate::materials::parse(include_str!("../../materials.toml")).unwrap();
         let info = k6::info();
-        let place = crate::job::placement(&job, &materials, &info).unwrap();
+        let place = crate::job::placement(&job, &materials, &[], &info).unwrap();
         let etch = place.etch_area().unwrap();
         for item in &job.items {
             let x = place.piece.x + item.x_mm.unwrap(); let y = place.piece.y + item.y_mm.unwrap();
@@ -272,6 +268,6 @@ mod tests {
             assert!(x + width <= etch.x + etch.w - 1.49 && y + height <= etch.y + etch.h - 1.49);
         }
         assert_eq!(values["qr-side"], 36.0); assert_eq!(values["font-size"], 4.25); assert_eq!(values["font-face"], "sans-bold");
-        assert!(crate::job::stages(&job, &materials, &info).is_ok());
+        assert!(crate::job::stages(&job, &materials, &[], &info).is_ok());
     }
 }

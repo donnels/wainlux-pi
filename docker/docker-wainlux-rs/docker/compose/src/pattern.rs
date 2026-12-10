@@ -150,6 +150,134 @@ pub fn blank_rows(side: u32, gap: u32) -> Raster {
     r
 }
 
+/// Continuous single-pixel rectangular perimeter. Every row has ink (one K6 band).
+pub fn outline_box(width: u32, height: u32) -> Result<Raster, String> {
+    if width < 2 || height < 2 || width > 10000 || height > 10000 {
+        return Err("outline box dimensions must be 2..=10000 pixels".into());
+    }
+    let mut r = Raster::new(width, height);
+    for col in 0..width {
+        r.set(col, 0, true);
+        r.set(col, height - 1, true);
+    }
+    for row in 0..height {
+        r.set(0, row, true);
+        r.set(width - 1, row, true);
+    }
+    Ok(r)
+}
+
+fn render_tight_label(label: &str, px_per_mm: f32) -> Result<Raster, String> {
+    let font_px = (2.4 * px_per_mm).max(8.0);
+    let box_w = ((label.len() as f32) * font_px * 0.8 + 8.0).ceil() as u32;
+    let box_h = (font_px * 1.4 + 6.0).ceil() as u32;
+    let raw = crate::text::raster_with_font(label, "mono", font_px, box_w.max(12), box_h.max(12))?;
+    let (mut min_x, mut min_y, mut max_x, mut max_y) = (raw.width, raw.height, 0u32, 0u32);
+    for row in 0..raw.height {
+        for col in 0..raw.width {
+            if raw.get(col, row) {
+                min_x = min_x.min(col);
+                min_y = min_y.min(row);
+                max_x = max_x.max(col);
+                max_y = max_y.max(row);
+            }
+        }
+    }
+    let (cw, ch) = (max_x - min_x + 1, max_y - min_y + 1);
+    let mut cropped = Raster::new(cw, ch);
+    for row in 0..ch {
+        for col in 0..cw {
+            if raw.get(min_x + col, min_y + row) {
+                cropped.set(col, row, true);
+            }
+        }
+    }
+    Ok(cropped)
+}
+
+fn stamp(dst: &mut Raster, src: &Raster, ox: u32, oy: u32) {
+    for row in 0..src.height {
+        let dy = oy + row;
+        if dy >= dst.height { break; }
+        for col in 0..src.width {
+            let dx = ox + col;
+            if dx < dst.width && src.get(col, row) {
+                dst.set(dx, dy, true);
+            }
+        }
+    }
+}
+
+/// Vertical caliper ruler on left and right edges (1 mm ticks, 1-px lines, continuous spines).
+pub fn caliper_vertical(width: u32, height: u32, px_per_mm: f32) -> Result<Raster, String> {
+    if width < 10 || height < 10 || width > 10000 || height > 10000 || !px_per_mm.is_finite() || px_per_mm <= 0.0 {
+        return Err("caliper ruler needs valid positive dimensions and pixel scale".into());
+    }
+    let mut r = Raster::new(width, height);
+    for row in 0..height {
+        r.set(0, row, true);
+        r.set(width - 1, row, true);
+    }
+    let max_mm = (height as f32 / px_per_mm).floor() as u32;
+    let gap_px = (0.8 * px_per_mm).round().max(2.0) as u32;
+    for mm in 0..=max_mm {
+        let row = ((mm as f32) * px_per_mm).round() as u32;
+        let row = row.min(height - 1);
+        let tick_mm = if mm % 10 == 0 { 6.0 } else if mm % 5 == 0 || mm == max_mm { 4.0 } else { 2.0 };
+        let tick_px = ((tick_mm * px_per_mm).round() as u32).clamp(1, width / 2);
+        for offset in 0..tick_px {
+            r.set(offset, row, true);
+            r.set(width - 1 - offset, row, true);
+        }
+        let show_label = mm % 10 == 0 || (mm == max_mm && max_mm % 10 >= 4);
+        if show_label {
+            let label = render_tight_label(&mm.to_string(), px_per_mm)?;
+            if tick_px + gap_px + label.width < width / 2 && label.height <= height {
+                let y = if mm == 0 {
+                    gap_px.min(height - label.height)
+                } else if mm == max_mm {
+                    height.saturating_sub(label.height + gap_px)
+                } else {
+                    row.saturating_sub(label.height / 2).min(height - label.height)
+                };
+                stamp(&mut r, &label, tick_px + gap_px, y);
+                stamp(&mut r, &label, width - tick_px - gap_px - label.width, y);
+            }
+        }
+    }
+    Ok(r)
+}
+
+/// Horizontal caliper ruler on top and bottom edges (1 mm ticks, 1-px lines, continuous side bridges).
+pub fn caliper_horizontal(width: u32, height: u32, px_per_mm: f32) -> Result<Raster, String> {
+    if width < 10 || height < 10 || width > 10000 || height > 10000 || !px_per_mm.is_finite() || px_per_mm <= 0.0 {
+        return Err("caliper ruler needs valid positive dimensions and pixel scale".into());
+    }
+    let mut r = outline_box(width, height)?;
+    let max_mm = (width as f32 / px_per_mm).floor() as u32;
+    let gap_px = (0.8 * px_per_mm).round().max(2.0) as u32;
+    for mm in 0..=max_mm {
+        let col = ((mm as f32) * px_per_mm).round() as u32;
+        let col = col.min(width - 1);
+        let tick_mm = if mm % 10 == 0 { 6.0 } else if mm % 5 == 0 || mm == max_mm { 4.0 } else { 2.0 };
+        let tick_px = ((tick_mm * px_per_mm).round() as u32).clamp(1, height / 2);
+        for offset in 0..tick_px {
+            r.set(col, offset, true);
+            r.set(col, height - 1 - offset, true);
+        }
+        let show_label = mm % 10 == 0 || (mm == max_mm && max_mm % 10 >= 4);
+        if show_label {
+            let label = render_tight_label(&mm.to_string(), px_per_mm)?;
+            if tick_px + gap_px + label.height < height / 2 && label.width + 2 * gap_px <= width {
+                let x = col.saturating_sub(label.width / 2).clamp(gap_px, width - label.width - gap_px);
+                stamp(&mut r, &label, x, tick_px + gap_px);
+                stamp(&mut r, &label, x, height - tick_px - gap_px - label.height);
+            }
+        }
+    }
+    Ok(r)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -290,5 +418,34 @@ mod tests {
         let (start, end) = (100 * row_bytes, 200 * row_bytes);
         let whole = (0..end).step_by(1900).filter(|c| *c >= start && c + 1900 <= end).count();
         assert_eq!(whole, 2, "chunks 3800..5700 and 5700..7600 carry only zeros");
+    }
+
+    #[test]
+    fn caliper_rulers_and_outline_box_have_ink_in_every_row() {
+        let v = caliper_vertical(1600, 1500, 20.0).unwrap();
+        assert_eq!((v.width, v.height), (1600, 1500));
+        for row in 0..v.height {
+            assert!(v.get(0, row) && v.get(1599, row), "vertical spines missing at row {row}");
+        }
+        // 10 mm tick = 6 mm = 120 px; 5 mm tick = 4 mm = 80 px; 1 mm tick = 2 mm = 40 px
+        assert!(v.get(119, 200) && !v.get(120, 200));
+        assert!(v.get(79, 100) && !v.get(80, 100));
+        assert!(v.get(39, 20) && !v.get(40, 20));
+        // Label "10" stamped right of 10 mm tick
+        assert!((130..220).any(|c| (175..225).any(|r| v.get(c, r))));
+
+        let h = caliper_horizontal(1600, 1500, 20.0).unwrap();
+        for row in 0..h.height {
+            assert!(h.get(0, row) && h.get(1599, row), "horizontal side bridges missing at row {row}");
+        }
+        assert!(h.get(200, 119) && !h.get(200, 120));
+        assert!(h.get(100, 79) && !h.get(100, 80));
+        assert!(h.get(20, 39) && !h.get(20, 40));
+
+        let b = outline_box(400, 300).unwrap();
+        for row in 0..b.height {
+            assert!(b.get(0, row) && b.get(399, row));
+        }
+        assert!(!b.get(1, 1) && !b.get(398, 298));
     }
 }

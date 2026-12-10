@@ -3,6 +3,7 @@
 pub const ACK: u8 = 0x09;
 pub const NACK: u8 = 0x08;
 pub const HEARTBEAT: [u8; 4] = [0xFF, 0xFF, 0xFF, 0xFE];
+pub const END_MARKER: [u8; 4] = [0xFF; 4];
 pub const CENTER_X_OFFSET: u16 = 67;
 pub const DATA_CHUNK: usize = 1900;
 const HEADER_OVERHEAD: u32 = 33;

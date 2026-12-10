@@ -8,10 +8,10 @@ const privateDisplay = {masked_fields:["ssid","password","qr-value","card-text",
 const publicDisplay = {masked_fields:[],card_content_visible:true,markings_visible:false};
 const field = (id, type = "text", value = "", extra = {}) => ({id,label:id,type,default:value,editable:true,revealable:true,masked:["text","multiline"].includes(type),options:[],...extra});
 const templates = [
-  {id:"wifi-login",name:"WiFi login",audio_recording_enabled:true,fields:[field("ssid"),field("password"),field("title","multiline"),field("include-note","checkbox",false,{masked:false}),field("note","multiline")],elements:[{id:"note",side:"front",kind:"text",enabled_by:"include-note",bindings:{"content.text":"note"}}],display:privateDisplay},
-  {id:"public-qr",name:"Public QR",audio_recording_enabled:false,fields:[field("public-value","text","",{masked:false})],elements:[],display:publicDisplay},
-  {id:"application-card",name:"Application card",audio_recording_enabled:false,fields:[field("locked","multiline","",{editable:false,revealable:false}),field("position","number",10,{masked:false})],elements:[],display:privateDisplay},
-  {id:"github-recovery",name:"GitHub recovery",audio_recording_enabled:false,fields:[field("recovery-payload","multiline","",{editable:true,revealable:true,masked:true,file_input:true}),field("login-url","text","https://github.com/login",{masked:true}),field("front-context-y","number",1.75,{masked:false}),field("back-context-y","number",1.75,{masked:false})],elements:[{id:"recovery-qr",side:"front",bindings:{"content.text":"recovery-payload"}},{id:"login-qr",side:"back",bindings:{"content.text":"login-url"}}],display:privateDisplay},
+  {id:"wifi-login",name:"WiFi login",fields:[field("ssid"),field("password"),field("title","multiline"),field("include-note","checkbox",false,{masked:false}),field("note","multiline")],elements:[{id:"note",side:"front",kind:"text",enabled_by:"include-note",bindings:{"content.text":"note"}}],display:privateDisplay},
+  {id:"public-qr",name:"Public QR",fields:[field("public-value","text","",{masked:false})],elements:[],display:publicDisplay},
+  {id:"application-card",name:"Application card",fields:[field("locked","multiline","",{editable:false,revealable:false}),field("position","number",10,{masked:false})],elements:[],display:privateDisplay},
+  {id:"github-recovery",name:"GitHub recovery",fields:[field("recovery-payload","multiline","",{editable:true,revealable:true,masked:true,file_input:true}),field("login-url","text","https://github.com/login",{masked:true}),field("front-context-y","number",1.75,{masked:false}),field("back-context-y","number",1.75,{masked:false})],elements:[{id:"recovery-qr",side:"front",bindings:{"content.text":"recovery-payload"}},{id:"login-qr",side:"back",bindings:{"content.text":"login-url"}}],display:privateDisplay},
 ];
 const machine = {model:"Simulator",reach_mm:[80,75],settings:[{key:"power",label:"Power",min:0,max:1000,default:50,note:"Synthetic setting"},{key:"depth",label:"Depth",min:0,max:10,default:1,note:"Synthetic setting"}]};
 const mode = {mode:"simulator",real:false,real_available:false};
@@ -48,20 +48,32 @@ async function open(backend) {
         (backend.requests ||= []).push(url);
         const body = options?.body ? (typeof options.body === "string" ? JSON.parse(options.body) : options.body) : null;
         let value;
+        if (String(url).endsWith("/delete")) {
+          (backend.deletes ||= []).push(url);
+          return {ok:true,json:async () => ({deleted:true})};
+        }
+        if (String(url).endsWith("/redact")) {
+          (backend.redacts ||= []).push({url,body});
+          backend.retentionRemoved = {audio:Boolean(body.audio),serial:Boolean(body.serial)};
+          return {ok:true,json:async () => ({event:"recording_redacted",...body})};
+        }
         switch (url) {
-          case "/api/config": value = {debug:true,hat_display:true,hat_audio_input:true,hat_audio_output:false}; break;
+          case "/api/config": value = {debug:true,hat_display:true,hat_audio_input:true,hat_audio_output:true}; break;
           case "/api/steps": value = {machine,defaults:{text:"",size_mm:20,x_mm:0,y_mm:0},steps:[
             {step:"frame",title:"Frame",controls:["x_mm","y_mm","size_mm"],settings:[],materials:false},
             {step:"qr",title:"QR",controls:["text","x_mm","y_mm","size_mm"],settings:["power","depth"],materials:true},
             {step:"talk",title:"Talk",controls:[],settings:[],materials:false},
             {step:"power_sweep",title:"Power sweep",controls:["x_mm","size_mm"],settings:["power","depth"],materials:true,fixed_y_mm:0,power_values:[1000,889,778,667,556,444,333,222,111,0]},
-            {step:"audio_power_sweep_low",title:"Audio compare: minimum power",controls:["x_mm"],settings:["power","depth"],materials:true,requires_real:true,requires_analyzer:true,requires_sync_marker:true,requires_recording_ack:true,fixed_y_mm:0,fixed_size_mm:19,power_values:[1]},
-            {step:"audio_power_sweep_full",title:"Audio compare: full power",controls:["x_mm"],settings:["power","depth"],materials:true,requires_real:true,requires_analyzer:true,requires_sync_marker:true,requires_recording_ack:true,fixed_y_mm:0,fixed_size_mm:19,power_values:[1000]}
+            {step:"audio_power_sweep_low",title:"Audio compare: minimum power",controls:["x_mm"],settings:["power","depth"],materials:true,requires_real:true,requires_analyzer:true,requires_recording:true,fixed_y_mm:0,fixed_size_mm:19,power_values:[1]},
+            {step:"audio_power_sweep_full",title:"Audio compare: full power",controls:["x_mm"],settings:["power","depth"],materials:true,requires_real:true,requires_analyzer:true,requires_recording:true,fixed_y_mm:0,fixed_size_mm:19,power_values:[1000]},
+            {step:"caliper_vertical",title:"Dial-in: vertical caliper ruler",controls:[],settings:["power","depth"],materials:true,fixed_x_mm:0,fixed_y_mm:0},
+            {step:"jig_outline",title:"Dial-in: jig burn-area outline",controls:[],settings:["power","depth"],materials:true,jigs:true}
           ]}; break;
+          case "/api/hat/recording": value = backend.hatRecording || {available:false,reason:"HAT_AUDIO_INPUT is disabled",max_seconds:3600,sync_cue:false}; break;
           case "/api/audio-analyses/availability": value = {available:backend.audioAnalyzerAvailable !== false}; break;
           case "/api/audio-analyses/analysis-9/retention": value = {attempt_id:"analysis-9",pinned:false,artifacts:["run-log.json"],bytes:10,raster_payload_included:false}; break;
           case "/api/audio-analyses/analysis-10/retention": value = {attempt_id:"analysis-10",pinned:false,artifacts:["run-log.json"],bytes:10,raster_payload_included:false}; break;
-          case "/api/audio-analyses/analysis-11/retention": value = {attempt_id:"analysis-11",pinned:false,artifacts:["run-log.json"],bytes:10,raster_payload_included:false}; break;
+          case "/api/audio-analyses/analysis-11/retention": value = {attempt_id:"analysis-11",pinned:false,artifacts:["run-log.json"],bytes:10,raster_payload_included:false,has_audio:!backend.retentionRemoved?.audio,has_serial:!backend.retentionRemoved?.serial,removed:backend.retentionRemoved}; break;
           case "/api/audio-analyses/comparison-10/retention": value = {attempt_id:"comparison-10",pinned:false,artifacts:["run-log.json"],bytes:10,raster_payload_included:false}; break;
           case "/api/audio-analyses/comparison-11/retention": value = {attempt_id:"comparison-11",pinned:false,artifacts:["run-log.json"],bytes:10,raster_payload_included:false}; break;
           case "/api/audio-analyses/analysis-9/report":
@@ -75,8 +87,8 @@ async function open(backend) {
             break;
           case "/api/run":
             backend.runs ||= []; backend.runs.push(body);
-            if (body?.sync_marker) backend.logEntries = [
-              {event:"sync_marker",attempt_id:body.attempt_id,recording_id:body.recording_id},
+            if (body?.sync_marker || body?.hat_recording) backend.logEntries = [
+              {event:"sync_marker",attempt_id:body.attempt_id,recording_id:body.recording_id ?? "304104"},
               {event:"ran",attempt:{id:body.attempt_id,mode:"real",step:backend.lastPlan?.step,review_id:backend.lastPlan?.review_id},outcome:{ok:true}},
             ];
             value = {running:true,attempt_id:body?.attempt_id || "attempt-sync",sync_marker:Boolean(body?.sync_marker),recording_id:body?.recording_id}; break;
@@ -102,6 +114,9 @@ async function open(backend) {
             {material:{id:"bamboo-ntag215-light",name:"Card",role:"piece",size_mm:[85.45,53.72],note:"Synthetic card note"},values:{power:1000,depth:10}},
             {material:{id:"backing-first",name:"Backing",role:"backing",size_mm:[80,75],note:"Backing test: 500/10 marked QR; line sweep suggests lower rows may not show."},values:{power:500,depth:10}},
           ]; break;
+          case "/api/jigs": value = [
+            {id:"J-A1",name:"NFC card insert J-A1 (VSR-K6)",mount:"VSR-K6",mount_revision:"2.6",note:"Provisional +3 mm Y offset",burn_area:{x_mm:0,y_mm:0,width_mm:80,height_mm:75},pocket_mm:[86.5,54.5],piece_offset_mm:[0,3],symmetric:true},
+          ]; break;
           case "/api/templates": value = templates; break;
           case "/api/log": value = backend.logEntries || []; break;
           case "/api/state":
@@ -121,8 +136,9 @@ async function open(backend) {
             const values = backend.review?.fields || Object.fromEntries(template.fields.map(field => [field.id,{value:field.default,provided:false}]));
             for (const [id,value] of Object.entries(body.fields)) values[id] = {value,provided:true};
             backend.lastChanges = body.fields;
-            const stages = template.id === "github-recovery" ? [{...stage("front"),side:"front"},{...stage("back"),side:"back"}] : [stage("guide"),stage("content")];
-            backend.review = {review_id:"review-" + (backend.revision = (backend.revision || 0) + 1),template,fields:values,job:{template:body.template,piece:body.piece,backing:body.backing,placement:body.placement,guide:body.guide,items:[],values:{}},layout,display:template.display,stages};
+            backend.lastForm = body;
+            const stages = template.id === "github-recovery" ? [{...stage("front"),side:"front"},{...stage("back"),side:"back"}] : (body.guide ? [stage("guide"),stage("content")] : [stage("content")]);
+            backend.review = {review_id:"review-" + (backend.revision = (backend.revision || 0) + 1),template,fields:values,job:{template:body.template,piece:body.piece,backing:body.backing,placement:body.placement,jig:body.jig || null,symmetric:body.symmetric,guide:body.guide,items:[],values:{}},layout:{...layout,burn_area:{x:0,y:0,w:80,h:75},symmetric:body.symmetric !== false},display:template.display,stages};
             backend.state.review_id = backend.review.review_id;
             value = backend.review; break;
           }
@@ -158,11 +174,13 @@ async function main() {
   window.refreshDeviceStatus({state:"usb-missing",usb_present:false,laser_detected:false,port_path:"/dev/ttyUSB0"});
   assert.equal(element("device-status").dataset.led,"red");
   assert.equal(element("device-status").dataset.blink,"false");
-  backend.state = {...backend.state,running:true,mode:{mode:"real",real:true,real_available:true}};
-  window.refreshDeviceStatus({state:"ready",usb_present:true,laser_detected:true,laser_version:[9,4,1],port_path:"/dev/ttyUSB0"});
+  const idleState = backend.state;
+  backend.state = {...idleState,running:true,mode:{mode:"real",real:true,real_available:true},device:{state:"ready",usb_present:true,laser_detected:true,laser_version:[9,4,1],port_path:"/dev/ttyUSB0"}};
+  await window.poll();
   assert.equal(element("device-status").dataset.led,"red");
   assert.equal(element("device-status").dataset.blink,"true");
-  backend.state = {...backend.state,running:false,mode};
+  backend.state = idleState;
+  await window.poll();
   assert.equal(element("fullscreen").getAttribute("aria-label"),"Enter full screen");
   let fullscreenEntries = 0, fullscreenExits = 0;
   Object.defineProperty(document,"fullscreenElement",{configurable:true,value:null});
@@ -203,6 +221,14 @@ async function main() {
   assert.equal(analysisReportDetails.hidden,false);
   analysisReportDetails.open=true; analysisReportDetails.dispatchEvent(new window.Event("toggle"));
   assert.equal(document.getElementById("analysis-report-frame").src,"http://localhost/api/audio-analyses/analysis-11/report");
+  await new Promise(resolve => setTimeout(resolve,0));
+  assert.equal(document.getElementById("analysis-delete-audio").hidden,false,"a stored recording can be deleted after analysis");
+  assert.equal(document.getElementById("analysis-delete-serial").hidden,false);
+  await window.redactSelectedAnalysis(true,false);
+  assert.deepEqual(backend.redacts.at(-1),{url:"/api/audio-analyses/analysis-11/redact",body:{audio:true,serial:false}});
+  assert.equal(document.getElementById("analysis-delete-audio").hidden,true);
+  assert.equal(document.getElementById("analysis-delete-serial").hidden,false);
+  assert(document.getElementById("analysis-retention-status").textContent.includes("audio deleted"));
   document.querySelectorAll("#analysis-runs button")[1].click();
   assert.equal(document.getElementById("analysis-report-link").href,"http://localhost/api/audio-analyses/analysis-10/report");
   assert.equal(document.getElementById("analysis-generate").hidden,true,"log-only reports are usable without an upload");
@@ -278,35 +304,75 @@ async function main() {
   assert(element("receive-trace").textContent.includes('"byte": "FF"'));
   backend.state = {attempt:null,running:false,outcome:null,progress:null,mode:{mode:"real",real:true,real_available:true}};
   await window.poll();
-  assert.equal(element("audio-sync-cue-control").hidden,false);
-  assert.equal(element("audio-sync-cue").checked,true);
+  assert.equal(element("recording-mode").hidden,false);
   element("step").value = "frame"; element("size_mm").value = 2;
   await window.plan();
-  assert.equal(element("audio-recording-ack").hidden,true,"machine tests without recording policy do not show the optional recording control");
+  assert.equal(window.recordingMode(),"none","ordinary tests default to no recording when the HAT is unavailable");
+  assert(element("recording-hat-note").textContent.includes("HAT_AUDIO_INPUT is disabled"));
+  assert.equal(element("recording-mode").querySelector('input[value="hat"]').disabled,true);
+  await window.run();
+  assert.equal(backend.runs.at(-1).attempt_id,backend.lastPlan.id,"start is bound to the displayed plan");
+  assert.equal(Boolean(backend.runs.at(-1).sync_marker),false,"no recording plays no cue");
+  assert.equal(backend.audioTones || 0,0);
+  await window.plan();
+  assert.equal(element("recording-warning").hidden,true,"no recording shows no warning");
+  window.selectRecordingMode("external");
+  assert.equal(element("recording-external-ack").hidden,false);
+  assert.equal(element("recording-warning").hidden,false);
+  assert.equal(element("recording-warning-external").hidden,false);
+  const runsBeforeExternal = backend.runs.length;
+  await window.run();
+  assert.equal(backend.runs.length,runsBeforeExternal,"external recording waits for confirmation");
+  element("audio-recording-started").checked = true;
   await window.run();
   assert.equal(backend.runs.at(-1).sync_marker,true);
-  assert.equal(backend.runs.at(-1).attempt_id,backend.lastPlan.id,"start is bound to the displayed plan");
   assert.equal(backend.runs.at(-1).recording_id,"304104");
   assert.equal(backend.runs.at(-1).cue_duration_ms,2000);
   assert.equal(backend.runs.at(-1).post_cue_lead_ms,700);
   assert.equal(backend.audioTones,15);
-  await window.plan();
-  element("audio-sync-cue").checked = false;
-  element("audio-recording-started").checked = true;
-  await window.run();
-  assert.equal(backend.runs.at(-1).sync_marker,true,"Recording confirmation forces a matching sync cue even when the optional cue control is off");
   assert.equal(window.sessionStorage.getItem("laser_audio_recording_attempt_id"),backend.runs.at(-1).attempt_id);
   backend.state = {attempt:{id:backend.runs.at(-1).attempt_id,step:"frame",goal:"Synthetic recorded card"},running:false,outcome:{ok:true,saw:"complete"},progress:null,mode:{mode:"real",real:true,real_available:true}};
   await window.poll();
-  assert.equal(element("audio-upload-panel").hidden,false,"A recorded card run can be uploaded after completion");
-  assert.equal(element("audio-phone-upload").hidden,false,"the iPhone upload QR is available after the marked card run");
+  assert.equal(element("audio-upload-panel").hidden,false,"An externally recorded run can be uploaded after completion");
+  assert.equal(element("audio-phone-upload").hidden,false,"the iPhone upload QR is available after the marked run");
   assert(element("audio-phone-upload-link").href.includes(`/audio-upload/${backend.runs.at(-1).attempt_id}`));
   assert(element("audio-phone-upload-qr").src.endsWith(`/api/audio-analyses/${backend.runs.at(-1).attempt_id}/upload-qr.svg`));
+  assert.equal(element("hat-recording-panel").hidden,true);
   backend.state = {attempt:null,running:false,outcome:null,progress:null,mode:{mode:"real",real:true,real_available:true}};
   await window.poll();
-  await window.plan(); element("audio-sync-cue").checked = false; element("audio-recording-started").checked = false; await window.run();
-  assert.equal(Boolean(backend.runs.at(-1).sync_marker),false);
-  assert.equal(backend.audioTones,30,"disabled cue does not play audio when recording is not confirmed");
+  backend.hatRecording = {available:true,reason:null,max_seconds:3600,sync_cue:true};
+  element("step").value = "talk";
+  await window.plan();
+  assert.equal(window.recordingMode(),"hat","HAT recording is preselected when available");
+  assert.equal(element("recording-warning").hidden,false,"recording shows the audio-recording warning");
+  assert.equal(element("recording-warning-external").hidden,true);
+  assert.equal(element("recording-external-ack").hidden,true);
+  assert.equal(element("recording-hat-note").textContent,"up to 60 min; calibration cue from the HAT speaker");
+  assert.equal(element("debug-capture").hidden,false);
+  assert.equal(element("raster-trace").disabled,false,"serial raster capture can be chosen for a planned run");
+  element("raster-trace").checked = true;
+  await window.run();
+  assert.equal(backend.runs.at(-1).raster_trace,true);
+  assert.equal(backend.runs.at(-1).hat_recording,true);
+  assert.equal(Boolean(backend.runs.at(-1).sync_marker),false,"HAT recording needs no browser cue");
+  assert.equal(backend.audioTones,15);
+  const hatAttempt = backend.runs.at(-1).attempt_id;
+  backend.state = {attempt:{id:hatAttempt,step:"talk",goal:"HAT run"},running:true,outcome:null,progress:50,mode:{mode:"real",real:true,real_available:true},hat_recording:{attempt_id:hatAttempt,state:"recording"}};
+  await window.poll();
+  assert.equal(element("hat-recording-running").hidden,false);
+  assert.equal(element("hat-recording-running-text").textContent,"Recording on the HAT microphone.");
+  await window.deleteRunRecording();
+  assert.deepEqual(backend.redacts.at(-1),{url:`/api/audio-analyses/${hatAttempt}/redact`,body:{audio:true,serial:false}},"the recording can be deleted before analysis");
+  backend.state = {...backend.state,running:false,outcome:{ok:true,saw:"complete"},progress:null,hat_recording:{attempt_id:hatAttempt,state:"analyzed",report_url:`/api/audio-analyses/${hatAttempt}/report`}};
+  await window.poll();
+  assert.equal(element("hat-recording-panel").hidden,false);
+  assert.equal(element("hat-recording-report").getAttribute("src"),`/api/audio-analyses/${hatAttempt}/report`);
+  assert.equal(element("hat-recording-delete").hidden,false,"the recording can be deleted after analysis");
+  assert.equal(element("audio-upload-panel").hidden,true,"a HAT-recorded run offers no phone upload");
+  backend.hatRecording = null;
+  backend.state = {attempt:null,running:false,outcome:null,progress:null,mode:{mode:"real",real:true,real_available:true}};
+  await window.poll();
+  assert.equal(element("hat-recording-panel").hidden,true);
   element("step").value = "audio_power_sweep_low";
   element("step").dispatchEvent(new window.Event("change", {bubbles:true}));
   await new Promise(resolve => setTimeout(resolve,220));
@@ -318,14 +384,14 @@ async function main() {
   assert.equal(backend.testPreviews.at(-1).params.size_mm,19);
   await window.plan();
   assert.equal(backend.plans.at(-1).params.size_mm,19);
-  assert.equal(element("audio-recording-ack").hidden,false);
+  assert.equal(window.recordingMode(),"external","a required recording falls back to the external recorder without the HAT");
   assert.equal(window.attemptRequires("requires_analyzer",{review_id:"synthetic-card"}),false,"card plans never inherit the selected audio test's requirements");
   const runsBeforeAudioTest = backend.runs.length;
   await window.run();
   assert.equal(backend.runs.length,runsBeforeAudioTest,"audio test waits for explicit recording confirmation");
   element("audio-recording-started").checked = true;
   await window.run();
-  assert.equal(backend.runs.at(-1).sync_marker,true,"audio test always plays its recording ID cue");
+  assert.equal(backend.runs.at(-1).sync_marker,true,"external recording plays its recording ID cue");
   assert.equal(backend.audioTones,30);
   backend.state = {attempt:{id:"1794304104-audio_power_sweep_low",step:"audio_power_sweep_low",goal:"Synthetic audio sweep"},running:false,outcome:{ok:true,saw:"completed"},progress:null,mode:{mode:"real",real:true,real_available:true}};
   await window.poll();
@@ -357,10 +423,22 @@ async function main() {
   await window.compareAnalysisRuns();
   assert.equal(element("analysis-comparison-body").querySelectorAll("tr").length,2);
   assert.equal(element("analysis-comparison-body").querySelectorAll(".analysis-bar").length,2);
-  assert.equal([...element("analysis-comparison-body").querySelectorAll("a")].length,1,"uploaded waveform report is linked for the matching run only");
+  assert.equal([...element("analysis-comparison-body").querySelectorAll("a")].length,2,"each selected run with an uploaded report is linked");
   assert.equal(element("analysis-compare-waveforms").hidden,false);
   window.compareAnalysisWaveforms();
   assert.equal(element("analysis-waveforms").querySelectorAll("iframe").length,2);
+  assert.equal(element("analysis-delete-selected").textContent,"Delete selected (2)");
+  window.toggleAnalysisSelectAll();
+  assert.equal([...compareBoxes].every(box => box.checked),true,"select all ticks every listed run");
+  assert.equal(element("analysis-select-all").textContent,"Clear selection");
+  assert.equal(element("analysis-compare").textContent,"Compare selected (10)");
+  window.toggleAnalysisSelectAll();
+  assert.equal([...compareBoxes].some(box => box.checked),false);
+  assert.equal(element("analysis-delete-selected").disabled,true);
+  compareBoxes[0].checked = true; compareBoxes[2].checked = true; compareBoxes[2].dispatchEvent(new window.Event("change"));
+  await window.deleteSelectedAnalyses();
+  assert.deepEqual(backend.deletes,["/api/audio-analyses/comparison-11/delete","/api/audio-analyses/comparison-9/delete"],"bulk delete removes only the selected runs");
+  assert(element("analysis-status").textContent.includes("Deleted stored data for 2 runs"));
   const observation = element("comment");
   assert.equal(observation.hidden,false,"inspection feedback is always visible");
   assert.equal(observation.hasAttribute("data-secret"),false,"operator feedback is not treated as a credential");
@@ -372,11 +450,11 @@ async function main() {
     assert(bandWait.includes("97% of this band only") && bandWait.includes("not the whole card") && bandWait.includes("90 seconds"));
     const bandStart = window.progressText({phase:"starting",percent:null,band:3,bands:5,row_start:700,row_end:810,previous_assumed:true});
     assert(bandStart.toLowerCase().includes("previous band was assumed complete"));
-    assert(window.bandTimingText([{band:2,bands:5,row_start:500,row_end:620,transfer_ms:12000,setup_ms:4900,wait_ms:90000,phase:"assumed_complete"}]).includes("transfer 12.0s, setup 4.9s, laser wait 90.0s; completion assumed"));
+    assert(window.bandTimingText([{band:2,bands:5,row_start:500,row_end:620,transfer_ms:12000,setup_ms:4900,wait_ms:90000,phase:"assumed_complete"}]).includes("transfer 12.0s, setup 4.9s, laser wait 1m 30.0s; completion assumed"));
   assert.equal(document.querySelector("footer").textContent.trim(), "Copyright (c) 2026 Sean Donnellan");
   assert.equal(document.querySelector('meta[name="author"]').content, "Sean Donnellan");
-  element("theme").value = "dark";
-  element("theme").dispatchEvent(new window.Event("change"));
+  element("dark-theme-switch").checked = true;
+  element("dark-theme-switch").dispatchEvent(new window.Event("change"));
   assert.equal(document.documentElement.dataset.theme, "dark");
   assert.equal(window.localStorage.getItem("laser_theme"), "dark");
   backend.media.matches = false; backend.themeChange();
@@ -434,8 +512,8 @@ async function main() {
   assert.equal(document.documentElement.dataset.previewPolarity, "dark", "dark theme does not invert burn marks");
   const originalPng = outputContent.getAttribute("src");
   const originalSvg = content.getAttribute("href");
-  element("preview-polarity").value = "light";
-  element("preview-polarity").dispatchEvent(new window.Event("change"));
+  element("preview-polarity-switch").checked = true;
+  element("preview-polarity-switch").dispatchEvent(new window.Event("change"));
   assert.equal(document.documentElement.dataset.previewPolarity, "light");
   assert.equal(outputContent.getAttribute("src"), originalPng, "polarity does not change raster pixels");
   assert.equal(content.getAttribute("href"), originalSvg);
@@ -499,20 +577,21 @@ async function main() {
   const savedThemePage = await open(backend);
   assert.equal(savedThemePage.window.document.documentElement.dataset.theme, "dark");
   assert.equal(savedThemePage.window.document.documentElement.dataset.previewPolarity, "dark", "saved dark theme still defaults to dark burn marks");
-  assert.equal(savedThemePage.window.document.getElementById("theme").value, "dark");
+  assert.equal(savedThemePage.window.document.getElementById("dark-theme-switch").checked, true);
   savedThemePage.window.close();
   const liveMode = {mode:"simulator",real:false,real_available:true};
   backend.state = {attempt:{id:"stale-live-attempt",review_id:"mode-review",job:{items:[]},goal:"Old attempt"},running:false,outcome:null,progress:null,mode:liveMode};
   backend.activeStage = "guide";
   backend.review = {review_id:"mode-review",template:templates[2],fields:{locked:{provided:false,value:null},position:{provided:true,value:10}},job:{template:"application-card",piece:"bamboo-ntag215-light",backing:"backing-first",placement:"left",guide:false,items:[],values:{}},layout,display:privateDisplay,stages:[stage("content")]};
   const modePage = await open(backend); const modeDoc = modePage.window.document;
-  assert.equal(modeDoc.getElementById("mode").disabled,true,"active review freezes mode");
+  const modeSwitch = modeDoc.getElementById("real-laser-switch");
   backend.state.attempt = null;
   await modePage.window.poll();
-  assert.equal(modeDoc.getElementById("mode").disabled,false,"idle API state clears stale browser freeze");
-  modeDoc.getElementById("mode").value = "real";
-  modeDoc.getElementById("mode").dispatchEvent(new modePage.window.Event("change"));
-  for (let turn=0;turn<20 && modeDoc.getElementById("mode").disabled;turn++) await new Promise(resolve=>setTimeout(resolve,5));
+  assert.equal(modeSwitch.disabled,false,"idle API state clears stale browser freeze");
+  modeDoc.getElementById("real-laser-dialog").showModal = function () { this.returnValue = "enable"; this.dispatchEvent(new modePage.window.Event("close")); };
+  modeSwitch.checked = true;
+  modeSwitch.dispatchEvent(new modePage.window.Event("change"));
+  for (let turn=0;turn<20 && backend.state.mode.real !== true;turn++) await new Promise(resolve=>setTimeout(resolve,5));
   assert.equal(backend.state.mode.real,true,"user mode switch reaches the API after idle clears");
   modePage.window.close();
   const reuseBackend = {state:{attempt:null,running:false,outcome:null,progress:null,mode,review_id:"reuse-review"}};
@@ -579,16 +658,18 @@ async function main() {
   const clearBackend = {state:{attempt:null,running:false,outcome:null,progress:null,mode:{mode:"real",real:true,real_available:true},review_id:"clear-review"}};
   clearBackend.review = {review_id:"clear-review",template:templates[0],fields:{ssid:{provided:true,value:"Synthetic network"},password:{provided:true,value:"synthetic password"},title:{provided:false,value:""}},job:{template:"wifi-login",piece:"bamboo-ntag215-light",backing:"backing-first",placement:"left",guide:true,items:[],values:{}},layout,display:privateDisplay,stages:[stage("guide"),stage("content")]};
   const clearPage = await open(clearBackend); const clearDoc = clearPage.window.document;
-  assert.equal(clearDoc.getElementById("clear-pi").textContent,"Clear session");
+  assert.equal(clearDoc.getElementById("clear-pi").textContent,"Clear idle session");
   assert.equal(clearDoc.getElementById("field-password").value,"synthetic password");
-  assert.equal(clearDoc.getElementById("audio-recording-ack").hidden,false,"Wi-Fi recording opt-in is visible before clicking Burn card");
-  clearDoc.getElementById("audio-recording-started").checked = true;
   const runsBeforeCardPlan = (clearBackend.runs || []).length;
   await clearPage.window.startStage("content");
-  assert.equal(clearDoc.getElementById("audio-recording-ack").hidden,false,"Wi-Fi template opt-in exposes recording confirmation before a Real card run");
-  assert.equal(clearDoc.getElementById("audio-recording-started").checked,true,"pre-run recording confirmation survives card planning");
+  assert.equal(clearPage.window.recordingMode(),"none","card stages default to no recording without the HAT");
+  assert.equal(clearDoc.getElementById("recording-mode").hidden,false,"card stages offer the recording choice in Real mode");
   assert.equal((clearBackend.runs || []).length,runsBeforeCardPlan,"planning a card stage waits for explicit Start");
   assert.equal(clearDoc.getElementById("start-attempt").textContent,"Start content");
+  clearBackend.hatRecording = {available:true,reason:null,max_seconds:3600,sync_cue:false};
+  await clearPage.window.startStage("guide");
+  assert.equal(clearDoc.querySelector('input[name="recording-mode"][value="hat"]').disabled,false,"card stages check HAT availability");
+  assert.equal(clearPage.window.recordingMode(),"hat","card stages preselect the HAT when available");
   await clearPage.window.clearPi();
   assert.equal(clearBackend.clearCalls,1);
   assert.equal(clearBackend.review,null);
@@ -597,7 +678,7 @@ async function main() {
   assert(clearDoc.getElementById("status").textContent.includes("run history retained"));
   clearPage.window.close();
 
-  const guideBackend = {state:{attempt:{id:"guide-inspection",review_id:"guide-review",stage_name:"guide",stage:0,goal:"Synthetic guide"},running:false,outcome:{ok:true,saw:"assumed complete"},progress:null,mode,review_id:"guide-review",accepted_stages:[]}};
+  const guideBackend = {state:{attempt:{id:"1794304200-guide",review_id:"guide-review",stage_name:"guide",stage:0,goal:"Synthetic guide"},running:false,outcome:{ok:true,saw:"assumed complete"},progress:null,mode,review_id:"guide-review",accepted_stages:[]}};
   guideBackend.review = {review_id:"guide-review",template:templates[0],fields:{ssid:{provided:true,value:"Synthetic"},password:{provided:false,value:""},title:{provided:false,value:""}},job:{template:"wifi-login",piece:"bamboo-ntag215-light",backing:"backing-first",placement:"left",guide:true,items:[],values:{}},layout,display:privateDisplay,stages:[stage("guide"),stage("content")],accepted_stages:[]};
   const inspectionPage = await open(guideBackend), inspectionDoc = inspectionPage.window.document;
   assert.equal(inspectionDoc.getElementById("judge").classList.contains("hidden"),false,"guide inspection is an explicit step");
@@ -636,6 +717,8 @@ async function main() {
   stopBackend.state.mode = {mode:"real",real:true,real_available:true};
   await stopPage.window.poll();
   await stopPage.window.plan();
+  stopPage.window.selectRecordingMode("external");
+  stopPage.window.document.getElementById("audio-recording-started").checked = true;
   let releaseCue;
   const AudioContext = stopPage.window.AudioContext;
   stopPage.window.AudioContext = class extends AudioContext { resume() { return new Promise(resolve => { releaseCue = resolve; }); } };
@@ -646,7 +729,30 @@ async function main() {
   releaseCue(); await cueStart;
   assert.equal((stopBackend.runs || []).length,0,"STOP during the audio cue prevents the subsequent test start");
   stopPage.window.close();
-  console.log("UI checks passed: VSR logo, Light/Dark/System, saved preference, private fields, preview layers and refresh recovery.");
+
+  const jigBackend = {state:{attempt:null,running:false,outcome:null,progress:null,mode}};
+  const jigPage = await open(jigBackend);
+  const jigDoc = jigPage.window.document;
+  jigDoc.getElementById("template").value = "wifi-login";
+  jigDoc.getElementById("template").dispatchEvent(new jigPage.window.Event("change", {bubbles:true}));
+  await new Promise(setImmediate);
+  jigDoc.getElementById("placement").value = "jig:J-A1";
+  jigDoc.getElementById("placement").dispatchEvent(new jigPage.window.Event("change", {bubbles:true}));
+  assert.equal(jigDoc.getElementById("include-guide").checked, false, "selecting a jig disables guide markings by default");
+  assert.equal(jigDoc.getElementById("jig-note").hidden, false, "selecting a jig reveals its burn area note");
+  jigDoc.getElementById("symmetric-etch").checked = false;
+  await jigPage.window.prepareCard();
+  assert.equal(jigBackend.lastForm.jig, "J-A1");
+  assert.equal(jigBackend.lastForm.symmetric, false);
+  assert.equal(jigBackend.lastForm.guide, false);
+  assert(jigDoc.getElementById("placement-label").textContent.includes("Jig J-A1 seated"), "jig placement label names active jig");
+  jigDoc.getElementById("step").value = "jig_outline";
+  await jigPage.window.updateTestPreview();
+  assert.equal(jigDoc.getElementById("test-jig-control").hidden, false, "jig_outline shows jig selector");
+  assert.equal(jigBackend.testPreviews.at(-1).jig, "J-A1");
+  jigPage.window.close();
+
+  console.log("UI checks passed: VSR logo, Light/Dark/System, saved preference, private fields, preview layers, jig mode and refresh recovery.");
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });

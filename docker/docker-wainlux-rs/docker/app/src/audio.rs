@@ -50,7 +50,7 @@ fn parse_analyzer_json(response: ureq::Response, err: &'static str) -> Result<Va
     serde_json::from_str(&body).map_err(|_| (502, err))
 }
 
-fn analysis_lock(app: &App, attempt_id: &str) -> Arc<Mutex<()>> {
+pub(crate) fn analysis_lock(app: &App, attempt_id: &str) -> Arc<Mutex<()>> {
     let mut locks = app.analysis_locks.lock().unwrap_or_else(|error| error.into_inner());
     locks.entry(attempt_id.to_owned()).or_insert_with(|| Arc::new(Mutex::new(()))).clone()
 }
@@ -177,20 +177,62 @@ pub(crate) fn delete_analysis_artifacts(app: &App, attempt_id: &str) -> Result<V
     if !valid_attempt_id(attempt_id) {
         return Err((400, "invalid attempt ID"));
     }
+    let hat_discarded = crate::hat_recording::discard(app, attempt_id)?;
     let attempt_lock = analysis_lock(app, attempt_id);
     let _guard = attempt_lock.lock().unwrap_or_else(|error| error.into_inner());
-    let (base, token) = analyzer_base(app)?;
-    let response = analyzer_agent(2, 5)
-        .post(&format!("{base}/api/delete/{attempt_id}"))
-        .set("Authorization", &format!("Bearer {token}"))
-        .send_string("")
-        .map_err(|error| match error {
-            ureq::Error::Status(409, _) => (409, "attempt analysis is in progress"),
-            _ => (502, "analyzer deletion request failed"),
-        })?;
-    let value = parse_analyzer_json(response, "invalid deletion response")?;
-    log(app, json!({"event": "artifact_deleted", "attempt_id": attempt_id, "at": now()}));
-    Ok(value)
+    let analyzer = match analyzer_base(app) {
+        Ok((base, token)) => match analyzer_agent(2, 5)
+            .post(&format!("{base}/api/delete/{attempt_id}"))
+            .set("Authorization", &format!("Bearer {token}"))
+            .send_string("")
+        {
+            Ok(response) => parse_analyzer_json(response, "invalid deletion response")?,
+            Err(ureq::Error::Status(404, _)) => Value::Null,
+            Err(ureq::Error::Status(409, _)) => return Err((409, "attempt analysis is in progress")),
+            Err(_) => return Err((502, "analyzer deletion request failed")),
+        },
+        Err(_) => Value::Null,
+    };
+    let pi_trace_deleted = std::fs::remove_file(format!("{}/{}/trace.jsonl", app.jobs_dir, attempt_id)).is_ok();
+    let result = json!({"event": "artifact_deleted", "attempt_id": attempt_id, "deleted": true, "analyzer": analyzer, "hat_discarded": hat_discarded, "pi_trace_deleted": pi_trace_deleted, "at": now()});
+    log(app, result.clone());
+    Ok(result)
+}
+
+/// Removes the recording and/or the serial trace for an attempt, before or after analysis.
+/// Audio: stops or discards the HAT recording on the Pi. Serial: deletes the Pi job trace.
+/// Both are then removed from the analyzer when it holds the attempt.
+pub(crate) fn redact_recording(app: &App, attempt_id: &str, body: &str) -> Result<Value, (u16, &'static str)> {
+    if !valid_attempt_id(attempt_id) {
+        return Err((400, "invalid attempt ID"));
+    }
+    let request: Value = serde_json::from_str(body).map_err(|_| (400, "invalid redact request"))?;
+    let (Some(audio), Some(serial)) = (request["audio"].as_bool(), request["serial"].as_bool()) else {
+        return Err((400, "audio and serial must be boolean"));
+    };
+    if !audio && !serial || request.as_object().is_some_and(|fields| fields.len() != 2) {
+        return Err((400, "send audio and serial, at least one true"));
+    }
+    let hat_discarded = if audio { crate::hat_recording::discard(app, attempt_id)? } else { false };
+    let trace_deleted = serial && std::fs::remove_file(format!("{}/{}/trace.jsonl", app.jobs_dir, attempt_id)).is_ok();
+    let attempt_lock = analysis_lock(app, attempt_id);
+    let _guard = attempt_lock.lock().unwrap_or_else(|error| error.into_inner());
+    let analyzer = match analyzer_base(app) {
+        Ok((base, token)) => match analyzer_agent(2, 120)
+            .post(&format!("{base}/api/redact/{attempt_id}"))
+            .set("Authorization", &format!("Bearer {token}"))
+            .send_string(&json!({"audio":audio,"serial":serial}).to_string())
+        {
+            Ok(response) => parse_analyzer_json(response, "invalid redact response")?["removed"].clone(),
+            Err(ureq::Error::Status(404, _)) => Value::Null,
+            Err(ureq::Error::Status(409, _)) => return Err((409, "attempt analysis is in progress; try again when it finishes")),
+            Err(_) => return Err((502, "analyzer redact request failed")),
+        },
+        Err(_) => Value::Null,
+    };
+    let result = json!({"event":"recording_redacted","attempt_id":attempt_id,"audio":audio,"serial":serial,"hat_discarded":hat_discarded,"pi_trace_deleted":trace_deleted,"analyzer":analyzer,"at":now()});
+    log(app, result.clone());
+    Ok(result)
 }
 
 fn audio_upload_events(app: &App, attempt_id: &str) -> Option<(String, Value)> {
@@ -262,14 +304,55 @@ pub(crate) fn audio_upload_qr(app: &App, req: Request, attempt_id: String) {
     let _ = req.respond(Response::from_string(raster_svg(&raster)).with_header(content_type).with_header(cache));
 }
 
-fn append_multipart_field(body: &mut Vec<u8>, boundary: &str, name: &str, content_type: &str, filename: Option<&str>, value: &[u8]) {
-    body.extend_from_slice(format!("--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\"").as_bytes());
+fn multipart_field_head(boundary: &str, name: &str, content_type: &str, filename: Option<&str>) -> Vec<u8> {
+    let mut head = format!("--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\"");
     if let Some(filename) = filename {
-        body.extend_from_slice(format!("; filename=\"{filename}\"").as_bytes());
+        head.push_str(&format!("; filename=\"{filename}\""));
     }
-    body.extend_from_slice(format!("\r\nContent-Type: {content_type}\r\n\r\n").as_bytes());
+    head.push_str(&format!("\r\nContent-Type: {content_type}\r\n\r\n"));
+    head.into_bytes()
+}
+
+fn append_multipart_field(body: &mut Vec<u8>, boundary: &str, name: &str, content_type: &str, filename: Option<&str>, value: &[u8]) {
+    body.extend_from_slice(&multipart_field_head(boundary, name, content_type, filename));
     body.extend_from_slice(value);
     body.extend_from_slice(b"\r\n");
+}
+
+/// Streams a recording and its matching run-log events to the analyzer without buffering the audio.
+/// Returns the report URL and the analyzer timing header extended with `analyzer_http_ms`.
+pub(crate) fn forward_recording(app: &App, attempt_id: &str, audio: impl Read, audio_len: u64, suffix: &str, audio_type: &str) -> Result<(String, Value), (u16, String)> {
+    let (Some(analyzer_url), Some(analyzer_token)) = (app.audio_analyzer_url.as_deref(), app.audio_analyzer_token.as_deref()) else {
+        return Err((503, "audio analyzer is not configured on the Pi".into()));
+    };
+    let Some((expected_id, run_log)) = audio_upload_events(app, attempt_id) else {
+        return Err((409, "upload requires a completed Real attempt with a matching sync marker".into()));
+    };
+    let boundary = format!("wainlux-{}", now_ms());
+    let head = multipart_field_head(&boundary, "audio", audio_type, Some(&format!("recording.{suffix}")));
+    let mut tail = b"\r\n".to_vec();
+    append_multipart_field(&mut tail, &boundary, "attempt_id", "text/plain; charset=utf-8", None, attempt_id.as_bytes());
+    append_multipart_field(&mut tail, &boundary, "expected_id", "text/plain; charset=utf-8", None, expected_id.as_bytes());
+    append_multipart_field(&mut tail, &boundary, "run_log", "application/json", None, run_log.to_string().as_bytes());
+    tail.extend_from_slice(format!("--{boundary}--\r\n").as_bytes());
+    let length = head.len() as u64 + audio_len + tail.len() as u64;
+    let body = std::io::Cursor::new(head).chain(audio.take(audio_len)).chain(std::io::Cursor::new(tail));
+    let analyzer_started = Instant::now();
+    let response = analyzer_agent(5, 930)
+        .post(analyzer_url)
+        .set("Content-Type", &format!("multipart/form-data; boundary={boundary}"))
+        .set("Content-Length", &length.to_string())
+        .set("Authorization", &format!("Bearer {analyzer_token}"))
+        .send(body);
+    let response = match response {
+        Ok(response) => response,
+        Err(ureq::Error::Status(status, _)) => return Err((502, format!("audio analyzer returned HTTP {status}"))),
+        Err(_) => return Err((502, "audio analyzer request failed".into())),
+    };
+    let mut timing: Value = response.header("X-Audio-Timing").and_then(|value| serde_json::from_str(value).ok()).unwrap_or_else(|| json!({}));
+    read_html_report(response).map_err(|(status, error)| (status, error.to_string()))?;
+    timing["analyzer_http_ms"] = json!(analyzer_started.elapsed().as_millis() as u64);
+    Ok((format!("/api/audio-analyses/{attempt_id}/report"), timing))
 }
 
 pub(crate) fn upload_audio(app: &Arc<App>, mut req: Request) {
@@ -301,61 +384,28 @@ pub(crate) fn upload_audio(app: &Arc<App>, mut req: Request) {
         return;
     }
     let pi_receive_ms = pi_receive_started.elapsed().as_millis() as u64;
-    let (Some(analyzer_url), Some(analyzer_token)) = (app.audio_analyzer_url.as_deref(), app.audio_analyzer_token.as_deref()) else {
+    if app.audio_analyzer_url.is_none() || app.audio_analyzer_token.is_none() {
         respond_json(req, 503, json!({"error": "audio analyzer is not configured on the Pi"}));
         return;
-    };
-    let pi_prepare_started = Instant::now();
-    let (expected_id, run_log) = {
-        let state = app.state.lock().unwrap();
-        if state.workflow.running() {
-            respond_json(req, 409, json!({"error": "wait for the run to finish before uploading"}));
-            return;
-        }
-        let Some(events) = audio_upload_events(app, &attempt_id) else {
-            respond_json(req, 409, json!({"error": "upload requires a completed Real attempt with a matching sync marker"}));
-            return;
-        };
-        events
-    };
-    let boundary = format!("wainlux-{}", now_ms());
-    let mut body = Vec::with_capacity(audio.len() + 8192);
-    append_multipart_field(&mut body, &boundary, "audio", audio_type, Some(&format!("recording.{suffix}")), &audio);
-    append_multipart_field(&mut body, &boundary, "attempt_id", "text/plain; charset=utf-8", None, attempt_id.as_bytes());
-    append_multipart_field(&mut body, &boundary, "expected_id", "text/plain; charset=utf-8", None, expected_id.as_bytes());
-    let run_log = run_log.to_string();
-    append_multipart_field(&mut body, &boundary, "run_log", "application/json", None, run_log.as_bytes());
-    body.extend_from_slice(format!("--{boundary}--\r\n").as_bytes());
-    let pi_prepare_ms = pi_prepare_started.elapsed().as_millis() as u64;
-    let analyzer_started = Instant::now();
-    let response = analyzer_agent(5, 930)
-        .post(analyzer_url)
-        .set("Content-Type", &format!("multipart/form-data; boundary={boundary}"))
-        .set("Authorization", &format!("Bearer {analyzer_token}"))
-        .send_bytes(&body);
-    let response = match response {
-        Ok(response) => response,
-        Err(ureq::Error::Status(_, response)) => {
-            let status = response.status();
-            respond_json(req, 502, json!({"error": format!("audio analyzer returned HTTP {status}")}));
-            return;
-        }
-        Err(_) => {
-            respond_json(req, 502, json!({"error": "audio analyzer request failed"}));
-            return;
-        }
-    };
-    let mut analyzer_timing: Value = response.header("X-Audio-Timing").and_then(|value| serde_json::from_str(value).ok()).unwrap_or_else(|| json!({}));
-    if let Err((status, error)) = read_html_report(response) {
-        respond_json(req, status, json!({"error": error}));
+    }
+    if app.state.lock().unwrap().workflow.running() {
+        respond_json(req, 409, json!({"error": "wait for the run to finish before uploading"}));
         return;
     }
+    let pi_prepare_started = Instant::now();
+    let audio_len = audio.len() as u64;
+    let (report_url, mut analyzer_timing) = match forward_recording(app, &attempt_id, std::io::Cursor::new(audio), audio_len, suffix, audio_type) {
+        Ok(result) => result,
+        Err((status, error)) => {
+            respond_json(req, status, json!({"error": error}));
+            return;
+        }
+    };
+    let analyzer_http_ms = analyzer_timing["analyzer_http_ms"].as_u64().unwrap_or(0);
     analyzer_timing["pi_receive_ms"] = json!(pi_receive_ms);
-    analyzer_timing["pi_prepare_ms"] = json!(pi_prepare_ms);
-    analyzer_timing["analyzer_http_ms"] = json!(analyzer_started.elapsed().as_millis() as u64);
+    analyzer_timing["pi_prepare_ms"] = json!((pi_prepare_started.elapsed().as_millis() as u64).saturating_sub(analyzer_http_ms));
     analyzer_timing["pi_total_ms"] = json!(pi_total_started.elapsed().as_millis() as u64);
-    let report_url = format!("/api/audio-analyses/{attempt_id}/report");
-    log(app, json!({"event": "audio_analysis", "attempt_id": attempt_id, "report_url": report_url, "has_audio": true, "timing": analyzer_timing.clone(), "at": now()}));
+    log(app, json!({"event": "audio_analysis", "attempt_id": attempt_id, "report_url": report_url, "has_audio": true, "source": "upload", "timing": analyzer_timing.clone(), "at": now()}));
     respond_json(req, 200, json!({"report_url": report_url, "timing": analyzer_timing}));
 }
 

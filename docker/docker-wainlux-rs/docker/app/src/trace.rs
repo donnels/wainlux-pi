@@ -269,7 +269,9 @@ pub(crate) fn job_toc(app: &App, limit: usize) -> Vec<Value> {
 }
 
 fn completion_kind(saw: &str) -> &'static str {
-    if saw.contains("assumed complete") || saw.contains("assumed completion") {
+    if saw.contains("end marker received") {
+        "end_marker"
+    } else if saw.contains("assumed complete") || saw.contains("assumed completion") {
         "silence_assumed"
     } else if saw.contains("reported complete") {
         "reported_complete"

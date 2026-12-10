@@ -5,7 +5,7 @@
 
 == Build and Test
 
-Run from the repository root with Rust/Cargo installed, or use `./scripts/build_laser.sh` for containerized tests and the service image build.
+Run from the repository root with Rust/Cargo installed, or use `./scripts/LASER_build.sh` for containerized tests and the service image build.
 
 .Build and test the CLI
 [source,shell]
@@ -47,7 +47,7 @@ Input JSON is the service's `POST /api/jobs/review` request, not another client-
 Network submission uses the explicit URL and the service's trusted-LAN boundary; HTTP is not encrypted. Redirects are not followed. Errors withhold server response bodies and never print file payloads. If a request times out, check the UI before resubmitting: the server may already have accepted it.
 
 ifdef::single-page[]
-NFC writing/read-back, recovery and custody: <<nfc-cards>>. API: <<api-contract>>. The same <<project-license>> covers the CLI and main project.
+NFC writing/read-back, recovery and custody: link:{book-manual}#nfc-cards[NFC Cards and Recovery Backups]. API: <<api-contract>>. The same link:{book-reference}#project-license[project license] covers the CLI and main project.
 endif::single-page[]
 ifndef::single-page[]
 NFC writing/read-back and custody: link:../documentation/nfc-cards.adoc[NFC Cards]. API: link:../docker/docker-wainlux-rs/docker/app/api.adoc[service contract]. License: link:../LICENSE[the one root project license].

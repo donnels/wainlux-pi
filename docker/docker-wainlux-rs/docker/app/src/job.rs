@@ -1,6 +1,7 @@
 //! A job: a piece, an optional guide on the backing, items on the piece.
 //! Pure: request and material list in, stages out. Each stage gets its own goal and verdict.
 
+use crate::jigs::Jig;
 use crate::materials::{Material, Role};
 use compose::place::{Placement, GUIDE_GAP, GUIDE_T, LEFT_MARGIN};
 use laser::{Info, Machine, Progress, Raster, Rect, Values};
@@ -81,6 +82,10 @@ pub struct JobReq {
     pub backing: Option<String>,
     #[serde(default)]
     pub placement: Where,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub jig: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub symmetric: Option<bool>,
     #[serde(default = "yes")]
     pub guide: bool,
     pub items: Vec<Item>,
@@ -125,24 +130,32 @@ fn find<'a>(list: &'a [Material], id: &str, role: Role) -> Result<&'a Material, 
     Ok(m)
 }
 
-pub fn placement(job: &JobReq, list: &[Material], info: &Info) -> Result<Placement, String> {
+pub fn placement(job: &JobReq, list: &[Material], jigs: &[Jig], info: &Info) -> Result<Placement, String> {
     let piece = find(list, &job.piece, Role::Piece)?;
     let (width, height) = (piece.size_mm.0 as f32, piece.size_mm.1 as f32);
-    Ok(match job.placement {
+    if let Some(jig_id) = job.jig.as_deref() {
+        let jig = jigs.iter().find(|j| j.id == jig_id).ok_or_else(|| format!("unknown jig '{jig_id}'"))?;
+        return jig.placement(info, (width, height), job.symmetric);
+    }
+    let mut place = match job.placement {
         Where::Left => Placement::left(info.reach_mm, width, height, LEFT_MARGIN),
         Where::Centred => Placement::centred(info.reach_mm, width, height),
-    })
+    };
+    if let Some(symmetric) = job.symmetric {
+        place.symmetric = symmetric;
+    }
+    Ok(place)
 }
 
-pub fn stages(job: &JobReq, list: &[Material], i: &Info) -> Result<Vec<Stage>, String> {
-    if !job.items.iter().any(|item| item.side == Side::Back) { return side_stages(job, list, i); }
+pub fn stages(job: &JobReq, list: &[Material], jigs: &[Jig], i: &Info) -> Result<Vec<Stage>, String> {
+    if !job.items.iter().any(|item| item.side == Side::Back) { return side_stages(job, list, jigs, i); }
     let mut stages = Vec::new();
     for side in [Side::Front, Side::Back] {
         let mut surface = job.clone();
         surface.items.retain(|item| item.side == side);
         surface.guide = side == Side::Front && job.guide;
         if surface.items.is_empty() && !surface.guide { continue; }
-        for mut stage in side_stages(&surface, list, i)? {
+        for mut stage in side_stages(&surface, list, jigs, i)? {
             if stage.name != "guide" {
                 stage.name = side.name().into(); stage.side = Some(side);
                 stage.goal = format!("{} side: {}", side.name(), stage.goal);
@@ -153,12 +166,12 @@ pub fn stages(job: &JobReq, list: &[Material], i: &Info) -> Result<Vec<Stage>, S
     Ok(stages)
 }
 
-fn side_stages(job: &JobReq, list: &[Material], i: &Info) -> Result<Vec<Stage>, String> {
+fn side_stages(job: &JobReq, list: &[Material], jigs: &[Jig], i: &Info) -> Result<Vec<Stage>, String> {
     if job.items.is_empty() && !job.guide {
         return Err("a job needs an item or a guide".into());
     }
     let piece = find(list, &job.piece, Role::Piece)?;
-    let place = placement(job, list, i)?;
+    let place = placement(job, list, jigs, i)?;
     let etch = place.etch_area().ok_or("the piece is outside the reach")?;
     let mut values = piece.values(i)?;
     values.extend(job.values.clone());
@@ -228,11 +241,12 @@ fn side_stages(job: &JobReq, list: &[Material], i: &Info) -> Result<Vec<Stage>, 
         }.map_err(|error| format!("item {n}: {error}"))?;
         let pad_x = (width - i.mm(raster.width)) / 2.0;
         let pad_y = (height - i.mm(raster.height)) / 2.0;
+        let jig_note = job.jig.as_deref().map(|id| format!(" in jig {id}")).unwrap_or_default();
         out.push(Stage {
             side: Some(Side::Front),
             name: format!("item {n}"),
             goal: format!(
-                "Burns a {:.1} mm {what} on {}, top-left at ({x:.1}, {y:.1}) mm on the card. {}. {proof}",
+                "Burns a {:.1} mm {what} on {}{jig_note}, top-left at ({x:.1}, {y:.1}) mm on the card. {}. {proof}",
                 i.mm(raster.width),
                 piece.name,
                 i.describe(&values)
@@ -289,13 +303,13 @@ mod tests {
     #[test]
     fn wifi_card_is_guide_then_qr_inside_the_etch_area() {
         let i = k6::info();
-        let s = stages(&wifi_job(), &list(), &i).unwrap();
+        let s = stages(&wifi_job(), &list(), &[], &i).unwrap();
         assert_eq!(s.iter().map(|s| s.name.as_str()).collect::<Vec<_>>(), ["guide", "item 0"]);
         assert_eq!(s[0].burns.len(), 1, "U guide is one raster");
         assert_eq!((s[0].values["power"], s[1].values["power"]), (500, 1000), "backing vs card settings");
         let b = &s[1].burns[0];
         let (w, h) = (i.mm(b.raster.width), i.mm(b.raster.height));
-        let etch = placement(&wifi_job(), &list(), &i).unwrap().etch_area().unwrap();
+        let etch = placement(&wifi_job(), &list(), &[], &i).unwrap().etch_area().unwrap();
         assert!(b.x_mm >= etch.x && b.y_mm >= etch.y);
         assert!(b.x_mm + w <= etch.x + etch.w + 0.001 && b.y_mm + h <= etch.y + etch.h + 0.001);
         assert!(!s[1].goal.contains("s3cret"));
@@ -307,15 +321,15 @@ mod tests {
         let mut j = wifi_job();
         j.guide = false;
         j.backing = None;
-        assert_eq!(stages(&j, &list(), &i).unwrap().len(), 1);
+        assert_eq!(stages(&j, &list(), &[], &i).unwrap().len(), 1);
         let mut j = wifi_job();
         j.placement = Where::Centred;
-        assert_eq!(stages(&j, &list(), &i).unwrap()[0].burns.len(), 1, "top and bottom in one raster");
+        assert_eq!(stages(&j, &list(), &[], &i).unwrap()[0].burns.len(), 1, "top and bottom in one raster");
     }
 
     #[test]
     fn left_guide_is_a_connected_u_in_one_k6_band() {
-        let stages = stages(&wifi_job(), &list(), &k6::info()).unwrap();
+        let stages = stages(&wifi_job(), &list(), &[], &k6::info()).unwrap();
         assert!(stages[0].goal.contains("connected U guide"));
         let raster = &stages[0].burns[0].raster;
         assert!((0..raster.width).all(|column| raster.get(column, 0)));
@@ -332,17 +346,17 @@ mod tests {
         let l = list();
         let mut j = wifi_job();
         j.backing = None;
-        assert!(stages(&j, &l, &i).unwrap_err().contains("backing"));
+        assert!(stages(&j, &l, &[], &i).unwrap_err().contains("backing"));
         let mut j = wifi_job();
         j.piece = "backing-first".into();
-        assert!(stages(&j, &l, &i).unwrap_err().contains("not a Piece"));
+        assert!(stages(&j, &l, &[], &i).unwrap_err().contains("not a Piece"));
         let mut j = wifi_job();
         j.items[0].x_mm = Some(0.0);
         j.items[0].size_mm = Some(20.0);
-        assert!(stages(&j, &l, &i).unwrap_err().contains("etch area"));
+        assert!(stages(&j, &l, &[], &i).unwrap_err().contains("etch area"));
         let mut j = wifi_job();
         j.items.clear();
-        assert_eq!(stages(&j, &l, &i).unwrap()[0].name, "guide");
+        assert_eq!(stages(&j, &l, &[], &i).unwrap()[0].name, "guide");
     }
 
     #[test]
@@ -357,9 +371,25 @@ mod tests {
     fn stages_run_on_the_simulator() {
         let i = laser::sim::info();
         let mut m = Sim::default();
-        for s in stages(&wifi_job(), &list(), &i).unwrap() {
+        for s in stages(&wifi_job(), &list(), &[], &i).unwrap() {
             run(&mut m, &s, &mut |_| {}).unwrap();
         }
         assert_eq!(m.calls.iter().filter(|c| c.starts_with("burn")).count(), 2);
+    }
+
+    #[test]
+    fn jig_job_shifts_card_and_omits_guide_without_backing() {
+        let i = k6::info();
+        let jigs = crate::jigs::load(concat!(env!("CARGO_MANIFEST_DIR"), "/../jigs"), &i).unwrap();
+        let mut j = wifi_job();
+        j.jig = Some("J-A1".into());
+        j.guide = false;
+        j.backing = None;
+        let s = stages(&j, &list(), &jigs, &i).unwrap();
+        assert_eq!(s.len(), 1);
+        assert!(s[0].goal.contains("in jig J-A1"));
+        let p = placement(&j, &list(), &jigs, &i).unwrap();
+        assert!((p.piece.y - 13.64).abs() < 0.01);
+        assert!(s[0].burns[0].y_mm >= 13.64);
     }
 }

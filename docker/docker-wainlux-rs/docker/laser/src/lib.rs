@@ -131,6 +131,8 @@ pub enum Done {
     Complete,
     Stalled { last_pct: u8 },
     Silent { last_pct: Option<u8> },
+    /// `FF FF FF FF` received, then a short quiet period. Provisional end marker.
+    EndMarker { last_pct: Option<u8> },
 }
 
 pub fn done_text(done: &Done) -> String {
@@ -138,11 +140,12 @@ pub fn done_text(done: &Done) -> String {
         Done::Complete => "status reached 100%".into(),
         Done::Stalled { last_pct } => format!("status stalled at {last_pct}%"),
         Done::Silent { last_pct } => format!("assumed complete after 90 seconds without a response; last status {last_pct:?}"),
+        Done::EndMarker { last_pct } => format!("end marker received, then 5 seconds without a response; last status {last_pct:?}"),
     }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ProgressPhase { Starting, Waiting, ReportedComplete, AssumedComplete }
+pub enum ProgressPhase { Starting, Waiting, ReportedComplete, AssumedComplete, EndMarker }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Progress {
