@@ -1,0 +1,101 @@
+[[laser-placement]]
+= Laser Placement Modes and Fixture Design
+ifndef::flag-book[]
+include::includes/include-standalone-header.adoc[]
+:imagesdir: images
+endif::flag-book[]
+
+The Wainlux K6 can operate bare on any surface, over burned alignment marks, through an open sighting frame, or with a pocket jig that holds an object. Each mode changes what moves relative to what, what must be checked before firing, and what the software must enforce.
+
+== Where Placement Knowledge Lives
+
+Placement spans software geometry, operator workflow, and OpenSCAD fixtures. Each documentation layer owns one concern so facts are not duplicated:
+
+.Placement concerns by documentation layer
+[cols="2,3,4",options="header"]
+|===
+| Layer | Artifact | What belongs there
+
+| ArchiMate (Enterprise vocabulary)
+| `documentation/archimate-view.adoc`
+| High-level elements only: placement modes, jig definitions, base mount and inserts, dial-in process.
+
+| BPMN (Process flow)
+| `documentation/images/biz-wfl-placement.plantuml`
+| Branching workflows across operator, Pi service, and K6 hardware for each placement mode.
+
+| HLD (Concept & cross-repo contract)
+| `documentation/laser-placement.adoc` (this chapter)
+| The four placement modes, reference-frame direction, software/CAD boundary, and safety invariants.
+
+| REQ (Testable obligations)
+| `documentation/REQ/FR-011-placement.adoc`
+| Normative requirements and acceptance criteria for reach, `burn_area`, jigs, and refusal rules.
+
+| ADR (Why decisions were made)
+| `ADR-025` and `ADR-037`
+| Coordinate frame, burned guides, one-TOML-per-jig distribution, laser-as-reference dial-in, and symmetric default.
+
+| LLD (Exact implementation)
+| `compose/src/place.rs`, `app/src/jigs.rs`, `app/api.adoc`, `openscad-examples/.../laserMount.scad`
+| Exact Rust structs, millimeter math, HTTP/TOML schemas, and OpenSCAD parameters.
+
+| User Manual (Step-by-step)
+| `documentation/card-workflow.adoc`
+| Hands-on instructions for running cards with guides or jigs.
+|===
+
+== The Four Placement Modes
+
+Placement splits along two axes: **what is positioned relative to what**, and **whether a physical fixture sits near the beam**.
+
+.Four laser placement operating modes
+[cols="2,2,3,3",options="header"]
+|===
+| Mode | Reference direction | Physical setup | Software and safety needs
+
+| *1. Free / unmounted*
+| Laser placed freely over stock
+| Bare K6 on a table, panel, or scrap; no mount or jig.
+| Full `80 x 75 mm` reach. No jig keep-in boundary. Operator may use `Frame` (aiming dot) or direct bed coordinates.
+
+| *2. Burned guide*
+| Object placed relative to laser
+| K6 stationary over sacrificial backing; guide markings burned first (ADR-025).
+| Two-stage flow: guide on backing (`Left` U or `Centred`), inspect and accept, then seat object and burn content.
+
+| *3. Open / sighting jig*
+| *Laser placed relative to an object*
+| Base mount plus an open frame carrying ruler ticks, crosshairs, or edge stops, set over a larger or smaller object (for example a desk or enclosure lid).
+| Jig TOML omits `pocket_mm` (accepts any shape and material). Enforces `burn_area` keep-in so the beam never hits the sighting frame. Often uses `symmetric = false` for free placement inside the window.
+
+| *4. Confining jig*
+| *Object placed relative to the laser*
+| Base mount (`VSR-K6`) plus a keyed pocket insert (`J-A1` for NFC cards, or a coin carrier for RFID tokens).
+| Jig TOML enforces `burn_area` keep-in (critical when plastic sits inside the `80 x 75 mm` reach) and optional `pocket_mm` shape fit while leaving material burn settings independent. Skips burned guides by default.
+|===
+
+== Mode Selection and Execution Process (BPMN)
+
+Each mode follows a different path through preparation, dial-in, confirmation, and execution. The software must know the active mode so it presents the right confirmation gate and enforces the right keep-in zone.
+
+.Placement operating modes and operator decision process
+image::biz-wfl-placement.png[Placement modes BPMN-style workflow,align="center"]
+
+== Software Contract (wainlux-pi)
+
+* *Explicit mode state.* Every card job declares free placement (`left` or `centred`) or a registered `jig` ID. The UI adapts its guide stage, confirmation prompt, and preview keep-in boundary to match.
+* *Hard `burn_area` keep-in.* Every jig declares a rectangular `burn_area` in bed millimetres from top-left home `(0, 0)`. The `burn_area` must sit inside machine reach (`0..80 x 0..75 mm`). No burn pixel may leave `burn_area`; violations are refused, never clipped.
+* *Piece independent of `burn_area`.* A piece may extend beyond `burn_area` (for example an `85.45 mm` card in an `80 mm` wide `J-A1` window) or sit strictly inside it (for example a small coin or logo zone on a desk).
+* *Shape decoupled from material.* Optional `pocket_mm` checks geometric fit only. Material composition and burn settings (`power`, `depth`) remain in `materials.toml` so bamboo, oak, plastic, or coated metal pieces of the same shape share one jig.
+* *Symmetric default, free opt-out.* `etch_area` defaults to the largest rectangle centred on the piece inside `piece ∩ burn_area` (`symmetric = true`). Setting `symmetric = false` unlocks free placement anywhere inside `piece ∩ burn_area` without weakening the keep-in boundary.
+* *Laser-as-reference dial-in.* Machine Tests provide 1 mm vertical and horizontal caliper rulers and a jig `burn_area` outline check (burned with the jig removed). Every attempt records the active `jig` ID in `runs.jsonl`.
+
+== Fixture Contract (openscad-examples)
+
+Physical rigs and jigs live in the sibling `openscad-examples` repository (`openscad/laserRig/laserMount.scad`). They follow four rules that pair with the software contract:
+
+* *Keyed mount interface.* One base plate (`VSR-K6`) centres the K6 outer frame with four tabs and provides a keyed window so removable inserts seat in only one orientation.
+* *Consistent focal height.* Confining inserts set a pocket ledge (`cardLedge = cardMax.z - cardDim.z`) so the top surface of every supported piece sits flush at the same Z height.
+* *Visible physical ID.* Every insert carries its jig ID (such as `J-A1`) extruded on its grip, matching its `jigs/<id>.toml` filename and `id` field.
+* *Fix CAD when plastic intrudes.* Because FDM extrusion tolerances exceed K6 step accuracy (`0.05 mm`), the laser bed is the reference. If a dial-in burn shows plastic overlapping the intended `burn_area`, adjust `burnShift` or pocket geometry in OpenSCAD and reprint rather than working around a colliding jig in software.

@@ -32,9 +32,10 @@ This reference describes packet layouts generated or consumed by the current Rus
 | `08` | Error response; observed when a DATA payload is entirely zero.
 | `FF FF FF FE` | Device activity/heartbeat frame, including after a job header.
 | `FF FF 00 xx` | Progress frame; `xx` is the reported percentage byte.
+| `FF FF FF FF` | Band-end marker frame; observed once at the end of every completed burn band (single- and multi-band), followed by quiet completion after 5 s with no further bytes.
 |===
 
-The Rust driver accepts `FF FF 00 64` (100) as reported completion. If no byte arrives for 90 seconds, it reports assumed completion and may proceed to the next band. Silence is not device confirmation or proof of physical rest.
+The Rust driver accepts `FF FF 00 64` (100) as reported completion and `FF FF FF FF` followed by 5 seconds without a further byte as end-marker completion (`end_marker`; any subsequent progress or heartbeat frame cancels the timer). Otherwise, if no byte arrives for 90 seconds, it reports assumed completion (`assumed_complete`) and may proceed to the next band. Silence is not a certified safety check or proof of physical rest.
 
 == Commands Used by the Driver
 
@@ -125,6 +126,8 @@ image::prot-rx-08-error.png[Error byte]
 image::prot-rx-heartbeat.png[Activity frame]
 .Band progress status frame
 image::prot-rx-status.png[Progress frame]
+.Band-end marker frame
+image::prot-rx-end-marker.png[End marker frame]
 
 .Version request and response
 image::prot-tx-ff-version.png[VERSION request]
@@ -133,11 +136,11 @@ image::prot-rx-version.png[VERSION response]
 
 == Evidence Limits
 
-Packet fixtures and implementation are in `docker/docker-wainlux-rs/docker/k6/src/protocol.rs`; sequencing and response handling are in `docker/docker-wainlux-rs/docker/k6/src/device.rs`. The K6 packet SVGs are generated from the adjacent EDN sources with `scripts/generate_diagrams.sh`.
+Packet fixtures and implementation are in `docker/docker-wainlux-rs/docker/k6/src/protocol.rs`; sequencing and response handling are in `docker/docker-wainlux-rs/docker/k6/src/device.rs`. The K6 packet SVGs are generated from the adjacent EDN sources with `scripts/DOCS_diagrams_generate.sh`.
 
 The Rust implementation and tests establish what this driver sends and parses.
 ifdef::single-page[]
-<<hardware-observations>> distinguishes selected working limits and measured outcomes from assumptions.
+link:{book-lab}#hardware-observations[Hardware Observations] distinguishes selected working limits and measured outcomes from assumptions.
 endif::single-page[]
 ifndef::single-page[]
 Hardware notes in link:hardware-observations.adoc[Hardware Observations] distinguish selected working limits and measured outcomes from assumptions.

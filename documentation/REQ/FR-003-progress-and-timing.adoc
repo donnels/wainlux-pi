@@ -10,12 +10,12 @@ Report progress and elapsed work without implying that one band percentage is wh
 
 * `/api/state.progress` identifies phase, band, source rows and band-local percentage.
 * Completed bands appear in `band_timings` and the run outcome with `transfer_ms`, `setup_ms`, `wait_ms` and `elapsed_ms`.
-* Reported device completion and assumed completion after 90 seconds of silence remain distinct.
+* Reported device completion, end-marker completion (`FF FF FF FF` then 5 seconds of silence) and assumed completion after 90 seconds of silence remain distinct.
 * The UI labels waiting and assumed completion explicitly.
 
 All durations are milliseconds. Historical Python timings are not performance targets for Rust.
 ifdef::single-page[]
-See <<burn-timing,Burn Timing>>.
+See link:{book-lab}#burn-timing[Burn Timing].
 endif::single-page[]
 ifndef::single-page[]
 See link:../doing-debugging.adoc[Burn Timing].

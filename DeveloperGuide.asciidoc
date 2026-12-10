@@ -1,0 +1,21 @@
+= Wainlux K6 Pi: Developer and Operations Guide
+:repo-file: DeveloperGuide
+include::documentation/includes/include-book.adoc[]
+
+include::documentation/includes/include-formatting-content-html-pdf.adoc[]
+
+[.lead]
+Build, test, deploy and maintain the service, its containers and the documentation.
+
+include::documentation/GETTING_STARTED.adoc[leveloffset=+1]
+
+include::DEVELOPMENT.adoc[leveloffset=+1]
+
+[[pi-health]]
+include::pi-health/README.adoc[leveloffset=+1]
+
+include::docker/README.adoc[leveloffset=+1]
+
+include::scripts/README.adoc[leveloffset=+1]
+
+include::cli/README.adoc[leveloffset=+1]

@@ -11,6 +11,7 @@ The Raspberry Pi Zero W owns the laser connection. Its OV5647 camera is availabl
 * An external analysis service stores audio, filtered run records, and reports by attempt ID. The Pi proxies analysis without retaining audio or report copies. Analyzer availability does not gate ordinary runs.
 * Keep the Pi UI as the only run authority. MCP and analysis services remain read-only and cannot fire the laser or apply settings.
 * Keep the audible sync cue optional. Audio analysis must not trigger a run or determine physical rest.
+* Update, 2026-12: the HAT is installed and HAT run recording is implemented. A HAT recording aligns on the Pi clock and needs no cue; the Pi deletes its WAV after the analyzer stores it.
 * Treat the LAFVIN Audio Display HAT as an unverified candidate for the original Pi Zero W. Do not install it or run vendor setup until board and OS compatibility is established.
 
 The current API, upload limits, report behavior, and operator steps are documented in `docker/docker-wainlux-rs/docker/app/api.adoc` and `documentation/doing-debugging.adoc`. Hardware checks belong in `documentation/hardware-observations.adoc`; remaining HAT work is listed in `documentation/next-steps.adoc`.

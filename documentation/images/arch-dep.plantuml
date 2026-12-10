@@ -14,6 +14,8 @@ node "Steam Deck / Workstation (amd64)" as deck {
 node "Pi Zero W (armv6l)" as pi {
   artifact "Docker" as docker_pi
   artifact "laser-app (:8081)" as service
+  artifact "SPARE pi-health (:8093)\nhost systemd service" as spare
+  artifact "Optional LAFVIN HAT\n(ST7789 + WM8960)" as hat
 }
 
 cloud "GitHub" as github {
@@ -26,9 +28,11 @@ engine --> trivy : scan candidate tar.gz
 engine --> mcp : run locally (loopback)
 engine --> audio : run locally
 engine --> service : build linux/arm/v6 image
-service --> pi : deploy_laser.sh\n(idle Simulator checks)
+service --> pi : LASER_deploy.sh\n(idle Simulator checks)
 pi --> docker_pi : docker load
 docker_pi --> service : docker compose up
+service ..> spare : HTTP :8093 (UPS telemetry)
+service ..> hat : optional SPI / GPIO / ALSA
 mcp ..> service : HTTP :8081 (read-only)
 service ..> audio : HTTP :8090 (traces/audio)
 

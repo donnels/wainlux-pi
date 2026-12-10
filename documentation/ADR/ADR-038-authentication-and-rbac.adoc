@@ -1,0 +1,80 @@
+= ADR-038: Authentication, OIDC SSO and Role-Based Access Control
+
+== Status
+Proposed.
+
+== Context
+
+The Rust laser service currently serves its UI and HTTP API without authentication (ADR-019, ADR-026). This is acceptable only on an isolated workbench LAN. Moving toward multi-user or shared-network operation requires verified identities, explicit role boundaries, audit attribution in `runs.jsonl`, and protection for private card payloads.
+
+Two deployment environments must work smoothly without forcing external infrastructure on a standalone Pi:
+
+* *Standalone Pi:* local accounts and passwords managed directly on the Pi, including self-service password changes.
+* *SSO via OIDC / Authentik:* external identity provider (tested locally against a throwaway Authentik instance on the workstation, never hosted on the Pi Zero W).
+
+Partial OIDC outages or misconfiguration must never lock an operator or administrator out of the Pi.
+
+== Decision
+
+=== Dual-Mode Authentication with Break-Glass Coexistence
+
+* *Simultaneous local and OIDC support.* Local accounts and OIDC (Authentik) can run at the same time. When OIDC is configured, the login page offers SSO first while keeping a local break-glass sign-in path active. OIDC discovery and JWKS fetches use short bounded timeouts (5 seconds) and never block local sign-in or an active burn.
+* *Explicit enable switch.* `AUTH_ENABLED` defaults to `false` for hardware-independent simulator tests and existing single-user setups (with a prominent UI warning banner when disabled). Setting `AUTH_ENABLED=true` enforces authentication on every non-public route.
+* *First-boot bootstrap.* When `AUTH_ENABLED=true` and `DATA_DIR/auth/users.json` does not exist, the service creates an initial local `admin` account from `AUTH_BOOTSTRAP_ADMIN_USER` / `AUTH_BOOTSTRAP_ADMIN_PASSWORD` (or generates a one-time random password logged once to stderr, requiring a password change on first sign-in).
+* *Local password storage.* Store local users in `DATA_DIR/auth/users.json` (`0600`), hashing passwords with pure-Rust `Argon2id` tuned for the Pi Zero W (16 MiB memory, 2 iterations, 1 lane). Every local user can change their own password (`POST /api/auth/password`) after verifying their current password.
+* *OIDC / Authentik flow.* Use OAuth 2.0 Authorization Code Flow with PKCE (`S256`), validating `state`, `nonce`, `iss`, `aud`, `exp`, and ID-token signatures against the provider's `jwks_uri`. Map OIDC `groups` (or configured role claim) to Wainlux roles via `OIDC_ROLE_MAP`.
+
+=== Role-Based Access Control (Additive Roles)
+
+Users and tokens may hold one or more roles. Roles are evaluated server-side on every request:
+
+.RBAC roles and boundaries
+[cols="1,3,3",options="header"]
+|===
+| Role | Permitted actions | Explicitly denied
+
+| `status`
+| Read `/api/health`, `/api/power`, `/api/machine`, `/api/materials`, `/api/jigs`, `/api/steps`, `/api/config`, and redacted `/api/state` and `/api/jobs/toc` (laser power state, phase, progress, whether a review is loaded).
+| Card payloads, raster previews, trace windows, audio reports, job edits, burns, user management.
+
+| `status_secrets`
+| Everything in `status`, plus loaded review fields (still honoring template `revealable: false`), exact raster previews, `/api/log`, `/api/jobs/{id}/trace/*`, and `/api/audio-analyses/*` read/metadata/report endpoints.
+| Job edits, Real-mode switches, burns/tests, user management.
+
+| `job_submit`
+| Submit new card jobs (`POST /api/jobs/review`) and non-mutating previews (`POST /api/jobs/preview`) from CLI, external producers, or browser.
+| Editing or discarding an existing review, Real mode, planning/running burns, user management.
+
+| `job_edit`
+| Create, edit template fields and layout (`POST /api/jobs/form`), and discard idle reviews (`DELETE /api/jobs/review`).
+| Real mode, planning/running burns or tests, user management.
+
+| `operator`
+| Switch Real/Simulator mode, plan and run burns and Machine Tests, record verdicts, clear idle sessions, run Pi/HAT maintenance/diagnostics, and upload/pin/redact/delete run audio.
+| User and auth administration; revealing locked producer fields unless also holding `status_secrets`.
+
+| `admin`
+| Create, disable, or delete local users, reset local passwords, assign roles, manage API/service tokens, and inspect auth audit events.
+| Automatic laser execution (must also hold `operator` to fire the laser).
+
+| `service_drain`
+| Machine-only role for SPARE power-loss `DRAIN` / safe-stop hooks (ADR-035).
+| Interactive login, job submission, normal burns.
+|===
+
+* *Emergency STOP policy.* `POST /api/stop` is permitted for *any authenticated user* by default (`AUTH_STOP_ANY_USER=true`). Administrators can set `AUTH_STOP_ANY_USER=false` to restrict `STOP` to `operator` and `service_drain` when needed.
+
+=== Browser Sessions, Interactive CLI Login (`az login` Style), Tokens and Phone Upload
+
+* *Browser sessions.* Issue random CSPRNG session cookies (`HttpOnly`, `SameSite=Lax`, `Secure` behind TLS) backed by server-side session records with idle and absolute expiry and explicit `POST /api/auth/logout`.
+* *Interactive CLI login (`wainlux-client login`).* Implement a device-code approval flow (`/api/auth/device/start`, browser approval page `/auth/device?code=...`, `/api/auth/device/poll`). The user approves the CLI request in their already-authenticated browser session (whether signed in via Standalone password or Authentik SSO). The CLI receives a revocable personal bearer token bound to that user and stores it `0600` in `~/.config/wainlux-client/credentials.json`. The CLI never handles passwords or Authentik client secrets.
+* *Scoped API and service tokens.* Support `Authorization: Bearer <token>` (stored SHA-256 hashed at rest in `DATA_DIR/auth/tokens.json`) with explicit owner, label, role subset, and optional expiry. Covers headless CLI, read-only MCP (`status` or `status_secrets`), and SPARE (`service_drain`).
+* *Phone Voice Memo QR upload.* When an operator plans or finishes a recorded Real run, the upload QR (`/audio-upload/{attempt_id}?token=...`) carries a short-lived HMAC-signed token scoped strictly to uploading audio for that single `attempt_id`. No browser login is required on the phone.
+* *Audit attribution.* Record the authenticated `actor` (subject/username and auth source: `local`, `oidc`, `token`, or `upload_qr`) on every state-changing event in `runs.jsonl`.
+
+== Consequences
+
+* Pure-Rust dependencies (`argon2`, `sha2`, `hmac`, `getrandom`, `ureq` with `rustls`) keep static `arm-unknown-linux-musleabihf` builds free of OpenSSL C libraries while fitting the Pi Zero W's 512 MB RAM budget.
+* Local break-glass access remains available even when Authentik or upstream DNS is degraded.
+* Existing unauthenticated simulator tests continue to pass with `AUTH_ENABLED=false`, while new integration tests and a throwaway Authentik container on the workstation verify both Standalone and OIDC end-to-end.
+* Adding auth crates updates `Cargo.lock` and triggers a Trivy candidate scan before promoting `localhost/laser-app:arm`.

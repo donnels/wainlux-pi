@@ -1,0 +1,18 @@
+= Wainlux K6 Pi: Reference
+:repo-file: Reference
+include::documentation/includes/include-book.adoc[]
+
+include::documentation/includes/include-formatting-content-html-pdf.adoc[]
+
+[.lead]
+The K6 USB protocol as observed, terms, and the project license.
+
+[[protocol-reference]]
+include::documentation/reference-k6_protocol.adoc[leveloffset=+1]
+
+[appendix]
+== Glossary
+include::documentation/includes/include-glossary.adoc[leveloffset=+1]
+
+[appendix]
+include::documentation/includes/include-license.adoc[leveloffset=+1]

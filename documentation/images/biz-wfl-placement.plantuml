@@ -1,0 +1,66 @@
+@startuml
+!include style-plantuml.puml
+title Placement Modes: BPMN-style selection and execution process
+
+|Operator|
+start
+:Choose physical goal and stock;
+if (Using a rig or jig?) then (no: free laser)
+  :Place K6 directly on surface or stock;
+  if (Burn guide markings first?) then (yes: burned guide)
+    |Laser Service (Pi)|
+    :Plan guide stage on backing\n(Left U or Centred, full reach);
+    |Wainlux K6 + Rig|
+    :Burn guide on bare backing;
+    |Operator|
+    :Inspect marks and seat object;
+  else (no: direct free burn)
+    |Laser Service (Pi)|
+    :Use full 80 x 75 mm reach\n(optional Frame dot check);
+  endif
+else (yes: VSR-K6 mount + jig)
+  if (Jig dialed in for this rig?) then (no)
+    |Operator|
+    :Remove jig; place bare backing in base;
+    |Laser Service (Pi)|
+    :Run 1 mm caliper ruler and/or\njig burn-area outline test;
+    |Wainlux K6 + Rig|
+    :Burn single-band scale or outline;
+    |Operator|
+    :Seat jig over burn and measure;
+    if (Plastic overlaps burn area?) then (yes)
+      :Adjust CAD model and reprint jig;
+      stop
+    else (no)
+      :Record piece offset in jigs/<id>.toml;
+    endif
+  endif
+  if (Open sighting jig or confining pocket?) then (open: laser to object)
+    |Operator|
+    :Align marked open jig over external object\n(e.g. desk, lid, oversized panel);
+    |Laser Service (Pi)|
+    :Load jig TOML (no pocket limit);\nenforce burn_area keep-in;\nallow free or centred placement;
+  else (confining: object to laser)
+    |Operator|
+    :Seat keyed insert (e.g. J-A1, coin jig)\nand place object in pocket;
+    |Laser Service (Pi)|
+    :Load jig TOML; check shape fit;\nkeep material burn settings separate;\nenforce burn_area keep-in;
+  endif
+endif
+
+|Laser Service (Pi)|
+:Validate every pixel inside\npiece and burn_area (refuse, never clip);
+:Render exact 1-bit raster preview;
+
+|Operator|
+:Review raster, placement and keep-in bounds;
+:Confirm physical rest and mode-specific placement;
+
+|Wainlux K6 + Rig|
+:Home and execute reviewed stage;
+
+|Operator|
+:Wait for physical rest;
+:Inspect result and record verdict;
+stop
+@enduml

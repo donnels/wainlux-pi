@@ -1,0 +1,40 @@
+[[architecture-views]]
+= Architecture Views
+ifndef::flag-book[]
+include::includes/include-standalone-header.adoc[]
+:imagesdir: images
+endif::flag-book[]
+
+[[arch-overview]]
+== System Views
+
+.System Context
+image::arch-ctx.png[System Context Diagram,align=center,width=600]
+
+.Component: Rust Laser Service
+image::arch-cmp.png[Component Diagram,align=center,width=800]
+
+.Workflow: Card Job Lifecycle
+image::biz-wfl-job.png[Workflow Diagram,align=center,width=400]
+
+.Deployment: Pi Zero W
+image::arch-dep.png[Deployment Diagram,align=center,width=600]
+
+.Architecture Decision Tree
+image::arch-dec.png[Decision Tree,align=center,width=800]
+
+== Implementation Views
+
+These diagrams explain how the running Rust service, its hardware/API boundary, external clients and the manually gated workflow fit together.
+
+.Runtime components and ownership
+image::app-rust.png[Rust service architecture,align="center"]
+
+.Source files, client paths and cross-feature dependencies
+image::app-topo.png[Codebase source topology,align="center"]
+
+.One reviewed stage from API submission through physical verdict
+image::test-seq-stage.png[Reviewed card stage sequence,align="center"]
+
+.The Pi coordinates local recording and laser events while an external worker analyzes audio
+image::test-seq-audio.png[Pi capture and external audio analysis sequence,align="center"]

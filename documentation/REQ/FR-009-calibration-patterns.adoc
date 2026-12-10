@@ -14,9 +14,9 @@ Expose named machine tests with a stated goal and preview where available. Tests
 * Rasters used by tests obey the machine's declared bounds unless the step explicitly tests the calibration envelope.
 
 ifdef::single-page[]
-Run results, selected measurements, the 0–12 ladder and pattern illustrations are in <<hardware-observations>>.
+Run results, selected measurements, the 0–12 ladder and pattern illustrations are in link:{book-lab}#hardware-observations[Hardware Observations].
 endif::single-page[]
 ifndef::single-page[]
-Run results and selected measurements are summarized in <<hardware-observations>>.
+Run results and selected measurements are summarized in link:{book-lab}#hardware-observations[Hardware Observations].
 The 0–12 acceptance ladder and recorded evidence are summarized there as well.
 endif::single-page[]

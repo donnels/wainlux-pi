@@ -22,17 +22,17 @@ include::docker/docker-wainlux-rs/Dockerfile[]
 
 == Build, Test, and Rollback
 
-Run `./scripts/build_laser.sh` from the repository root to execute the locked CLI and Rust workspace simulator tests in `localhost/wainlux-rust-toolchain:locked` and build `localhost/laser-app:arm` for `linux/arm/v6` (no deployment).
+Run `./scripts/LASER_build.sh` from the repository root to execute the locked CLI and Rust workspace simulator tests in `localhost/wainlux-rust-toolchain:locked` and build `localhost/laser-app:arm` for `linux/arm/v6` (no deployment).
 
-On a fresh engine, build the Rust toolchain with `./scripts/build_local_container.sh rust-toolchain`. To scan and promote an image update, run `./scripts/update_container_image.sh NAME`; ordinary task scripts use the selected local tag without rescanning.
+On a fresh engine, build the Rust toolchain with `./scripts/CONTAINER_build.sh rust-toolchain`. To scan and promote an image update, run `./scripts/CONTAINER_update.sh NAME`; ordinary task scripts use the selected local tag without rescanning.
 
-Deployment (`./scripts/deploy_laser.sh --target USER@PI-HOST --confirm`) retains the Pi's previous image on the Pi as `localhost/laser-app:retained-sha-<image-id>`, while local updates (`update_container_image.sh`) retain previous local builds as `localhost/laser-app:retained-<image-id>`. To roll back locally and redeploy through the idle Simulator checks:
+Deployment (`./scripts/LASER_deploy.sh --target USER@PI-HOST --confirm`) retains the Pi's previous image on the Pi as `localhost/laser-app:retained-sha-<image-id>`, while local updates (`CONTAINER_update.sh`) retain previous local builds as `localhost/laser-app:retained-<image-id>`. To roll back locally and redeploy through the idle Simulator checks:
 
 .Rollback commands
 [source,bash]
 ----
-./scripts/rollback_container_image.sh laser-app localhost/laser-app:retained-<image-id>
-./scripts/deploy_laser.sh --target USER@PI-HOST --confirm
+./scripts/CONTAINER_rollback.sh laser-app localhost/laser-app:retained-<image-id>
+./scripts/LASER_deploy.sh --target USER@PI-HOST --confirm
 ----
 
 == Flatpak Development
@@ -49,5 +49,5 @@ endif::single-page[]
 ifdef::single-page[]
 * Service API and operator workflow (<<api-contract>>)
 * Repository scripts (`scripts/README.adoc`)
-* ARM Packaging Decision Record (<<adr-022-build-packaging>>)
+* ARM Packaging Decision Record (link:{book-architecture}#adr-022-build-packaging[ADR-022: ARM Packaging])
 endif::single-page[]

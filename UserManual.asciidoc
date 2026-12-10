@@ -1,0 +1,14 @@
+= Wainlux K6 Pi: User Manual
+:repo-file: UserManual
+include::documentation/includes/include-book.adoc[]
+
+include::documentation/includes/include-formatting-content-html-pdf.adoc[]
+
+[.lead]
+Running the laser and making cards. Read the safety section before enabling Real mode.
+
+include::README.asciidoc[tag=laser-safety]
+
+include::documentation/card-workflow.adoc[leveloffset=+1]
+
+include::documentation/nfc-cards.adoc[leveloffset=+1]

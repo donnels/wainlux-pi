@@ -19,7 +19,7 @@ Report evidence about when laser motion or marking may have ended without claimi
 * Operator OK/deviation/comment remains the authoritative physical assessment for the current experiment.
 
 ifdef::single-page[]
-See <<next-steps,Next Steps>> and <<adr-027-audio-end-detection,ADR-027>>.
+See link:{book-lab}#next-steps[Next Steps] and <<adr-027-audio-end-detection,ADR-027>>.
 endif::single-page[]
 ifndef::single-page[]
 See link:../next-steps.adoc[Next Steps] and link:../ADR/ADR-027-audio-end-detection.adoc[ADR-027].

@@ -11,6 +11,7 @@ The operator needs to associate an uploaded recording with per-job protocol even
 == Decision
 
 * Keep the existing reported-completion and 90-second assumed-completion rules unchanged while evidence is gathered. Never label silence as device confirmation.
+* Update, 2026-12: every completed job in the traces ends with `FF FF FF FF` and nothing after it. A provisional rule completes the band 5 seconds after that marker (`end_marker`); the 90-second rule remains the fallback. See `doing-debugging.adoc`.
 * Prefer audio as the first low-friction observation channel because mechanical motion is audible. The target architecture uses Pi-coordinated local capture and an external analysis worker; it does not require decoding on the Pi. A phone remains a valid alternate capture source.
 * When recording externally, the UI can play a three-tone preamble and six standard DTMF digits before `/api/run`. Pi-local capture can instead correlate capture-relative monotonic times with the run log and does not need an audible cue. The six-digit external recording ID is the last six decimal digits of the planned attempt's timestamp ID; it is a short label, not a globally unique identifier. The run log remains authoritative for the full ID.
 * Capture bounded receive traces for test jobs. Cap bytes and events, mark truncation, and exclude outgoing raster data and user content. Trace fields and API behavior belong to the service contract.

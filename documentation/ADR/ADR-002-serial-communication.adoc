@@ -13,7 +13,7 @@ The `laser::Machine` contract keeps serial details out of composition and HTTP h
 * Only the K6 driver opens the serial port.
 * A second process must not own `/dev/ttyUSB0` at the same time.
 ifdef::single-page[]
-* Packet evidence and observed byte layouts are in the <<protocol-reference,K6 protocol reference>>.
+* Packet evidence and observed byte layouts are in the link:{book-reference}#protocol-reference[K6 protocol reference].
 endif::single-page[]
 ifndef::single-page[]
 * Packet evidence and observed byte layouts are in the link:../reference-k6_protocol.adoc[K6 protocol reference].

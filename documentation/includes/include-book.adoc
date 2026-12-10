@@ -1,0 +1,14 @@
+// Shared header for every published book. Include directly after the
+// title and :repo-file:, with no blank lines.
+:single-page:
+:docinfo: shared
+:repo-org: donnels
+:repo-name: wainlux-pi
+:repo-url: https://github.com/{repo-org}/{repo-name}
+:pages-url: https://{repo-org}.github.io/{repo-name}
+:html-docs-url: {pages-url}/{repo-file}.html
+:pdf-docs-url: {pages-url}/{repo-file}.pdf
+:imagesdir: documentation/images
+:localdir: .
+include::include-book-links.adoc[]
+include::include-formatting-book-header.adoc[]

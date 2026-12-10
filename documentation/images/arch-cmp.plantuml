@@ -10,6 +10,7 @@ package "Rust Service (app)" {
   [Prepared Program Runner] as prepared
   [Device Worker\n(one machine owner)] as worker
   [Audio Analyzer Proxy] as audio
+  [Optional LAFVIN HAT\nDisplay & Recording] as hat
   [Trace & Audit Store] as audit
 }
 
@@ -17,15 +18,17 @@ package "Crates" {
   [compose\n(QR, text, placement, raster)] as compose
   [laser\n(Machine contract + Sim)] as laser
   [k6 Driver + Stopper] as k6driver
+  [hat-display\n(ST7789, GPIO, ALSA)] as hatcrate
 }
 
 package "Config & Data" {
-  [materials.toml / tests.toml\nuse-cases/*.toml] as config
+  [materials.toml / tests.toml\nuse-cases/*.toml / jigs/*.toml] as config
   [DATA_DIR/runs.jsonl\nDATA_DIR/jobs/*] as logs
 }
 
 package "External" {
   [K6 Laser] as k6
+  [SPARE pi-health (:8093)] as spare
   [Audio Analyzer (:8090)] as analyzer
 }
 
@@ -35,7 +38,10 @@ http --> ladder : "Test previews / plan"
 http --> worker : "Bounded channel"
 http --> k6driver : "Independent STOP handle"
 http --> audio : "Upload / reports / retention"
+http --> hat : "Diagnostics & HAT mic"
 http --> audit : "Log / job TOC / trace windows"
+http --> spare : "UPS telemetry"
+hat --> hatcrate : "SPI / GPIO / ALSA"
 
 templates --> compose : "Generate rasters"
 templates --> config : "Load at startup"

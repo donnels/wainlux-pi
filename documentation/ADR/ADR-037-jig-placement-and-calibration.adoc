@@ -1,0 +1,42 @@
+= ADR-037: Jig Placement and Calibration
+ifndef::imagesdir[]
+:imagesdir: ../images
+endif::imagesdir[]
+
+== Status
+Accepted.
+
+== Context
+
+Physical 3D-printed jigs replace repeated guide burns with repeatable mechanical placement. The first rig (`VSR-K6` base mount and `J-A1` card insert in `openscad-examples/openscad/laserRig/laserMount.scad`) holds an NFC card under the Wainlux K6.
+
+FDM printers introduce extrusion tolerance and PLA distortion larger than the K6 step pitch (`0.05 mm` at `20 px/mm`). Meanwhile, the K6 working area (`80 x 75 mm`) is fixed hardware. Software cannot shift a burn outside mechanical reach, and firing on plastic risks melting or igniting the jig.
+
+The laser is therefore the geometric reference. Operators dial in the physical jig to fit the laser bed, then use software only for bounded object placement inside the allowed burn area.
+
+== Decision
+
+* *One declarative TOML file per jig.* Store each jig as an individual file in a dedicated directory (for example `jigs/J-A1.toml`, mirroring `use-cases/`). Separate files simplify distribution alongside `.scad` and `.stl` models.
+* *Dial in the jig, not the laser.* Measure the bed with the laser first and verify the physical jig fits the burn area. When plastic overlaps an intended burn zone, modify and reprint the jig in CAD rather than offsetting outside reach. Software offsets tune only object placement inside the fixed burn area.
+* *Two-rectangle safety and placement model.* Define coordinates in millimetres from the K6 top-left home `(0, 0)`:
+** `burn_area` (`x_mm`, `y_mm`, `width_mm`, `height_mm`): rectangular approximation of the jig's safe opening inside machine reach (`0..80 x 0..75 mm`). No burn pixel may leave `burn_area`. Out-of-bounds burns are refused, never clipped (consistent with ADR-025). For `J-A1`, the opening clears the bed (`0, 0, 80, 75`). For an interior jig such as an RFID coin holder, `burn_area` restricts the laser to the cutout to protect the jig.
+** Piece position relative to `burn_area`: locates the target object's top-left corner on the jig. The object may overhang `burn_area` (for example, an `85.45 x 53.72 mm` card spanning an `80 mm` wide `burn_area` with a downward Y offset from top-left, measured initially near `3 mm` on `J-A1`).
+* *Pair jigs to shape, not material.* A jig may declare optional pocket dimensions without restricting material composition or burn settings. Bamboo, oak, plastic and metal cards of the same size share `J-A1`, each keeping its own `materials.toml` power and depth. An open ("empty") jig omits shape limits completely (for example, a sighting frame placed over a desk) and accepts any shape and material while still enforcing `burn_area`.
+* *Dial-in measurement burns in Machine Tests.* Provide three single-band test patterns on bare sacrificial backing:
+** *Vertical caliper ruler (left and right):* fixed `1 mm` increment, single-pixel (`0.05 mm`) lines, medium ticks at `5 mm`, long ticks and numeric labels at `0, 10, ..., 70, 75 mm`, and continuous 1-px vertical spines at `X = 0` and `X = 80`. Every Y row carries ink so the K6 executes one burn cycle without blank-row splitting. Used to dial in Y and detect left/right tilt on horizontal jigs such as `J-A1`.
+** *Horizontal caliper ruler (top and bottom):* fixed `1 mm` increment, single-pixel lines, medium ticks at `5 mm`, long ticks and numeric labels at `0, 10, ..., 80 mm`, and continuous top/bottom spines linked by 1-px vertical side bridges at `X = 0` and `X = 80` to keep one K6 burn cycle. Used to dial in X and detect skew on vertical or interior jigs.
+** *Jig `burn_area` outline check (jig removed):* burns a continuous 1-px perimeter of a registered jig's `burn_area` on bare backing after explicit confirmation that the jig is removed. The operator then seats the jig over the burn to confirm clearance before running real work.
+* *Symmetric etch area by default, with opt-out for free placement.* Consistent with ADR-025, `etch_area` defaults to the largest rectangle centred on the piece inside `piece ∩ burn_area`, keeping cards and coins visually balanced. A jig or job may set `symmetric = false` to disable centering and allow free placement anywhere inside `piece ∩ burn_area`, while still enforcing `burn_area` as a hard keep-in boundary.
+
+.Vertical caliper ruler measurement burn (left and right edges)
+image::test-caliper-vertical.png[Vertical caliper ruler measurement burn,align="center"]
+
+.Horizontal caliper ruler measurement burn (top and bottom edges)
+image::test-caliper-horizontal.png[Horizontal caliper ruler measurement burn,align="center"]
+
+== Consequences
+
+* Jig keep-in boundaries are enforced identically in Simulator and Real modes before any pixels reach the K6.
+* Card runs in jig mode skip the backing/guide stage by default and record the active `jig_id` and geometry in `runs.jsonl`.
+* Registering a new jig requires adding one `.toml` file and verifying clearance on bare backing; no code changes are needed.
+* Physical misalignment that threatens jig walls is resolved by adjusting OpenSCAD geometry and reprinting, keeping the laser bed as the physical reference.

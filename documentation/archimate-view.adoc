@@ -1,0 +1,40 @@
+[[archimate-view]]
+= ArchiMate Layer View
+ifndef::flag-book[]
+include::includes/include-standalone-header.adoc[]
+:imagesdir: images
+endif::flag-book[]
+
+The system mapped onto ArchiMate layers. The PlantUML views remain the detailed implementation diagrams; this table is the vocabulary for an enterprise model.
+
+.Repository elements by ArchiMate layer
+[cols="1,2,3",options="header"]
+|===
+| Layer | Element type | Elements
+
+| Motivation
+| Stakeholder, Driver, Goal, Constraint
+| Owner/operator; driver: phone-screen placement is not repeatable; goal: repeatable, reviewed card engraving; constraints: laser safety, clean-room boundary, non-commercial license
+
+| Strategy
+| Capability
+| Prepare and review card content; compose rasters; operate the K6; inspect outcomes; diagnose runs; power resilience (SPARE)
+
+| Business
+| Actor, Role, Process, Event
+| Operator selects placement mode (free, burned guide, open sighting jig, confining jig), dials in jigs against laser scale, reviews, places material, starts each stage and records the verdict; card-stage and placement workflows
+
+| Application
+| Component, Interface, Service, Function, Data Object
+| Rust laser service; operator UI and HTTP API (interfaces); CLI client; MCP hub; audio-analysis worker; workflow, compose and K6 driver functions; job, jig definition, review, attempt, outcome, verdict and run trace data objects
+
+| Technology
+| Node, Device, System Software, Network, Artifact
+| Pi Zero W; workstation; container runtime; ARMv6 image; USB serial link; trusted LAN
+
+| Physical
+| Equipment, Material
+| K6 laser engraver; VSR-K6 base mount and keyed jig inserts (e.g. J-A1, sighting frames); HAT, UPS and camera; wooden NTAG215 cards, stock and backing board
+|===
+
+The operator's verdict and the software's execution outcome are separate data objects: a successful run is not an accepted card.

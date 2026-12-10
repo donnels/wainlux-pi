@@ -1,204 +1,210 @@
 = A cheap laser, treated like a serious system
-:single-page:
 :docinfo: shared
-// Repository configuration - set these base variables to generate all URLs
 :repo-org: donnels
 :repo-name: wainlux-pi
-:repo-file: README
-// Derived URLs from base variables
 :repo-url: https://github.com/{repo-org}/{repo-name}
 :pages-url: https://{repo-org}.github.io/{repo-name}
-:html-docs-url: {pages-url}/{repo-file}.html
-:pdf-docs-url: {pages-url}/{repo-file}.pdf
-ifdef::github-env[]
-:icons: font
-:tip-caption: :bulb:
-:note-caption: :information_source:
-:important-caption: :heavy_exclamation_mark:
-:caution-caption: :fire:
-:warning-caption: :warning:
-endif::github-env[]
 :imagesdir: documentation/images
-:localdir: .
-include::documentation/includes/include-formatting-book-header.adoc[]
-
-ifdef::github-env[]
-.Laser safety symbol
-image::../includes/laser-warning.svg[Laser warning symbol,align=center,width=160,pdfwidth=20%]
-
-*Other formats:* icon:html5[] {html-docs-url}[HTML] | icon:file-pdf-o[] {pdf-docs-url}[PDF]
-endif::github-env[]
-ifndef::github-env[]
-include::documentation/includes/include-formatting-content-html-pdf.adoc[]
-endif::github-env[]
-ifndef::flag-book[]
-toc::[]
-endif::flag-book[]
-
-== The Build
+:icons: font
+// Targets for links between books. Books include this region; GitHub renders it inline.
+// tag::book-links[]
+ifndef::repo-url[]
+:repo-url: https://github.com/donnels/wainlux-pi
+endif::repo-url[]
+ifndef::pages-url[]
+:pages-url: https://donnels.github.io/wainlux-pi
+endif::pages-url[]
+ifdef::env-github[]
+:book-landing: {repo-url}/blob/main/README.asciidoc
+:book-manual: {repo-url}/blob/main/UserManual.asciidoc
+:book-architecture: {repo-url}/blob/main/Architecture.asciidoc
+:book-guide: {repo-url}/blob/main/DeveloperGuide.asciidoc
+:book-reference: {repo-url}/blob/main/Reference.asciidoc
+:book-lab: {repo-url}/blob/main/LabNotebook.asciidoc
+endif::env-github[]
+ifndef::env-github[]
+:book-landing: README.html
+:book-manual: UserManual.html
+:book-architecture: Architecture.html
+:book-guide: DeveloperGuide.html
+:book-reference: Reference.html
+:book-lab: LabNotebook.html
+ifdef::backend-pdf[]
+:book-landing: {pages-url}/README.pdf
+:book-manual: {pages-url}/UserManual.pdf
+:book-architecture: {pages-url}/Architecture.pdf
+:book-guide: {pages-url}/DeveloperGuide.pdf
+:book-reference: {pages-url}/Reference.pdf
+:book-lab: {pages-url}/LabNotebook.pdf
+endif::backend-pdf[]
+endif::env-github[]
+// end::book-links[]
+// Deep links: chapter sources on GitHub, book sections when published.
+ifdef::env-github[]
+:ref-clean-room: CLEAN_ROOM.adoc
+:ref-arch: documentation/architecture-views.adoc
+:ref-card: documentation/card-workflow.adoc
+:ref-build: documentation/GETTING_STARTED.adoc#build-and-test-the-rust-service
+:ref-next: documentation/next-steps.adoc
+:ref-license: LICENSE
+endif::env-github[]
+ifndef::env-github[]
+:ref-clean-room: {book-architecture}#clean-room-statement
+:ref-arch: {book-architecture}#arch-overview
+:ref-card: {book-manual}#first-card
+:ref-build: {book-guide}#build-and-test-the-rust-service
+:ref-next: {book-lab}#next-steps
+:ref-license: {book-reference}#project-license
+endif::env-github[]
 
 [.lead]
-A Wainlux K6, a Pi Zero, an independently developed protocol implementation, and a review/run/inspect workflow for people who want repeatability rather than a phone-screen guess.
+A Wainlux K6 diode laser, a Raspberry Pi Zero W and a reverse-engineered USB protocol, turned into a reviewed workflow for engraving wooden NFC cards. Built with LLMs, Ghidra and architecture to keep them pointed in the right direction.
 
-.K6 rig: laser, Pi, HAT, UPS, camera and card workflow
-image::capt-k6-pi-rig.jpeg[Sean Donnellan's K6 Pi rig,align=center,width=720]
-
-LLMs accelerated reverse engineering, implementation and documentation, but the repeatable result comes from requirements, tests, review, observations and direction by a human.
-
-* *Working:* Rust service, browser UI, reviewed laser stages, QR/NFC card workflows, K6 serial control and iPhone audio correlation.
-* *Working with limits:* HAT display, HAT microphone capture, browser playback and UPS telemetry.
-* *Still unfinished:* HAT speaker output, authentication, MQTT, autonomous SPARE actuation and tested backup/restore.
-
-[cols="1,1,1,1",options="header"]
-|===
-| Explore the machine
-| Understand the system
-| Reproduce the build
-| Extend the pattern
-
-| <<first-card,Review/run a card>>
-| <<arch-overview,System architecture>>
-| <<build-and-test-the-rust-service,Build and test>>
-| <<next-steps,Next work>>
-|===
-
-Source-available host software for personal, non-commercial operation of Wainlux K-series laser engravers. Project-owned material uses one non-commercial, no-AI-training license; see <<project-license>>. These restrictions are not an open-source license.
-
-[NOTE]
-====
-This project is an independently developed, clean-room implementation created through analysis of publicly observable behavior and legally obtained software.
-It is not affiliated with or endorsed by Wainlux.
-====
-
-.Is:
-* Host-side control software
-* Protocol implementation
-* Interoperability tool
-
-.*Is not*:
-* [line-through]#Firmware replacement#
-* [line-through]#Vendor software redistribution#
-* [line-through]#Reverse-engineered source release#
-
-The Rust service serves the operator UI and API on port 8081, reviews card jobs, and controls the K6 over USB serial. See <<api-contract>> for the API and <<build-and-test-the-rust-service>> for deployment. The <<cli-client>> only submits Wi-Fi, GitHub recovery and vCard content for operator review; the Pi generates all card rasters.
-
-== Rig Drafts
-
-These are physical-work drafts by Sean Donnellan. They are shown as ideas, not qualified safety, manufacturing or production fixtures. The images below are generated from the latest OpenSCAD examples available after the upstream actions completed.
-
-.DRAFT — K6 baseplate and mounting tabs, V2.2
-image::draft-lasermount-v2.2.png[DRAFT K6 laser baseplate and mount,align=center,width=420]
-
-link:https://github.com/donnels/openscad-examples/blob/main/openscad/laserRig/laserMount.scad[laserMount.scad source]
-
-.DRAFT — card holder for repeatable NFC card placement
-image::draft-cardholder.png[DRAFT NFC card holder,align=center,width=420]
-
-link:https://github.com/donnels/openscad-examples/blob/main/openscad/laserRig/cardholder.scad[cardholder.scad source]
-
-.DRAFT — Pi, UPS Lite and camera mounting plate
-image::draft-pi-ups-cam-mount.png[DRAFT Pi UPS and camera mount,align=center,width=420]
-
-link:https://github.com/donnels/openscad-examples/blob/main/openscad/laserRig/upsmountpluscam.scad[upsmountpluscam.scad source]
-
-[[clean-room-statement]]
-=== Clean-Room Statement
-
-This is an independently developed Rust implementation based on observed bytes, black-box K6 tests, public comparative material, and isolated tool-mediated protocol descriptions—not a formal two-human clean-room program. No vendor source, binary, or Ghidra artifact is distributed. See the included <<clean-room-full,Clean-Room Statement>> and <<adr-006-clean-room>> for full methodology and limits.
-
-== WARNINGS
+.The rig: K6 laser, Pi Zero W, display/audio HAT, UPS and camera
+image::capt-k6-pi-rig.jpeg[K6 laser with Pi Zero W rig,align=center,width=520]
 
 [WARNING]
 ====
-* Laser safety: *always* wear appropriate laser safety glasses.
-* Fire hazard: do not run unattended; have a fire-safe surface.
-** Keep a fire extinguisher handy, or a fire blanket.
-* Use a smoke detector.
+*LLMs with Lasers.*
+
+If you don't trust AI, and you don't trust LASERs, and you don't trust the NSA, then you won't like this...
 ====
 
-== Why This Exists
+== "I really do not like this phone app"
 
-.Stakeholder
-* Sean Donnellan
-* Anyone else who takes interest
+The K6 is a small, cheap 3 W blue diode engraver. Out of the box you drive it from the vendor's phone app: drop in an image, eyeball the position on a phone screen, press go, hope. That is fine for a one-off. It is not fine for a stack of cards that must carry a scannable QR code and an NFC record, both sides, in the same place every time.
 
-.Goal
-* A repeatable laser workflow with an existing machine.
+.Example engraved bamboo Wi-Fi card, with the QR code and label redacted
+image::capt-example-wifi-card.jpg[Engraved bamboo card with private details masked,align=center,width=520]
 
-.Problem
-* Eyeballing each job, in an iphone app with a tiny screen, is fine for quick work, not for NFC/RFID cards or anything needing accuracy or repeatability.
+== "I need a better system"
 
-.Solution
-* Invest a few hours. Get it right once. Make NFC engraving reliable and repeatable, even if slow.
+The wish list:
 
-.Why
-* The laser exists.
-* Might as well use it well. 
-* Demonstrate capability. 
-* Show what's possible across multiple concepts. 
-* A small, rounded project.
-* A demonstration of what one can create.
-* A demonstration/investigation of what one can do with an LLM.
-** Copilot (mixed models - clean room ghidra reverse engineering approach and (separate session) coding)
-** Claude (just basic tests of the LLM)
-** Mistral (LLM capability tests through reviews mainly and some limited coding)
-** Codex (some coding and also reviews)
-** Gemini (some coding and also reviews)
+* An exact preview of the raster the laser will burn, generated on the device that drives the laser.
+* Placement against physical guide marks, not a guess.
+* An explicit start for every stage, and a human verdict after it.
+* A record of every run: bytes sent, bytes received, timing, outcome.
+* A Pi next to the laser, a browser on any device on the LAN.
 
-.Project status
-* [x] Architecture
-** [x] Requirements
-** [x] Decisions
-** [x] Design
-* [ ] Features
-** [x] Web UI
-** [x] API
-** [x] MCP
-** [ ] Security
+== A better system
 
-== Architecture
+*Clean-room protocol work.* The K6 talks over USB serial at 115200 baud. Packet captures and black-box tests on the machine came first. One LLM session then queried the vendor desktop software in Ghidra, over MCP, inside an isolated container, and returned only a description of the protocol. A second session, with no Ghidra access, wrote the Rust service from that description, the captures and the hardware tests. See the link:{ref-clean-room}[clean-room statement].
 
-The system architecture is documented through the following diagrams:
+*Vibe coding, with architecture in charge.* Most of the code was written with LLM assistants, and for a long stretch the code was deliberately not read at all. That went in widening circles: every fix exposed a new problem. What turned it around was one LLM reviewing another, and requirements, architecture decision records, PlantUML diagrams and tests setting the direction. The models write; the architecture decides what gets kept.
 
-[[arch-overview]]
-.System Context
-image::arch-ctx.png[System Context Diagram,align=center,width=600]
+*What runs on the Pi.* One Rust service on a Pi Zero W owns the USB serial port and serves the operator UI, an HTTP API and MCP tools. The UI walks each card through prepare, review and place, run, inspect. The Pi renders every raster; the browser only shows it.
 
-.Component: Rust Laser Service
-image::arch-cmp.png[Component Diagram,align=center,width=800]
+.Real mode with a reviewed card preview, before the burn is started
+image::capt-ui-real-review.png[Operator UI showing a reviewed card preview,align=center,width=360]
 
-.Workflow: Card Job Lifecycle
-image::biz-wfl-job.png[Workflow Diagram,align=center,width=400]
+== About those tools
 
-.Deployment: Pi Zero W
-image::arch-dep.png[Deployment Diagram,align=center,width=600]
+Ghidra was built by the US National Security Agency for its own reverse engineers. Its existence surfaced in the 2017 Vault 7 leaks, and the NSA released it as open source in 2019. Here it was pointed at the vendor's desktop software, with an LLM asking the questions.
 
-.Architecture Decision Tree
-image::arch-dec.png[Decision Tree,align=center,width=800]
+The same combination of binary reverse engineering and LLMs is used to attack software: finding vulnerabilities in closed binaries and in the differences between patched and unpatched versions. What took specialists weeks now takes an assistant and an afternoon.
 
-For detailed architecture decisions, see <<adr-006-clean-room>> and <<adr-029-container-security>>.
+This project stopped at the host software. The K6 firmware was not read or replaced; the case stayed closed. That is a choice, not a barrier. Firmware is routinely extracted from microcontrollers through debug ports and fault injection, then analysed with the same tools.
 
-== Repository Guides
+== The cards
 
-ifdef::github-env[]
-* link:{repo-url}/blob/main/documentation/README.adoc[Documentation]
-* link:{repo-url}/blob/main/docker/README.adoc[Docker and services]
-* link:{repo-url}/blob/main/scripts/README.adoc[Repository scripts]
-* link:{repo-url}/blob/main/cli/README.adoc[Card CLI client]
-endif::github-env[]
+Wooden NTAG215 cards carry the same text twice: as an engraved QR code and in an NFC Text record. Use cases are recovery codes, Wi-Fi credentials and contact cards. Guide marks are burned on the backing first; the card is seated against them for the front, then flipped into the same marks for the back.
 
-include::documentation/README.adoc[leveloffset=+1]
-include::docker/README.adoc[leveloffset=+1]
-include::scripts/README.adoc[leveloffset=+1]
-include::cli/README.adoc[leveloffset=+1]
-include::DEVELOPMENT.adoc[leveloffset=+1]
-[[clean-room-full]]
-include::CLEAN_ROOM.adoc[leveloffset=+1]
+.Card placement on the K6 working area
+image::test-card-placement.png[Centered and left-aligned card placement,align=center,width=520]
 
-[appendix]
-== Glossary
-include::documentation/includes/include-glossary.adoc[leveloffset=+1]
+== A testing ground
 
-[appendix]
-include::documentation/includes/include-license.adoc[leveloffset=+1]
+The laser gave the project a real machine to point other ideas at:
 
+* *SPARE* (Sean's Power Assurance and Resilience Engine): UPS telemetry, graceful drain and shutdown policy for a battery-backed Pi.
+* *Documentation as a checked graph:* every include, link and image is tracked; CI fails on missing targets, include cycles and a stale graph.
+* *Scan-then-promote containers:* every tool image is built, scanned with Trivy and only then promoted.
+* *Audio correlation:* a phone recording of a run is matched against the serial trace to estimate when the laser physically stops.
+* *LLM tooling:* MCP tools let an assistant preview jobs, read run traces and test the HAT. They cannot start a burn.
+* *LLM reverse engineering* and its limits.
+* *Material behaviour under a LASER* How different material surfacing can impact and change LASER effectivity.
+
+// tag::laser-safety[]
+[[laser-safety]]
+== Safety Before Real Operation
+
+[cols="^1,^1",frame=none,grid=none,width=70%]
+|===
+a|image:laser-symbol.svg[Laser radiation warning symbol,width=140]
+
+*DANGER: LASER RADIATION* +
+ISO 7010 W004 / IEC 60825-1
+a|image:../../docker/docker-wainlux-rs/docker/app/assets/iso-7010-m004.svg[ISO 7010 M004 wear eye protection,width=140]
+
+*WEAR LASER EYE PROTECTION* +
+ISO 7010 M004
+|===
+
+[WARNING]
+====
+.Treat the K6 as a *Class 4* laser product (It is NOT a toy)
+* *Avoid eye or skin exposure to direct or scattered radiation.* The K6 is rated 3 W. IEC 60825-1 sets the Class 3B limit at 0.5 W; this beam is well above it.
+* *The enclosure is not a shield.* The K6 has a front panel, but the sides and back are open. Reflections leave through every gap. Extreme caution is advised if you want to keep your remaining good eye.
+* *Wear eyewear rated for the wavelength.* The vendor does not publish it; the project assumes 445–455 nm. Use EN 207 marked goggles whose label covers that band. Everyone in the room wears them.
+* *Powered means emitting.* When switched on and idle, the K6 keeps the beam on at low power. Wear eyewear whenever it is on, and switch it off when not in use.
+* *Never leave a run unattended.* Wood, cork and plastics can ignite. Work on a non-flammable surface, keep a fire extinguisher or fire blanket in reach and a smoke detector overhead.
+* *Extract the fumes.* Burning wood, metal, glue and plastic produces smoke you should not breathe.
+* *Real mode needs two confirmations.* Enabling Real mode shows these pictograms and asks for confirmation; every burn asks again. The STOP button is always visible.
+====
+
+[cols="1,3",options="header"]
+.Referenced standards
+|===
+| Standard | Scope
+| IEC 60825-1 | Safety of laser products: classification and labelling
+| ISO 7010 W004 | Warning sign: laser beam
+| ISO 7010 M004 | Mandatory sign: wear eye protection
+| EN 207 | Personal eye protection against laser radiation
+| ANSI Z136.1 | Safe use of lasers (US)
+|===
+// end::laser-safety[]
+
+== Status
+
+* *Working:* K6 control over USB serial, reviewed QR/NFC card workflow, browser UI, HAT display and audio, UPS telemetry, audio correlation.
+* *Next:* listen-only serial tests for manual repeat and jog, then the new laser mount and centered cards.
+
+[IMPORTANT]
+====
+*No authentication.* The UI, API and MCP tools accept any client on the network. Run them only on a trusted LAN.
+====
+
+== The books
+
+ifdef::env-github[]
+This is the source view. The books below assemble chapters by include, which GitHub does not render; browse chapters from the link:documentation/README.adoc[documentation index], or read the complete books as HTML and PDF on the link:{pages-url}/[published site].
+endif::env-github[]
+
+[cols="1,3",options="header"]
+|===
+| Book | Contents
+| link:{book-manual}[User Manual] | Safety, card placement and reuse, NFC cards
+| link:{book-architecture}[Architecture] | Views, ArchiMate layers, software design, SPARE, clean room, decisions, requirements
+| link:{book-guide}[Developer and Operations Guide] | Build, test, deploy, containers, scripts, CLI
+| link:{book-reference}[Reference] | K6 USB protocol, glossary, license
+| link:{book-lab}[Lab Notebook] | Next steps, hardware observations, burn timing, open experiments, rig drafts
+|===
+
+ifndef::env-github[]
+ifndef::backend-pdf[]
+PDF editions: link:{pages-url}/UserManual.pdf[User Manual], link:{pages-url}/Architecture.pdf[Architecture], link:{pages-url}/DeveloperGuide.pdf[Developer and Operations Guide], link:{pages-url}/Reference.pdf[Reference], link:{pages-url}/LabNotebook.pdf[Lab Notebook]. Source: link:{repo-url}[GitHub].
+endif::backend-pdf[]
+endif::env-github[]
+
+Start here:
+
+* link:{ref-arch}[System architecture]
+* link:{ref-card}[Running a card]
+* link:{ref-build}[Building and deploying]
+* link:{ref-next}[Next steps]
+
+Source-available for personal, non-commercial use; no AI training. See the link:{ref-license}[license]. Not affiliated with or endorsed by Wainlux.
+
+[.text-center]
+*LLMs with Lasers.*

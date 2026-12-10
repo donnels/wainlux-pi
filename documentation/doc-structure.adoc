@@ -26,7 +26,7 @@ The `REQ/ADR -> HLD -> LLD` order from `documentation-map.adoc` is checked for l
 
 == Generated Artifacts
 
-`./scripts/check_documentation_graph.py` writes:
+`./scripts/DOCS_graph_check.py` writes:
 
 * `documentation/doc-graph.json`: machine-readable nodes, edges, missing targets, cycles, duplicates and disconnected content;
 * `documentation/images/doc-structure.plantuml`: graph view with disconnected and duplicate targets highlighted.
@@ -37,8 +37,8 @@ image::doc-structure.png[Documentation dependency graph,align=center,width=95%]
 .Render the complete documentation structure diagram
 [source,bash]
 ----
-./scripts/check_documentation_graph.py --write-graph
-./scripts/generate_diagrams.sh
+./scripts/DOCS_graph_check.py --write-graph
+./scripts/DOCS_diagrams_generate.sh
 ----
 
 The JSON report is review evidence for Atlas or CI; the PlantUML graph is the human view. Neither replaces the rendered documentation consistency test.

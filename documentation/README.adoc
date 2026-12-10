@@ -1,113 +1,39 @@
-= Wainlux K6 USB Interface
-ifdef::flag-book[]
-:imagesdir-saved: {imagesdir}
-:localdir-saved: {localdir}
-:imagesdir: ./documentation/images
-:localdir: ./documentation
-endif::flag-book[]
-ifndef::flag-book[]
-ifndef::single-page[]
+= Documentation
 include::includes/include-standalone-header.adoc[]
 :imagesdir: images
-:localdir: .
-endif::single-page[]
-endif::flag-book[]
+:toc!:
+:sectnums!:
 
-Current documentation for the Rust K6 service on Pi Zero W. Protocol observations are evidence, not descriptions of vendor code.
+The documentation is published as separate books. Each book is a repository-root `.asciidoc` file that assembles the chapters below. The link:{pages-url}/[published site] renders every book as HTML and PDF.
 
-The HTTP API contract lives in `docker/docker-wainlux-rs/docker/app/api.adoc` and is served at `GET /api`. OpenAPI 3.1 is at `GET /openapi.yaml`; Swagger UI is at `GET /docs`.
+.Books
+[cols="2,3,3",options="header"]
+|===
+| Book | For | Chapters
 
-The canonical build and test command is `./scripts/build_laser.sh` from the repository root.
+| link:../README.asciidoc[Landing page]
+| Everyone
+| Project story, laser safety, status
 
-[[first-card]]
-== Card Placement and Reuse
+| link:../UserManual.asciidoc[User Manual]
+| Operators at the laser
+| link:../README.asciidoc#laser-safety[Safety], link:card-workflow.adoc[Card placement], link:nfc-cards.adoc[NFC cards]
 
-The drawings use the current measured card, K6 working reach and template geometry. The QR symbol is a generic placeholder; exact private pixels are shown only in the live app preview.
+| link:../Architecture.asciidoc[Architecture]
+| Reviewers and maintainers
+| link:architecture-views.adoc[Views], link:archimate-view.adoc[ArchiMate layers], link:software-design.adoc[Software design], link:laser-placement.adoc[Laser placement], link:spare-enterprise-context.adoc[SPARE context], link:documentation-map.adoc[Documentation map], link:../CLEAN_ROOM.adoc[Clean room], link:ADR/README.adoc[Decisions], link:REQ/README.adoc[Requirements]
 
-.Choose a card placement before placing content
-image::test-card-placement.png[Centered and left-aligned card placement,align="center"]
+| link:../DeveloperGuide.asciidoc[Developer and Operations Guide]
+| Builders and deployers
+| link:GETTING_STARTED.adoc[Getting started], link:../DEVELOPMENT.adoc[Development], link:../pi-health/README.adoc[Pi health], link:../docker/README.adoc[Containers], link:../scripts/README.adoc[Scripts], link:../cli/README.adoc[CLI]
 
-.Card-local item coordinates are translated to the bed
-image::test-card-items.png[Generic QR and optional text placement,align="center"]
+| link:../Reference.asciidoc[Reference]
+| Protocol and terms lookup
+| link:reference-k6_protocol.adoc[K6 protocol], link:includes/include-glossary.adoc[Glossary], link:includes/include-license.adoc[License]
 
-.First burn the U markings on bare backing; leave the card out
-image::test-card-guide.png[U markings on bare backing without the card,align="center"]
+| link:../LabNotebook.asciidoc[Lab Notebook]
+| Experimenters
+| link:next-steps.adoc[Next steps], link:hardware-observations.adoc[Hardware observations], link:doing-debugging.adoc[Burn timing], link:unverified-protocol-experiments.adoc[Unverified experiments]
+|===
 
-.Real mode, firmware detected; no job or review loaded
-image::capt-ui-real-idle.png[Real-mode idle UI with K6 and battery health,align="center"]
-
-.Real mode with a synthetic reviewed recovery-card preview; no burn started
-image::capt-ui-real-review.png[Real-mode reviewed raster preview,align="center"]
-
-For a new backing, place the bare backing and start the optional markings stage first. Confirm physical rest, inspect the markings and explicitly accept or record a deviation. Only then place the card against those marks and acknowledge placement. Edit content in the primary form and positions under Layout and sizing; Review output requests the Pi's exact raster. A repeat card can reuse the same markings without burning them again. For a second side, inspect and accept the first side, confirm rest, flip the card into the same guide, confirm placement and start that stage separately. No verdict starts the next stage.
-
-== Architecture Diagrams
-
-These diagrams explain how the running Rust service, its hardware/API boundary, external clients and the manually gated workflow fit together.
-
-.System context across development, production and client devices
-image::arch-ctx.png[System context,align="center"]
-
-.Runtime components and ownership
-image::app-rust.png[Rust service architecture,align="center"]
-
-.Source files, client paths and cross-feature dependencies
-image::app-topo.png[Codebase source topology,align="center"]
-
-.One reviewed stage from API submission through physical verdict
-image::test-seq-stage.png[Reviewed card stage sequence,align="center"]
-
-.External clients and the operator UI share the same API
-image::app-api.png[Card API client sequence,align="center"]
-
-.The Pi coordinates local recording and laser events while an external worker analyzes audio
-image::test-seq-audio.png[Pi capture and external audio analysis sequence,align="center"]
-
-.Phone-driven audio test and analyzer pass-through
-image::test-audio.png[Phone-driven audio test swimlane,align="center"]
-
-.Clean-room Ghidra analysis and implementation handoff
-image::test-seq-ghidra.png[Ghidra-assisted protocol analysis,align="center"]
-
-include::GETTING_STARTED.adoc[leveloffset=+1]
-
-include::software-design.adoc[leveloffset=+1]
-
-[[documentation-map]]
-include::documentation-map.adoc[leveloffset=+1]
-
-The generated documentation graph and its image catalog remain repository maintenance artifacts. They are not part of the reader-facing handbook.
-
-[[pi-health]]
-include::../pi-health/README.adoc[leveloffset=+1]
-
-[[protocol-reference]]
-include::reference-k6_protocol.adoc[leveloffset=+1]
-
-include::unverified-protocol-experiments.adoc[leveloffset=+1]
-
-[[hardware-observations]]
-include::hardware-observations.adoc[leveloffset=+1]
-[[spare-enterprise-context]]
-include::spare-enterprise-context.adoc[leveloffset=+1]
-
-include::nfc-cards.adoc[leveloffset=+1]
-
-[[burn-timing]]
-include::doing-debugging.adoc[leveloffset=+1]
-
-[[next-steps]]
-include::next-steps.adoc[leveloffset=+1]
-
-[appendix]
-[[adr-index]]
-include::ADR/README.adoc[leveloffset=+1]
-
-[appendix]
-[[req-index]]
-include::REQ/README.adoc[leveloffset=+1]
-
-ifdef::flag-book[]
-:imagesdir: {imagesdir-saved}
-:localdir: {localdir-saved}
-endif::flag-book[]
+Protocol documents describe observed bytes and behavior, not vendor implementation. Build and test commands: `./scripts/LASER_build.sh` for the service, `./scripts/DOCS_test.sh` and `./scripts/DOCS_build.sh` for the books.

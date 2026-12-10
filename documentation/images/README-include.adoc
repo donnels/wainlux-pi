@@ -34,7 +34,7 @@ All `*.plantuml` files use the shared `style-plantuml.puml` for consistent styli
 .Render all diagrams in both formats
 [source,bash]
 ----
-./scripts/generate_diagrams.sh
+./scripts/DOCS_diagrams_generate.sh
 ----
 
 === Bytefield-SVG Diagrams

@@ -1,10 +1,9 @@
 @startuml
 !include style-plantuml.puml
-title Phone-driven audio recording and upload (implemented path)
+title Run recording: HAT microphone or external recorder
 
 |User|
 start
-:Start Voice Memos recording;
 :Open the Pi UI (desktop or phone);
 :Select a Real card stage or test step\n(e.g. audio compare low/full power);
 
@@ -17,19 +16,27 @@ start
 :Return expected goal and pattern;
 
 |Pi operator UI|
-:Show pattern and confirmation;
+:Show pattern and recording choice\n(HAT preselected when available);
 
-|User|
-:Confirm Voice Memos is recording;
-:Tap Start;
-
-|Pi operator UI|
-:Play 3-tone preamble + 6-digit DTMF recording ID;
-:POST /api/run (with sync_marker);
-
-|Pi Rust service|
-:Validate planned attempt;
-:Append sync_marker to runs.jsonl;
+if (Recording?) then (HAT microphone)
+  |User|
+  :Tap Start;
+  |Pi operator UI|
+  :POST /api/run (hat_recording);
+  |Pi Rust service|
+  :Start HAT recorder (8 kHz mono WAV);
+  :Play calibration cue on the HAT speaker (optional);
+  :Append sync_marker (cue hat_clock,\nrequest position in the recording);
+else (External recorder)
+  |User|
+  :Start Voice Memos and confirm;
+  :Tap Start;
+  |Pi operator UI|
+  :Play 3-tone preamble + 6-digit DTMF recording ID;
+  :POST /api/run (sync_marker);
+  |Pi Rust service|
+  :Append sync_marker to runs.jsonl;
+endif
 
 |Laser driver + K6|
 :Run prepared operations;
@@ -37,22 +44,24 @@ start
 
 |Pi Rust service|
 :Append ran outcome + trace summary;
-:Deliver timing-only bundle in background (if configured);
-:Expose upload control and phone upload QR;
-
-|User|
-:Export Voice Memo (.m4a/.wav) and upload;
-
-|Pi operator UI / Phone upload page|
-:POST /api/audio-analyses\n(raw audio + X-Attempt-ID);
-
-|Pi Rust service|
-:Require matching completed Real attempt + sync_marker;
-:Forward audio and filtered events to analyzer (:8090);
+if (Recording?) then (HAT microphone)
+  :Stop recorder 3 s after the run;
+  :Forward WAV and filtered events to analyzer (:8090);
+  :Delete WAV after the report is stored;
+else (External recorder)
+  :Expose upload control and phone upload QR;
+  |User|
+  :Export Voice Memo (.m4a/.wav) and upload;
+  |Pi operator UI / Phone upload page|
+  :POST /api/audio-analyses\n(raw audio + X-Attempt-ID);
+  |Pi Rust service|
+  :Require matching completed Real attempt + sync_marker;
+  :Forward audio and filtered events to analyzer (:8090);
+endif
 
 |External audio container (:8090; no laser control)|
 :Validate Bearer token and attempt/event match;
-:Decode DTMF ID, encode playback MP3, render timeline HTML;
+:Align on Pi clock (HAT) or decoded cue (external);\nencode playback MP3, render timeline HTML;
 :Persist artifacts under rolling/pinned budget;
 
 |Pi Rust service|

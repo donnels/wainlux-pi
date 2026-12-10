@@ -1,22 +1,25 @@
-= FR-011: Material Placement
+= FR-011: Material and Jig Placement
 
 == Status
-Implemented in the Rust composition layer.
+Implemented in the Rust composition and service layers.
 
 == Requirement
-Represent the piece, backing, guide and content geometry in millimetres. Refuse any generated burn rectangle outside the K6's declared reach or the piece's etch area.
+Represent the machine reach, allowed jig `burn_area`, piece, backing, guide and content geometry in millimetres from top-left home `(0, 0)`. Support four operating modes: free placement, burned-guide placement, open sighting jigs (placing the laser relative to an object), and confining pocket jigs (placing an object relative to the laser). Refuse any generated burn rectangle outside the machine's declared reach, the active jig's `burn_area`, or the piece's etch area.
 
 == Acceptance
 
-* Materials define dimensions, role and machine-specific settings.
-* Placement supports the configured centered and left layouts; guide segments are emitted only where they fit.
-* Content positions are relative to the piece and translated to bed coordinates.
-* Out-of-area content is rejected without clipping or silent resizing.
+* Materials define dimensions, role and machine-specific settings independently of jig shape.
+* Free and burned-guide placement support `left` and `centred` layouts; guide segments are emitted only where they fit wholly inside `burn_area`.
+* Jigs load as one declarative TOML file per jig (`jigs/<id>.toml`), enforcing a hard `burn_area` keep-in rectangle inside machine reach.
+* Confining jigs declare optional `pocket_mm` shape bounds without restricting material composition or power/depth settings; open sighting jigs omit `pocket_mm` and accept any shape and material.
+* `etch_area` defaults to symmetric centering on the piece (`symmetric = true`) and supports an explicit opt-out (`symmetric = false`) for free placement inside `piece ∩ burn_area`.
+* Content positions are relative to the piece and translated to bed coordinates; out-of-area content is rejected without clipping or silent resizing.
+* Machine Tests provide 1 mm vertical and horizontal single-band caliper rulers and a jig-removed `burn_area` outline check to dial in physical jigs against the laser bed.
 
 The current K6 normal profile is 80 x 75 mm.
 ifdef::single-page[]
-Card dimensions and placement assumptions are in <<adr-025-placement,ADR-025>> and the included API contract.
+Placement modes are detailed in <<laser-placement,Laser Placement Modes and Fixture Design>>, <<adr-025-placement,ADR-025>>, <<adr-037-jig-placement-and-calibration,ADR-037>> and the included API contract.
 endif::single-page[]
 ifndef::single-page[]
-Card dimensions and placement assumptions are in link:../ADR/ADR-025-placement.adoc[ADR-025] and the service materials file.
+Placement modes are detailed in link:../laser-placement.adoc[Laser Placement Modes and Fixture Design], link:../ADR/ADR-025-placement.adoc[ADR-025], link:../ADR/ADR-037-jig-placement-and-calibration.adoc[ADR-037] and the service materials and jig files.
 endif::single-page[]

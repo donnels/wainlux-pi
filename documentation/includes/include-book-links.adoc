@@ -1,0 +1,3 @@
+// Cross-book link targets. Defined once in the landing page so GitHub,
+// which does not process includes, renders README.asciidoc complete.
+include::../../README.asciidoc[tag=book-links]

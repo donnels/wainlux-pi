@@ -1,0 +1,40 @@
+= Wainlux K6 Pi: Lab Notebook
+:repo-file: LabNotebook
+include::documentation/includes/include-book.adoc[]
+
+include::documentation/includes/include-formatting-content-html-pdf.adoc[]
+
+[.lead]
+Measurements, open experiments and what comes next.
+
+[[next-steps]]
+include::documentation/next-steps.adoc[leveloffset=+1]
+
+[[hardware-observations]]
+include::documentation/hardware-observations.adoc[leveloffset=+1]
+
+[[burn-timing]]
+include::documentation/doing-debugging.adoc[leveloffset=+1]
+
+include::documentation/unverified-protocol-experiments.adoc[leveloffset=+1]
+
+== Rig Drafts
+
+Draft parts support the laser workflow; they are not yet qualified fixtures. These renders were imported from the OpenSCAD examples at revision `81fdbb16596328078928e6006d2d05a426f4a37e` (7 December 2026). Source links pin that same revision.
+
+.DRAFT — K6 baseplate and mounting tabs, Rev 2.6
+image::draft-lasermount-v2.6.png[DRAFT K6 laser baseplate and mount,align=center,width=420]
+
+link:https://github.com/donnels/openscad-examples/blob/81fdbb16596328078928e6006d2d05a426f4a37e/openscad/laserRig/laserMount.scad[laserMount.scad source]
+
+.DRAFT — card and RFID shielding sleeve storage
+image::draft-cardholder.png[DRAFT NFC card holder,align=center,width=420]
+
+link:https://github.com/donnels/openscad-examples/blob/81fdbb16596328078928e6006d2d05a426f4a37e/openscad/laserRig/cardholder.scad[cardholder.scad source]
+
+The holder is storage only for cards and their RF shielding sleeves. It is not a feeder, registration fixture or part of the laser workflow.
+
+.DRAFT — Pi, UPS Lite and camera mounting plate
+image::draft-pi-ups-cam-mount.png[DRAFT Pi UPS and camera mount,align=center,width=420]
+
+link:https://github.com/donnels/openscad-examples/blob/81fdbb16596328078928e6006d2d05a426f4a37e/openscad/laserRig/upsmountpluscam.scad[upsmountpluscam.scad source]

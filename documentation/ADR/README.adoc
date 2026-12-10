@@ -4,6 +4,7 @@ Only decisions that remain in force for the Rust service are listed here. Sean D
 
 ifdef::single-page[]
 Clean-room methodology is summarized in <<clean-room-statement>>.
+
 * <<adr-002-serial-communication,ADR-002: K6 serial transport>>
 * <<adr-006-clean-room,ADR-006: Clean-room protocol work>>
 * <<adr-007-asciidoc,ADR-007: AsciiDoc>>
@@ -24,10 +25,11 @@ Clean-room methodology is summarized in <<clean-room-statement>>.
 * <<adr-034-rust-host-health-service,ADR-034: Rust host health service>>
 * <<adr-035-spare-graceful-power-policy,ADR-035: SPARE graceful power-loss policy>>
 * <<adr-036-spare-mqtt-enterprise-plane,ADR-036: SPARE MQTT enterprise plane>>
+* <<adr-037-jig-placement-and-calibration,ADR-037: Jig placement and calibration>>
+* <<adr-038-authentication-and-rbac,ADR-038: Authentication, OIDC SSO and RBAC>>
 endif::single-page[]
 
 ifdef::single-page[]
-[appendix]
 [[adr-002-serial-communication]]
 include::ADR-002-serial-communication.adoc[leveloffset=+1]
 [[adr-006-clean-room]]
@@ -68,9 +70,14 @@ include::ADR-034-rust-host-health-service.adoc[leveloffset=+1]
 include::ADR-035-spare-graceful-power-policy.adoc[leveloffset=+1]
 [[adr-036-spare-mqtt-enterprise-plane]]
 include::ADR-036-spare-mqtt-enterprise-plane.adoc[leveloffset=+1]
+[[adr-037-jig-placement-and-calibration]]
+include::ADR-037-jig-placement-and-calibration.adoc[leveloffset=+1]
+[[adr-038-authentication-and-rbac]]
+include::ADR-038-authentication-and-rbac.adoc[leveloffset=+1]
 endif::single-page[]
 ifndef::single-page[]
 Clean-room methodology lives in link:../../CLEAN_ROOM.adoc[the clean-room statement].
+
 * link:ADR-002-serial-communication.adoc[ADR-002: K6 serial transport]
 * link:ADR-006-clean-room.adoc[ADR-006: Clean-room protocol work]
 * link:ADR-007-asciidoc.adoc[ADR-007: AsciiDoc]
@@ -91,4 +98,6 @@ Clean-room methodology lives in link:../../CLEAN_ROOM.adoc[the clean-room statem
 * link:ADR-034-rust-host-health-service.adoc[ADR-034: Rust host health service]
 * link:ADR-035-spare-graceful-power-policy.adoc[ADR-035: SPARE graceful power-loss policy]
 * link:ADR-036-spare-mqtt-enterprise-plane.adoc[ADR-036: SPARE MQTT enterprise plane]
+* link:ADR-037-jig-placement-and-calibration.adoc[ADR-037: Jig placement and calibration]
+* link:ADR-038-authentication-and-rbac.adoc[ADR-038: Authentication, OIDC SSO and RBAC]
 endif::single-page[]

@@ -7,10 +7,10 @@ ifndef::flag-book[]
 :imagesdir: images
 endif::flag-book[]
 
-Recovery codes and short instructions can share one text payload in a QR and an NFC Text record on a wooden NTAG215 card. A phone can read either. Neither format encrypts the data.
+We put recovery codes and short instructions in one plaintext payload, stored as a QR and an NFC Text record on a wooden NTAG215 card. A phone can read either.
 
 ifdef::single-page[]
-The <<cli-client>> owns submission commands and sample inputs. The Pi renders the cards; the CLI has no PDF or QR generator. The same <<project-license>> covers this guidance and the code.
+The link:{book-guide}#cli-client[Card CLI Client] owns submission commands and sample inputs. The Pi renders the cards; the CLI has no PDF or QR generator. The same link:{book-reference}#project-license[project license] covers this guidance and the code.
 endif::single-page[]
 ifndef::single-page[]
 See link:../cli/README.adoc[Card CLI Client] for submission commands and examples and link:../LICENSE[the root project license]. The Pi renders the cards; the CLI has no PDF or QR generator.
@@ -18,20 +18,20 @@ endif::single-page[]
 
 == Reader/Writer Integration
 
-The proposed HW-147 board has visible SCK/MISO/MOSI/SS SPI pins and a separate TXD/RXD UART header. Its controller, protocol, supply/logic voltage, tag compatibility, GPIO assignment and sharing with the proposed audio/display HAT remain unverified. Do not infer a supported UART or SPI driver from the pin labels. Hardware photos are in the Next Steps hardware section.
+A phone reads and writes NFC cards today. The proposed HW-147 board has SCK/MISO/MOSI/SS SPI pins and a separate TXD/RXD UART header. Its controller, protocol, voltage, tag support, GPIO assignment and sharing with the audio/display HAT are unverified. Hardware photos are in the Next Steps hardware section.
 
-There is no NFC reader/writer adapter in the service or CLI yet. Implement it separately from laser control: detect the supported tag and capacity, read existing records, require an explicit operator-confirmed write, then read back and compare the complete payload. A read or write must never start a laser job. Reject incompatible or insufficient-capacity tags without silently truncating data or overwriting unrelated records. Test with synthetic data first.
+The service and CLI have no NFC reader/writer adapter yet. The planned adapter is separate from laser control: detect the tag and capacity, read existing records, write only after operator confirmation, then read back and compare the full payload. NFC operations never start a laser job. Reject incompatible or too-small tags without truncating or overwriting unrelated records. Test with synthetic data first.
 
-The capacity reference below covers only one English NDEF Text record on a Type 2 tag. Neither the CLI nor service currently validates NFC storage. Future Wi-Fi or vCard records may use other NDEF record types and overhead; these limits must not be reused unchanged for them. The service's Wi-Fi QR and vCard QR are not themselves an NFC writer implementation.
+The capacity table covers one English NDEF Text record on a Type 2 tag only. Neither the CLI nor the service validates NFC storage. Future Wi-Fi or vCard records need their own limits.
 
 == Synthetic Demo
 
-Use `cli/inputs/synthetic-codes.txt`, not a private file. The fictional values cannot unlock GitHub. Submit the file through the CLI, review the Pi-generated QR, and scan it with QRbot in text view, not a detected link. Test phone reading and NFC read-back before real codes.
+Use `cli/inputs/synthetic-codes.txt`, not a private file; its fictional codes unlock nothing. Submit it through the CLI, review the Pi-generated QR, and scan it with QRbot in text view. Test phone reading and NFC read-back before using real codes.
 
 .Historical synthetic recovery-code QR, not a current Pi rendering
 image::capt-recovery-qr.png[Synthetic recovery-code QR,420]
 
-This retained illustration includes fictional instructions and codes. It does not update with the sample file and is not the raster to engrave. Use the live Pi preview for the exact submitted payload and geometry.
+This illustration does not track the sample file. Use the live Pi preview for the exact payload and geometry.
 
 [WARNING]
 ====
@@ -48,11 +48,9 @@ NTAG215,504,489
 NTAG216,888,873
 |===
 
-These limits count UTF-8 bytes, one English NDEF Text record, and Type 2 TLV overhead.
-Maximum text includes codes, instructions, and separators under this layout.
-Use one Text record with language `en`. Add no other records.
-NFC Tools may use a different layout. Its write check and a read-back are final.
-Shorten instructions if the payload does not fit. Do not drop codes.
+Limits count UTF-8 bytes of codes, instructions and separators in one `en` NDEF Text record with Type 2 TLV overhead. Add no other records.
+NFC Tools may use a different layout; its write check and a read-back are final.
+If the payload does not fit, shorten the instructions, not the codes.
 
 == Make The Card
 
@@ -67,99 +65,62 @@ Shorten instructions if the payload does not fit. Do not drop codes.
 . Scan the finished QR and read the assembled NFC card again.
 . Store the card in an opaque, RF-shielded, credit-card-size holder. Check that NFC cannot be read while enclosed.
 
-The service owns QR encoding, fonts, sizing and exact per-side pixels. Submit a codes-only UTF-8 file for a recovery card; do not encode a login password with recovery codes. Review the Pi preview and physical size before starting. Wood grain, surface finish, contrast and module size affect scanning.
+The service owns QR encoding, fonts, sizing and per-side pixels. Submit a codes-only UTF-8 file; do not include a login password. Wood grain, finish, contrast and module size affect scanning.
 
 == Recover
 
 Remove the card from its holder.
 Read its NFC Text record with NFC Tools, or scan its QR with QRbot.
 Display or copy the codes and instructions. Follow the service's recovery steps.
-Stock iPhone Camera and background NFC reading may not display plain text.
-The reader apps are required for this workflow. Reading works offline.
+Stock iPhone Camera and background NFC reading may not display plain text, so use the reader apps. Reading works offline.
 
 == Protect
 
-Anyone who reads the QR or NFC can read the codes. An opaque holder hides the QR; RF shielding limits NFC access but does not encrypt the tag. Test the holder. Neither the wood nor holder is waterproof or indestructible.
+The QR and NFC record are plaintext. The opaque holder hides the QR and RF shielding blocks casual NFC reads; test the holder. Wood and holder are not waterproof.
 
 === Theft And Password Separation
 
-Treat the card and paper backup as secrets. Store them under lock, not in an everyday
-wallet. A thief can photograph the QR or copy the NFC record without leaving a mark.
-The holder does not protect the contents after it is opened.
+Store the card and paper backup under lock, not in a wallet.
 
-Keep the login password in a secure password manager, separate from these backups.
-Do not include it in the recovery input, instructions, QR, NFC, or paper backup.
-For GitHub's password-and-recovery-code flow, a leaked code set alone does not
-provide the password. Storing both together can give a thief both login factors.
-Separation reduces that risk; it does not make stolen codes harmless.
-For some services a recovery code alone is enough. Check the service's rules.
-The CLI cannot detect a password mistakenly included in an input file.
+Keep the login password in a password manager, never in the recovery input, QR, NFC or paper backup. With GitHub's password-plus-recovery-code flow, stolen codes alone do not give the password. Some services accept a recovery code alone; check the service's rules. The CLI cannot detect a password in an input file.
 
 === Workflow Leaks
 
-Every plaintext step can leave a copy: downloaded codes, generated files, phone
-Photos and cloud sync, QRbot history, NFC Tools records, the clipboard, print queues,
-and laser job files. The apps and devices must be trusted. Offline use alone does
-not prove that they will never retain or upload data.
-Use a trusted local printer and laser. Do not send real jobs to a shop.
-Check app retention and sync settings. Remove temporary files, scan history,
-clipboard contents, and job copies when done. Deletion is not secure erasure.
+Plaintext copies can remain in downloads, generated files, phone Photos and cloud sync, QRbot history, NFC Tools records, the clipboard, print queues and laser job files.
+Use a trusted local printer and laser; do not send real jobs to a shop.
+Check app retention and sync settings. Remove temporary files, scan history, clipboard contents and job copies when done.
 
 === Loss And The Paper Backup
 
-Keep an independently prepared paper backup in a separately secured location, not in the card holder.
-Readable codes and instructions provide another way back in if the card is lost, damaged,
-or unreadable, without needing an NFC or QR reader. Verify the paper against the source.
-An extra copy improves availability but creates another secret to secure.
+Keep the paper backup in a separate secured location, not in the card holder, and verify it against the source. It works without an NFC or QR reader.
 
-If the card, paper backup, or a digital copy is lost, stolen, or possibly copied,
-use the remaining recovery method to secure the account. Generate a new code set
-promptly and replace every backup, including the paper copy and engraved QR.
-Do not wait for proof of misuse. The remaining backup restores access; it does not
-revoke the lost one. Keep a spare authentication method too.
+If the card, paper backup or a digital copy is lost, stolen or possibly copied, use the remaining method to secure the account, generate a new code set promptly and replace every backup, including the engraved QR. Keep a spare authentication method.
 
-Track spent codes separately. When you replace the code set, rewrite NFC and replace
-the engraved QR or the card. A rewritten tag does not update an old engraving.
-Marking a spent code on paper does not update NFC or the QR.
+Track spent codes separately. After replacing the code set, rewrite NFC and replace the engraved QR or card.
 
 === Optional Access Protection And Encryption
 
-The card has no read password or PIN. The tool relies on physical custody to keep recovery simple.
+The card has no read password or PIN; it relies on physical custody.
 
-NTAG215 supports optional 32-bit read protection, but the CLI does not configure it. Write-only protection does not hide codes. A tag password is not encryption and cannot protect the printed or engraved QR. It also adds a secret that must be retained.
+NTAG215 supports optional 32-bit read protection; the CLI does not configure it. It would not cover the engraved QR. An NFC-only card could omit the QR and printed codes and use read protection.
 
-An NFC-only card could omit the QR and printed codes, then use tag read protection. Keep the separate paper backup secure. Without read protection, NFC data remains readable.
-
-Encryption would require encrypting both QR and NFC payloads and using a local phone decryptor. It adds a key, a recovery step and tag-space overhead; losing the key can make recovery impossible. The tool does not implement encryption. This design instead separates the login password and secures the card and paper copy. Higher-risk accounts may need stronger protection.
+The tool does not encrypt payloads. Encryption would need both QR and NFC payloads encrypted, a local phone decryptor and a retained key. This design instead separates the login password and secures the card and paper copy.
 
 == Security Review
 
-This personal backup is not a certified authenticator.
+This is a personal backup, not a certified authenticator. No DoD, FIPS or NIST assurance-level compliance is claimed.
 
-https://pages.nist.gov/800-63-4/sp800-63b.html[NIST SP 800-63B-4], section 4.2.1.1,
-allows saved recovery codes in QR form. It says to keep them offline and store them
-securely. The chosen format fits that advice. Safe custody still depends on the owner.
-NIST's server-side hashing rules are for the service's verifier. Hashing the backup
-would make the original codes unrecoverable; it is not a backup protection method.
-
-https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication-recovery-methods[GitHub's recovery guidance]
-supports printed copies, recommends a secure password manager, and warns against
-sharing codes. It recommends two or more authentication methods. Keep a spare
-security key or another supported method separate from the primary phone.
-
-https://www.cac.mil/Common-Access-Card/Managing-Your-CAC/[DoD CAC guidance]
-protects the PIN and requires revocation of lost or compromised cards.
-A CAC gates access with a PIN and locks after failed attempts.
-The QR and plain NFC record have no such gate. NTAG215 is not a CAC replacement.
-I do not claim DoD, FIPS, or NIST assurance-level compliance.
+* https://pages.nist.gov/800-63-4/sp800-63b.html[NIST SP 800-63B-4], section 4.2.1.1, allows saved recovery codes in QR form, kept offline and stored securely. Its hashing rules apply to the service's verifier, not to a backup.
+* https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication-recovery-methods[GitHub's recovery guidance] supports printed copies, recommends a password manager and two or more authentication methods, and warns against sharing codes. Keep a spare security key or other method separate from the primary phone.
+* https://www.cac.mil/Common-Access-Card/Managing-Your-CAC/[DoD CAC guidance] gates the card with a PIN, locks after failed attempts and revokes lost cards. The QR and plain NFC record have no such gate; NTAG215 is not a CAC replacement.
 
 === Local Files
 
 [TIP]
 ====
-Digital copies are plaintext. Unix permissions do not protect against the file owner, administrators, malware, backups or theft of an unlocked device. Use encrypted storage and trusted, updated devices. Keep unnecessary copies out of Photos, cloud sync, shared folders, email and chat.
+Digital copies are plaintext. Use encrypted storage on trusted, updated devices, and keep copies out of Photos, cloud sync, shared folders, email and chat.
 
-Local permissions: use directory mode `0700` and file mode `0600` for `cli/private/`. The CLI does not create outputs or enforce input permissions. Keep these restrictions when replacing files. Permissions do not encrypt data.
+Use directory mode `0700` and file mode `0600` for `cli/private/`, and keep them when replacing files. The CLI does not create outputs or enforce input permissions.
 ====
 
 Run from the repository root on Unix:
@@ -173,10 +134,7 @@ chmod 600 cli/private/github-recovery-codes.txt
 
 [WARNING]
 ====
-Suitable only as a physically secured personal backup with controlled
-processing and prompt replacement after loss. It is not theft-resistant storage.
-Source permissions, device encryption, app retention, holder shielding, and physical
-custody are not all enforced or verified by this tool. It is your choice to use or not use it.
+Use only as a physically secured personal backup, with controlled processing and prompt replacement after loss. The tool does not enforce source permissions, device encryption, app retention, holder shielding or custody.
 ====
 
 == Workflow

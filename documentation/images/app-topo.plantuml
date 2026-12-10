@@ -10,17 +10,23 @@ package "Rust workspace: docker/docker-wainlux-rs/docker" {
     component "main.rs\nprocess entry" as Main
     component "lib.rs\nHTTP router + coordination\nbounded workers" as App
     component "audio.rs\nanalyzer proxy + phone upload" as AudioClient
+    component "hat.rs + hat_recording.rs\noptional HAT display, diagnostics, mic" as Hat
     component "trace.rs\nstreamed traces + log + TOC" as Trace
     component "workflow.rs\ntyped lifecycle + safe records" as Workflow
     component "prepared.rs\nretained operations + raster merge\none runner" as Prepared
     component "ui.html\nembedded browser client" as UI
     component "job.rs\ncard composition and stages" as Job
+    component "jigs.rs\njig burn_area & shape fit" as Jigs
     component "ladder.rs\ntyped test recipes" as Ladder
     component "templates.rs\nform schema and bindings" as Templates
     component "test_catalog.rs\ntest metadata" as Catalog
     component "materials.rs\nmaterial profiles" as Materials
     component "assets.rs\nembedded raster assets" as Assets
-    folder "materials.toml\ntests.toml\nuse-cases/*.toml" as Config
+    folder "materials.toml\ntests.toml\nuse-cases/*.toml\njigs/*.toml" as Config
+  }
+
+  package "hat-display" {
+    component "lib.rs + hardware.rs\nST7789, GPIO, ALSA bins" as HatCrate
   }
 
   package "compose" {
@@ -53,7 +59,10 @@ package "cli: wainlux-client" {
   component "src/main.rs\narguments and entry point" as CardCLI
   component "submit.rs\nJSON job + text-file input" as Submit
 }
-folder "scripts/\nbuild, deploy, scan, docs, audio" as Scripts
+package "pi-health: SPARE" {
+  component "src/main.rs\nhost UPS telemetry (:8093)" as PiHealth
+}
+folder "scripts/\nbuild, deploy, scan, docs, audio, spare" as Scripts
 node "Wainlux K6" as Device
 database "DATA_DIR/runs.jsonl\nDATA_DIR/jobs/<id>/" as Log
 
@@ -61,9 +70,13 @@ Operator --> Browser
 Main --> App : Config::from_env / serve
 App --> UI : embeds
 App --> AudioClient : upload / report / retention
+App --> Hat : optional display / mic / tests
+App --> PiHealth : HTTP :8093 UPS health
+Hat --> HatCrate : ST7789 / GPIO / WAV
 App --> Trace : log, TOC, trace windows, retry
 Browser --> App : review, plan, run, verdict
 App --> Job : producer review and card stages
+App --> Jigs : load jig TOMLs
 App --> Templates : load/edit form definitions
 App --> Catalog : load test definitions
 App --> Materials : resolve settings
@@ -79,6 +92,7 @@ Trace --> Log : append log & stream traces
 
 Templates --> Job : JobReq / items
 Catalog --> Ladder : Step identifiers
+Job --> Jigs : burn_area & piece placement
 Job --> ComposeLib : placement and raster composition
 Job --> Prepared : card operations + shared pixels
 Ladder --> Prepared : test operations + shared pixels

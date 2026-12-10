@@ -20,7 +20,7 @@ if (Pass, or approved expiring exception?) then (yes)
   if (Operational check succeeds?) then (yes)
     :Keep the previous image for rollback;
   else (no)
-    :Restore the previous image with rollback_container_image.sh;
+    :Restore the previous image with CONTAINER_rollback.sh;
   endif
 else (no)
   :Do not promote candidate;

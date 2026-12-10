@@ -51,6 +51,11 @@ image::app-topo.png[Wainlux source topology - ownership and dependencies,align=c
 
 .Workflow: Card Job Lifecycle
 image::biz-wfl-job.png[Workflow: Card Job Lifecycle,align=center,width=80%]
+[[image-biz-wfl-placement]]
+=== Placement Modes: BPMN-style selection and execution process
+
+.Placement Modes: BPMN-style selection and execution process
+image::biz-wfl-placement.png[Placement Modes: BPMN-style selection and execution process,align=center,width=80%]
 == Testing
 
 [[image-test-analysis-timeline]]
@@ -59,10 +64,20 @@ image::biz-wfl-job.png[Workflow: Card Job Lifecycle,align=center,width=80%]
 .Test analysis timeline
 image::test-analysis-timeline.png[Test analysis timeline,align=center,width=80%]
 [[image-test-audio]]
-=== Phone-driven audio recording and upload (implemented path)
+=== Run recording: HAT microphone or external recorder
 
-.Phone-driven audio recording and upload (implemented path)
-image::test-audio.png[Phone-driven audio recording and upload (implemented path),align=center,width=80%]
+.Run recording: HAT microphone or external recorder
+image::test-audio.png[Run recording: HAT microphone or external recorder,align=center,width=80%]
+[[image-test-caliper-horizontal]]
+=== Test caliper horizontal
+
+.Test caliper horizontal
+image::test-caliper-horizontal.png[Test caliper horizontal,align=center,width=80%]
+[[image-test-caliper-vertical]]
+=== Test caliper vertical
+
+.Test caliper vertical
+image::test-caliper-vertical.png[Test caliper vertical,align=center,width=80%]
 [[image-test-card-guide]]
 === Test card guide
 
@@ -140,6 +155,11 @@ image::prot-rx-08-error.png[Prot rx 08 error,align=center,width=80%]
 
 .Prot rx 09 ack
 image::prot-rx-09-ack.png[Prot rx 09 ack,align=center,width=80%]
+[[image-prot-rx-end-marker]]
+=== Prot rx end marker
+
+.Prot rx end marker
+image::prot-rx-end-marker.png[Prot rx end marker,align=center,width=80%]
 [[image-prot-rx-heartbeat]]
 === Prot rx heartbeat
 
@@ -207,6 +227,11 @@ image::prot-tx-ff-version.png[Prot tx ff version,align=center,width=80%]
 
 .Hw cyd 28 tft
 image::hw-cyd-28-tft.jpg[Hw cyd 28 tft,align=center,width=80%]
+[[image-hw-k6-rig-jig-removed]]
+=== Hw k6 rig jig removed
+
+.Hw k6 rig jig removed
+image::hw-k6-rig-jig-removed.jpg[Hw k6 rig jig removed,align=center,width=80%]
 [[image-hw-nfc-reader-hw147-back]]
 === Hw nfc reader hw147 back
 
@@ -217,6 +242,11 @@ image::hw-nfc-reader-hw147-back.jpg[Hw nfc reader hw147 back,align=center,width=
 
 .Hw nfc reader hw147 front
 image::hw-nfc-reader-hw147-front.jpg[Hw nfc reader hw147 front,align=center,width=80%]
+[[image-hw-pi-stack-test-holder]]
+=== Hw pi stack test holder
+
+.Hw pi stack test holder
+image::hw-pi-stack-test-holder.jpg[Hw pi stack test holder,align=center,width=80%]
 == Capture
 
 [[image-capt-20260127-124112]]
@@ -239,6 +269,16 @@ image::capt-20260127-124337.jpg[Capt 20260127 124337,align=center,width=80%]
 
 .Capt 2426611769506763096
 image::capt-2426611769506763096.jpg[Capt 2426611769506763096,align=center,width=80%]
+[[image-capt-blank-card-stack]]
+=== Capt blank card stack
+
+.Capt blank card stack
+image::capt-blank-card-stack.jpg[Capt blank card stack,align=center,width=80%]
+[[image-capt-example-wifi-card]]
+=== Capt example wifi card
+
+.Capt example wifi card
+image::capt-example-wifi-card.jpg[Capt example wifi card,align=center,width=80%]
 [[image-capt-k6-pi-rig]]
 === Capt k6 pi rig
 
@@ -284,15 +324,15 @@ image::doc-structure.png[Documentation dependency graph,align=center,width=80%]
 == Other
 
 [[image-draft-cardholder]]
-=== Draft cardholder
+=== Draft card and RFID shielding sleeve storage
 
-.Draft cardholder
-image::draft-cardholder.png[Draft cardholder,align=center,width=80%]
-[[image-draft-lasermount-v2-2]]
-=== Draft lasermount v2.2
+.Draft card and RFID shielding sleeve storage
+image::draft-cardholder.png[Draft card and RFID shielding sleeve storage,align=center,width=80%]
+[[image-draft-lasermount-v2-6]]
+=== Draft lasermount v2.6
 
-.Draft lasermount v2.2
-image::draft-lasermount-v2.2.png[Draft lasermount v2.2,align=center,width=80%]
+.Draft lasermount v2.6
+image::draft-lasermount-v2.6.png[Draft lasermount v2.6,align=center,width=80%]
 [[image-draft-pi-ups-cam-mount]]
 === Draft pi ups cam mount
 

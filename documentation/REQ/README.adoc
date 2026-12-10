@@ -5,7 +5,8 @@ Active requirements are listed below. Numbering gaps are intentional; superseded
 == Functional
 
 ifdef::single-page[]
-Historical physical evidence is in <<hardware-observations>>.
+Historical physical evidence is in link:{book-lab}#hardware-observations[Hardware Observations].
+
 * <<fr-001-burn-raster-image,FR-001: Reviewed raster execution>>
 * <<fr-002-generate-wifi-qr,FR-002: WiFi QR composition>>
 * <<fr-003-progress-and-timing,FR-003: Progress and timing>>
@@ -19,7 +20,8 @@ Historical physical evidence is in <<hardware-observations>>.
 * <<fr-018-spare-power-event-protection,FR-018: SPARE power-event protection>>
 endif::single-page[]
 ifndef::single-page[]
-Historical physical evidence is in <<hardware-observations>>.
+Historical physical evidence is in link:../hardware-observations.adoc[Hardware Observations].
+
 * link:FR-001-burn-raster-image.adoc[FR-001: Reviewed raster execution]
 * link:FR-002-generate-wifi-qr.adoc[FR-002: WiFi QR composition]
 * link:FR-003-progress-and-timing.adoc[FR-003: Progress and timing]
@@ -34,29 +36,28 @@ Historical physical evidence is in <<hardware-observations>>.
 endif::single-page[]
 
 ifdef::single-page[]
-[appendix]
 [[fr-001-burn-raster-image]]
-include::FR-001-burn-raster-image.adoc[leveloffset=+1]
+include::FR-001-burn-raster-image.adoc[leveloffset=+2]
 [[fr-002-generate-wifi-qr]]
-include::FR-002-generate-wifi-qr.adoc[leveloffset=+1]
+include::FR-002-generate-wifi-qr.adoc[leveloffset=+2]
 [[fr-003-progress-and-timing]]
-include::FR-003-progress-and-timing.adoc[leveloffset=+1]
+include::FR-003-progress-and-timing.adoc[leveloffset=+2]
 [[fr-007-emergency-stop]]
-include::FR-007-emergency-stop.adoc[leveloffset=+1]
+include::FR-007-emergency-stop.adoc[leveloffset=+2]
 [[fr-009-calibration-patterns]]
-include::FR-009-calibration-patterns.adoc[leveloffset=+1]
+include::FR-009-calibration-patterns.adoc[leveloffset=+2]
 [[fr-011-placement]]
-include::FR-011-placement.adoc[leveloffset=+1]
+include::FR-011-placement.adoc[leveloffset=+2]
 [[fr-013]]
-include::FR-013.adoc[leveloffset=+1]
+include::FR-013.adoc[leveloffset=+2]
 [[fr-015-laser-test-ladder]]
-include::FR-015-laser-test-ladder.adoc[leveloffset=+1]
+include::FR-015-laser-test-ladder.adoc[leveloffset=+2]
 [[fr-016-qr-cards]]
-include::FR-016-qr-cards.adoc[leveloffset=+1]
+include::FR-016-qr-cards.adoc[leveloffset=+2]
 [[fr-017-end-detection]]
-include::FR-017-end-detection.adoc[leveloffset=+1]
+include::FR-017-end-detection.adoc[leveloffset=+2]
 [[fr-018-spare-power-event-protection]]
-include::FR-018-spare-power-event-protection.adoc[leveloffset=+1]
+include::FR-018-spare-power-event-protection.adoc[leveloffset=+2]
 endif::single-page[]
 
 == Non-Functional
@@ -65,16 +66,16 @@ endif::single-page[]
 * NFR-006 keeps the core operable when optional peripherals or integrations are absent.
 * NFR-007 defines graceful application drain and host shutdown boundaries for SPARE.
 * NFR-008 defines optional MQTT fleet observability and constrained control.
+
 ifdef::single-page[]
-[appendix]
 [[nfr-005-run-history]]
-include::NFR-005-run-history.adoc[leveloffset=+1]
+include::NFR-005-run-history.adoc[leveloffset=+2]
 [[nfr-006-optional-peripherals]]
-include::NFR-006-optional-peripherals.adoc[leveloffset=+1]
+include::NFR-006-optional-peripherals.adoc[leveloffset=+2]
 [[nfr-007-spare-power-resilience]]
-include::NFR-007-spare-power-resilience.adoc[leveloffset=+1]
+include::NFR-007-spare-power-resilience.adoc[leveloffset=+2]
 [[nfr-008-spare-mqtt-enterprise]]
-include::NFR-008-spare-mqtt-enterprise.adoc[leveloffset=+1]
+include::NFR-008-spare-mqtt-enterprise.adoc[leveloffset=+2]
 endif::single-page[]
 ifndef::single-page[]
 link:NFR-005-run-history.adoc[NFR-005: Redacted run history].

@@ -8,6 +8,7 @@ AsciiDoc:: A plain-text markup language for writing structured documents with he
 Asciidoctor:: A tool that converts AsciiDoc documents into formats such as HTML; PDF support uses an additional converter.
 Asset:: A supporting file used by the program, such as a prepared logo or Pi-renderer font.
 Assumed completion:: Software outcome after 90 seconds without a received device byte. It is not device confirmation or an operator verdict.
+End-marker completion:: Provisional software outcome: `FF FF FF FF` received, then 5 seconds without a further byte. It is not device confirmation.
 Attribute:: Rust syntax beginning with #[...] that supplies instructions to the compiler or tools, such as derive or test settings.
 Authentication factor:: One category of evidence: something you know, something you have, or something you are.
 Authentication:: Checking that someone controls the credentials needed to access an account.

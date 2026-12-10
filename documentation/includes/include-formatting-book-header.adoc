@@ -10,7 +10,7 @@
 :allow-uri-read:
 // toc placement - disable auto TOC, use manual placement with toc::[] macro
 :toc: macro
-:toclevels: 4
+:toclevels: 2
 :sectnums:
 :sectnumlevels: 5
 // Set source highlighter and style

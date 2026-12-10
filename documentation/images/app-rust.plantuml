@@ -26,7 +26,7 @@ package "Pi Zero W host (armv6)" {
     Sim ..|> Machine
   }
   component "k6\nserial protocol driver" as K6
-  folder "materials.toml\ntests.toml\nuse-cases/*.toml" as Config
+  folder "materials.toml\ntests.toml\nuse-cases/*.toml\njigs/*.toml" as Config
   database "DATA_DIR/runs.jsonl\nDATA_DIR/jobs/<id>/" as Log
   component "LAFVIN HAT\nST7789, GPIO, WM8960" as Hat
   component "UPS detector profile\nread-only I2C telemetry" as Ups

@@ -134,12 +134,12 @@ ifndef::single-page[]
 The executable procedure, architecture selection and CLI inspection commands live in link:../documentation/GETTING_STARTED.adoc#spare[Getting Started: SPARE]. The scripts are the executable source of truth.
 endif::single-page[]
 
-* `scripts/build_spare.sh`;
-* `scripts/bootstrap_spare_pi.sh`;
-* `scripts/install_spare.sh`.
+* `scripts/SPARE_build.sh`;
+* `scripts/SPARE_pi_bootstrap.sh`;
+* `scripts/SPARE_install.sh`.
 
 This product README owns API, component boundaries and generic integration semantics rather than repeating the deployment procedure.
 
-For installation review, `./scripts/install_spare.sh --dry-run USER@PI-HOST PROFILE` prints the architecture, selected binary, bind address, target paths, planned actions and current unit state without changing the host. A real install writes a timestamped backup under `/var/backups/wainlux-spare/`; restore it with `./scripts/rollback_spare.sh USER@PI-HOST /var/backups/wainlux-spare/TIMESTAMP`.
+For installation review, `./scripts/SPARE_install.sh --dry-run USER@PI-HOST PROFILE` prints the architecture, selected binary, bind address, target paths, planned actions and current unit state without changing the host. A real install writes a timestamped backup under `/var/backups/wainlux-spare/`; restore it with `./scripts/SPARE_rollback.sh USER@PI-HOST /var/backups/wainlux-spare/TIMESTAMP`.
 
-`./scripts/test_spare_profiles.sh USER@PI-HOST` dry-runs `generic`, `ups-lite-auto` and `x1202`, then verifies that an unknown profile is refused.
+`./scripts/SPARE_profiles_test.sh USER@PI-HOST` dry-runs `generic`, `ups-lite-auto` and `x1202`, then verifies that an unknown profile is refused.

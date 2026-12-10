@@ -1,0 +1,43 @@
+= Wainlux K6 Pi: Architecture
+:repo-file: Architecture
+include::documentation/includes/include-book.adoc[]
+
+include::documentation/includes/include-formatting-content-html-pdf.adoc[]
+
+[.lead]
+How the system is built and why: views, design, resilience context, decisions and requirements.
+
+[IMPORTANT]
+====
+*No authentication.* The UI, API and MCP tools accept any client on the network. Run them only on a trusted LAN.
+====
+
+include::documentation/architecture-views.adoc[leveloffset=+1]
+
+include::documentation/archimate-view.adoc[leveloffset=+1]
+
+include::documentation/software-design.adoc[leveloffset=+1]
+
+include::documentation/laser-placement.adoc[leveloffset=+1]
+
+[[spare-enterprise-context]]
+include::documentation/spare-enterprise-context.adoc[leveloffset=+1]
+
+[[documentation-map]]
+include::documentation/documentation-map.adoc[leveloffset=+1]
+
+[[clean-room-statement]]
+== Clean-Room Statement
+
+This is an independently developed Rust implementation based on observed bytes, black-box K6 tests, public comparative material, and isolated tool-mediated protocol descriptions—not a formal two-human clean-room program. No vendor source, binary, or Ghidra artifact is distributed. See the included <<clean-room-full,Clean-Room Statement>> and <<adr-006-clean-room>> for full methodology and limits.
+
+[[clean-room-full]]
+include::CLEAN_ROOM.adoc[leveloffset=+1]
+
+[appendix]
+[[adr-index]]
+include::documentation/ADR/README.adoc[leveloffset=+1]
+
+[appendix]
+[[req-index]]
+include::documentation/REQ/README.adoc[leveloffset=+1]

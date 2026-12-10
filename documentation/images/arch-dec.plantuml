@@ -17,7 +17,7 @@ footer ©2026 Sean Donnellan
 **** Why: Minimal footprint (~5MB)
 **** Why: Pinned SHA for reproducible builds
 ** Deploy?
-*** Manual via deploy_laser.sh
+*** Manual via LASER_deploy.sh
 **** Check: Raspberry Pi Zero W Rev 1.1
 **** Check: Service idle + Simulator mode
 **** Check: No active attempt/outcome/review
