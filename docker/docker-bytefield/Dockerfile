@@ -8,7 +8,7 @@ RUN apk add --no-cache \
     ssl_client=1.37.0-r32 \
     libcrypto3=3.5.10-r0 \
     libssl3=3.5.10-r0 \
-    python3=3.14.10-r2 \
+    python3=3.14.11-r0 \
     rsvg-convert=2.62.3-r0 \
     font-dejavu=2.37-r6
 
