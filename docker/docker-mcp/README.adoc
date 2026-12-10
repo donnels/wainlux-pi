@@ -24,22 +24,22 @@ Tools exposed:
 * `test_hat_audio_output`: requests the explicitly gated short speaker test.
 * `get_hat_test_feedback`: lists operator-recorded Pi/HAT diagnostic results and comments.
 
-The inspection and preview tools are read-only. The four `test_hat_*` tools intentionally exercise physical HAT diagnostics and therefore are mutating relative to the HAT, but cannot open or command the laser: the Pi API refuses every HAT test while laser work is planned, running or awaiting a verdict. `HAT_AUDIO_OUTPUT` remains disabled until audible speaker output is verified. There is no push-notification path in this integration; `get_updates` is cursor polling. No MCP tool can create a review, plan, run, stop, or record a verdict.
+The inspection and preview tools are read-only. The four `test_hat_*` tools intentionally exercise physical HAT diagnostics and therefore are mutating relative to the HAT, but cannot open or command the laser: the Pi API refuses every HAT test while laser work is planned, running or awaiting a verdict. Speaker output is enabled only through the optional HAT profile and produces a bounded warbling alert. There is no push-notification path in this integration; `get_updates` is cursor polling. No MCP tool can create a review, plan, run, stop, or record a verdict.
 
 For log review, start with `get_job_toc` and use the returned attempt ID with the trace head or tail tool. These tools request bounded server-side windows, not the full audit log. Each trace call returns at most 100 events and reports whether capture was truncated. Raster payload events appear only when explicitly enabled for a run; they can reveal the burned image or QR data.
 
 == Run
 
-Build the MCP and analyzer images with `scripts/build_support_containers.sh`. For explicit candidate scanning and promotion, use `scripts/update_container_images.sh mcp audio-analysis`. Then start the MCP container on a trusted host. When running on the Deck, point it at the Pi API and bind the published port to loopback; a Pi-hosted deployment can use the Pi-local API address instead:
+Build the MCP and analyzer images with `scripts/CONTAINER_build.sh mcp audio-analysis`. For explicit candidate scanning and promotion, use `scripts/CONTAINER_update.sh mcp audio-analysis`. Then start the MCP container on a trusted host. When running on the Deck, point it at the Pi API and bind the published port to loopback; a Pi-hosted deployment can use the Pi-local API address instead:
 
 .Build and start the network MCP service
 [source,bash]
 ----
-./scripts/build_support_containers.sh
+./scripts/CONTAINER_build.sh mcp audio-analysis
 docker compose -f docker/docker-mcp/compose.yaml up -d
 ----
 
-For a Deck-hosted service, set `LASER_API_BASE_URL=http://PI-HOST:8081`. The Compose default publishes MCP on `127.0.0.1:8082`; a non-loopback bind must be explicit. The workspace's `.vscode/mcp.json` connects to `http://127.0.0.1:8082/mcp`.
+Compose requires `LASER_API_BASE_URL=http://PI-HOST:8081`; the container cannot reach the laser API on its own loopback. The Compose default publishes MCP on `127.0.0.1:8082`; a non-loopback bind must be explicit. The workspace's `.vscode/mcp.json` connects to `http://127.0.0.1:8082/mcp`.
 
 The host bind is port 8082. Neither the MCP service nor the Rust API authenticates clients; keep them on a trusted network and restrict non-loopback binds with firewall/TLS controls.
 

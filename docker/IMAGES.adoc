@@ -65,21 +65,21 @@ Routine scripts use selected local tags. They do not pull, build, or scan images
 .Build, scan, and promote a candidate
 image::../documentation/images/doc-container-promotion.png[Container candidate scan and promotion flow,align=center,width=80%]
 
-`scripts/update_container_image.sh NAME` builds a uniquely tagged candidate and scans its image ID. Passing candidates receive an immutable `sha-` tag; the prior selected image is retained before the local alias changes. A failed candidate stays available for review and leaves the selected image unchanged. Use `scripts/rollback_container_image.sh NAME TAG` to select a retained version.
+`scripts/CONTAINER_update.sh NAME` builds a uniquely tagged candidate and scans its image ID. Passing candidates receive an immutable `sha-` tag; the prior selected image is retained before the local alias changes. A failed candidate stays available for review and leaves the selected image unchanged. Use `scripts/CONTAINER_rollback.sh NAME TAG` to select a retained version.
 
-HIGH and CRITICAL findings block promotion. `--allow-findings` is a one-run exception for reportable findings. It writes a compact CSV summary and Dockerfile include to the image README. Scanner errors cannot be overridden. See `docker/docker-trivy/README.adoc` for manual CSV reports and `scripts/README.adoc` for command syntax.
+HIGH and CRITICAL findings block promotion. `--allow-findings` is a one-run exception for reported vulnerabilities, never secrets. It writes a compact CSV summary and Dockerfile include to the image README. Scanner errors cannot be overridden. See `docker/docker-trivy/README.adoc` for manual CSV reports and `scripts/README.adoc` for command syntax.
 
 == Updating a Pin
 
 Choose a version and its multi-platform manifest digest from the image publisher. Change the Dockerfile and this index in the same commit. Review the base image's platform support and rebuild every dependent image. Do not replace a digest with a mutable tag. Regenerate package locks from their pinned inputs and commit both input and lockfile changes.
 
-`docker/IMAGES.map` is the machine-readable mapping from image name to selected local tag, build context, platform, and any image-specific Trivy exception. Task scripts and Compose use these local tags. `scripts/build_support_containers.sh` and `scripts/build_laser.sh` build selected images without scanning or changing version tags.
+`docker/IMAGES.map` is the machine-readable mapping from image name to selected local tag, build context, platform, and any image-specific Trivy exception. Task scripts and Compose use these local tags. `scripts/CONTAINER_build.sh mcp audio-analysis` and `scripts/LASER_build.sh` build selected images without scanning or changing version tags.
 
 The MCP image installs the complete hash-locked dependency set in `docker/docker-mcp/docker/requirements.txt`, generated from `requirements.in` in that directory. Bytefield uses `npm ci` with its checked-in package lock under `docker/docker-bytefield/docker/`. PlantUML uses the official CLI image pinned by digest. Rust uses committed Cargo lockfiles.
 
 Each new candidate image ID is scanned once with the locally wrapped, digest-pinned Trivy image. Rebuilding the same selected image ID reuses its promoted scan; pass `--rescan` to check it against a newer database. The Trivy wrapper is the scanner trust root and is not self-scanned.
 
-Build the Rust toolchain with `scripts/build_local_container.sh rust-toolchain`. `scripts/build_laser.sh` uses the selected Rust toolchain, tests both workspaces, and builds the ARMv6 service to its selected local tag. Use the same local toolchain for direct checks:
+Build the Rust toolchain with `scripts/CONTAINER_build.sh rust-toolchain`. `scripts/LASER_build.sh` uses the selected Rust toolchain, tests both workspaces, and builds the ARMv6 service to its selected local tag. Use the same local toolchain for direct checks:
 
 .Local Rust check
 [source,bash]

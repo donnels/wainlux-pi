@@ -18,35 +18,43 @@ Repository maintenance and documentation utilities.
 
 == Commands
 
-.Check documentation includes, links, images, duplicates and architectural direction
-[source,bash]
-----
-./scripts/check_documentation_graph.py --check-generated
-./scripts/check_documentation_graph.py --write-graph
-----
-
-The first form validates the committed graph. The write form regenerates the JSON report and PlantUML source used by the documentation graph diagram. `./scripts/generate_diagrams.sh` refreshes both graph artifacts and their rendered PNG/SVG outputs.
-
-Run these commands from the repository root:
+Script names follow `DOMAIN_subject_action`: the uppercase domain comes first so related scripts sort together, for example `SPARE_profiles_test.sh`. Hyphens join words inside one part, for example `DOCS_image-index_generate.sh`. Run every command from the repository root.
 
 [cols="1,3",options="header"]
 |===
 | Command | Purpose
-| `./scripts/build_laser.sh` | Test the CLI examples and Rust service workspace, then build the ARMv6 image. Does not deploy.
-| `./scripts/deploy_laser.sh --target USER@PI-HOST --confirm` | Transfer the image and recreate an idle Pi service. Never starts a laser job.
-| `./scripts/update_container_image.sh [--rescan] [--allow-findings] IMAGE-NAME` | Explicit image maintenance: build, scan, then promote. `--allow-findings` records a compact CSV summary and the Dockerfile in the image README before permitting findings. Use `scripts/trivy-findings.jq` for package-level CSV details. See `docker/IMAGES.map`.
-| `./scripts/update_container_images.sh [--rescan] [--allow-findings] [IMAGE-NAME ...]` | Update selected images; default batch skips Ghidra. Findings fail unless the explicit override is supplied.
-| `./scripts/rollback_container_image.sh IMAGE-NAME LOCAL-VERSION-TAG` | Select a retained local image version; the replaced image is retained too.
-| `./scripts/build_support_containers.sh` | Build local MCP and audio-analysis images; no scan or promotion.
-| `./scripts/build_local_container.sh IMAGE-NAME` | Build one mapped image directly to its selected local tag; no scan, version tag, or deployment.
-| `./scripts/build_ghidra_mcp.sh` | Update the Ghidra candidate separately; a failed scan leaves the selected image intact.
-| `./scripts/analyze_laser_audio.sh RECORDING.m4a` | Analyze DTMF and candidate audio activity in a container. No laser control.
-| `./scripts/test_docs.sh` | Check AsciiDoc rendering, links, captions and PlantUML attribution using the selected local Asciidoctor image.
-| `./scripts/generate_diagrams.sh` | Regenerate SVG/PNG diagrams and the image catalog from checked-in sources.
+
+2+h| container: local images
+| `./scripts/CONTAINER_build.sh IMAGE-NAME ...` | Build mapped images directly to their selected local tags. No scan, version tag or deployment. Example: `CONTAINER_build.sh mcp audio-analysis`.
+| `./scripts/CONTAINER_update.sh [--rescan] [--allow-findings] [IMAGE-NAME ...]` | Build a candidate, scan it, then promote. With no names it updates the default batch, which skips Ghidra; run `CONTAINER_update.sh ghidra-mcp` separately. `--allow-findings` records a CSV summary in the image README; secret findings cannot be overridden.
+| `./scripts/CONTAINER_rollback.sh IMAGE-NAME LOCAL-VERSION-TAG` | Select a retained local image version. The replaced image is retained too.
+| `scripts/CONTAINER_trivy-findings.jq`, `scripts/CONTAINER_trivy-summary.jq` | Package-level and summary CSV filters for Trivy reports.
+
+2+h| docs: documentation
+| `./scripts/DOCS_test.sh` | Fail on AsciiDoc warnings; check standalone rendering, includes, graph, captions, PlantUML attribution and rendered fragment links.
+| `./scripts/DOCS_build.sh` | Build the books as self-contained HTML and PDF into `docs/`; reject broken fragment links and duplicate IDs.
+| `./scripts/DOCS_diagrams_generate.sh` | Regenerate SVG/PNG diagrams, the documentation graph and the image catalog from checked-in sources.
+| `./scripts/DOCS_graph_check.py --check-generated` or `--write-graph` | Validate or regenerate the include/link graph report and its PlantUML source.
+| `scripts/DOCS_html_check.py`, `scripts/DOCS_image-index_generate.sh` | Helpers called by the scripts above.
+
+2+h| hat: LAFVIN HAT on the Pi
+| `./scripts/HAT_test.sh display\|audio-in\|audio-out --target USER@PI-HOST --confirm` | Bounded HAT display, microphone or speaker test. Refused while laser work is active.
+
+2+h| laser: K6 service
+| `./scripts/LASER_build.sh` | Test the CLI examples and Rust service workspace, then build the ARMv6 image. Does not deploy.
+| `./scripts/LASER_deploy.sh --target USER@PI-HOST --confirm` | Transfer the image and recreate an idle Pi service. Never starts a laser job.
+| `./scripts/LASER_audio_analyze.sh RECORDING.m4a` | Analyze DTMF and laser audio activity in a container. No laser control.
+
+2+h| spare: Pi power and health service
+| `./scripts/SPARE_build.sh` | Build the SPARE binaries.
+| `./scripts/SPARE_pi_bootstrap.sh USER@PI-HOST` | Prepare a fresh Pi for SPARE: I2C, UART and a serial login console. The console is a deliberate back door; see the serial console warning in Getting Started.
+| `./scripts/SPARE_install.sh [--dry-run] USER@PI-HOST PROFILE` | Install SPARE with a power profile; writes a timestamped backup.
+| `./scripts/SPARE_profiles_test.sh USER@PI-HOST` | Dry-run every profile and confirm an unknown profile is refused.
+| `./scripts/SPARE_rollback.sh USER@PI-HOST BACKUP-DIR` | Restore a SPARE backup.
 |===
 
 ifdef::single-page[]
-Build details: <<build-and-test-the-rust-service>>. Audio analysis: <<burn-timing>>.
+Build details: <<build-and-test-the-rust-service>>. Audio analysis: link:{book-lab}#burn-timing[Burn Timing].
 endif::single-page[]
 ifndef::single-page[]
 Build and deployment: link:../documentation/GETTING_STARTED.adoc[Getting Started]. Audio analysis: link:../documentation/doing-debugging.adoc[Burn Timing].
@@ -59,7 +67,14 @@ ifndef::single-page[]
 Flatpak host command details: link:../documentation/includes/include-steamdeck-flatpack-warning.adoc[Steam Deck notes].
 endif::single-page[]
 
-Task scripts use selected local tags and do not scan or version-tag images. `build_local_container.sh` builds directly to a selected tag. Image maintenance uses a separate candidate path; it scans an image ID, preserves the previous version, and promotes only on success unless `--allow-findings` is explicitly supplied. Failed candidates stay tagged for review. Deployment requires an explicit target and confirmation.
+Task scripts use selected local tags and do not scan or version-tag images. `CONTAINER_build.sh` builds directly to a selected tag. Image maintenance uses a separate candidate path; it scans an image ID, preserves the previous version, and promotes only on success unless `--allow-findings` is explicitly supplied for vulnerability findings. Secret findings and operational scan errors cannot be overridden. Failed candidates stay tagged for review. Deployment requires an explicit target and confirmation.
+
+.Test rendered-link checks and nested scanner promotion without hardware or container builds
+[source,bash]
+----
+python3 -m unittest discover -s scripts/tests
+bash scripts/tests/test_container_promotion.sh
+----
 
 ifdef::flag-book[]
 :imagesdir: {imagesdir-saved}

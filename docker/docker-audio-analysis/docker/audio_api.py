@@ -150,6 +150,59 @@ def analyze_submission(parts, data_dir):
     return report, timing
 
 
+def redact_artifacts(data_dir, attempt_id, audio, serial):
+    """Remove the recording and/or the serial trace and rebuild the report from what remains."""
+    from analyze_laser_audio import write_run_log_report
+
+    directory = Path(data_dir) / attempt_id
+    log_path = directory / "run-log.json"
+    report_path = directory / "report.analysis.html"
+    events = json.loads(log_path.read_text(encoding="utf-8")) if log_path.is_file() else []
+    if serial:
+        for event in events:
+            trace = (event.get("outcome") or {}).get("receive_trace") if event.get("event") == "ran" else None
+            if isinstance(trace, dict):
+                for key in ("events", "started_at_unix_ms"):
+                    trace.pop(key, None)
+                trace["raster_payload_included"] = False
+                trace["serial_removed"] = True
+        log_path.write_text(json.dumps(events), encoding="utf-8")
+        (directory / "trace.jsonl").unlink(missing_ok=True)
+        summary = _read_trace_summary(directory)
+        summary.update({"raster_payload_included": False, "serial_removed": True})
+        (directory / "trace-summary.json").write_text(json.dumps(summary), encoding="utf-8")
+    recordings = sorted(directory.glob("audio.*"))
+    marker = next((event for event in events if event.get("event") == "sync_marker"), None)
+    if recordings and marker:
+        command = [
+            sys.executable, str(Path(__file__).with_name("analyze_laser_audio.py")), str(recordings[0]),
+            "--run-log", str(log_path), "--attempt-id", attempt_id,
+            "--expected-id", str(marker.get("recording_id")), "--html-report", str(report_path),
+        ] + (["--no-playback"] if audio else [])
+        result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=ANALYSIS_TIMEOUT_SECONDS, check=False)
+        if result.returncode != 0:
+            raise RuntimeError("report rebuild failed; the recording was kept")
+    elif any(event.get("event") == "ran" for event in events):
+        write_run_log_report(report_path, events, attempt_id)
+    if audio:
+        for path in recordings:
+            path.unlink()
+        for path in directory.glob("report.analysis.*"):
+            if path.suffix != ".html":
+                path.unlink()
+    removed = _read_removed(directory)
+    removed.update({"audio": removed.get("audio") or audio, "serial": removed.get("serial") or serial})
+    (directory / "removed.json").write_text(json.dumps(removed), encoding="utf-8")
+    return removed
+
+
+def _read_removed(directory):
+    try:
+        return json.loads((directory / "removed.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {"audio": False, "serial": False}
+
+
 def analyze_run_log(payload, data_dir):
     from analyze_laser_audio import write_run_log_report
 
@@ -335,6 +388,40 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
             self.send_json({"attempt_id": attempt_id, "deleted": True, "raster_payload_included": bool(summary.get("raster_payload_included"))})
             return
 
+        if self.path.startswith("/api/redact/"):
+            if not self.authorized():
+                self.send_error(401, "invalid bearer token")
+                return
+            attempt_id = self.path.removeprefix("/api/redact/")
+            if not valid_attempt_id(attempt_id):
+                self.send_error(400, "invalid attempt ID")
+                return
+            body = self.read_bounded_body(MAX_PIN_BODY_BYTES)
+            if body is None:
+                return
+            try:
+                payload = json.loads(body)
+                if not isinstance(payload, dict) or set(payload) != {"audio", "serial"} or not all(isinstance(value, bool) for value in payload.values()) or not any(payload.values()):
+                    raise ValueError("audio and serial must be booleans, at least one true")
+            except (ValueError, UnicodeError) as error:
+                self.send_error(400, str(error))
+                return
+            directory = data_root() / attempt_id
+            with ANALYSIS_LOCK, STORE_LOCK:
+                if not directory.is_dir():
+                    self.send_error(404, "attempt not found")
+                    return
+                if (directory / ".reservation").exists():
+                    self.send_error(409, "attempt analysis is in progress")
+                    return
+                try:
+                    removed = redact_artifacts(data_root(), attempt_id, payload["audio"], payload["serial"])
+                except (RuntimeError, subprocess.TimeoutExpired, OSError, json.JSONDecodeError) as error:
+                    self.send_error(502, str(error))
+                    return
+            self.send_json({"attempt_id": attempt_id, "removed": removed})
+            return
+
         if self.path.startswith("/api/pin/"):
             if not self.authorized():
                 self.send_error(401, "invalid bearer token")
@@ -464,7 +551,7 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
                 if not valid_attempt_id(attempt_id) or not directory.is_dir():
                     self.send_error(404, "attempt not found")
                     return
-                files = sorted(item.name for item in directory.iterdir() if item.is_file() and item.name != ".pinned")
+                files = sorted(item.name for item in directory.iterdir() if item.is_file() and item.name not in (".pinned", "removed.json"))
                 summary = _read_trace_summary(directory)
                 payload = {
                     "attempt_id": attempt_id,
@@ -472,6 +559,9 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
                     "artifacts": files,
                     "bytes": _directory_bytes(directory),
                     "raster_payload_included": bool(summary.get("raster_payload_included")),
+                    "has_audio": any(directory.glob("audio.*")),
+                    "has_serial": not _read_removed(directory).get("serial"),
+                    "removed": _read_removed(directory),
                 }
             self.send_json(payload)
             return

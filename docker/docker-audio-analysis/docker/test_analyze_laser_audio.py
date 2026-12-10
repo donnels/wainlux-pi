@@ -92,11 +92,20 @@ class AudioMarkerTests(unittest.TestCase):
         self.assertEqual(aligned["events"][1]["byte"],255)
         self.assertEqual(aligned["events"][2]["frame_bytes"],[255,255,0,100])
 
-    def test_waveform_spans_recording_and_overlays_log_markers(self):
-        aligned = {"events":[
-            {"kind":"nominal_request","audio_time_s":2.0},
-            {"kind":"reported_complete","audio_time_s":9.5},
-        ]}
+    def test_hat_recording_aligns_on_pi_clock_and_checks_cue(self):
+        events = [
+            {"event":"sync_marker","cue":"hat_clock","at_ms":1_010_000,"attempt_id":"1000000-frame","recording_id":"000000","request_audio_ms":4000,"cue_to_request_ms":2650},
+            {"event":"ran","attempt":{"id":"1000000-frame"},"outcome":{"started":1010,"ended":1012,"elapsed_ms":2000,"receive_trace":{"started_at_unix_ms":1_010_100,"events":[{"at_ms":10,"kind":"rx_byte","byte":255}]}}},
+        ]
+        aligned = align_run_log(events,"1000000-frame","000000",1.32,2700)
+        self.assertEqual(aligned["sync_basis"],"pi_clock")
+        self.assertEqual([event["audio_time_s"] for event in aligned["events"]],[4.0,4.11,6.0])
+        self.assertEqual(aligned["cue_check_ms"],-30)
+        without_cue = align_run_log(events,"1000000-frame","000000",None,2700)
+        self.assertEqual(without_cue["events"][0]["audio_time_s"],4.0)
+        self.assertIsNone(without_cue["cue_check_ms"])
+
+    def test_waveform_spans_recording(self):
         data = waveform_data([-32768,-1000,0,1000,32767] * 100)
         self.assertEqual(data["bin_ms"],2)
         self.assertGreater(len(data["minmax_base64"]),0)

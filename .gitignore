@@ -1,7 +1,12 @@
 # Docker volumes
 data/
-docker/docker-audio-analysis/.env
-docker/docker-wainlux-rs/.env
+
+# Local credentials; only explicitly named examples may be committed
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
 
 # Vendor binaries and decompiled artifacts (not redistributed)
 backup/
@@ -50,3 +55,6 @@ QR-WIFI*.png
 *.exe
 *.dll
 
+
+# Local gap list, not published
+MISSING.adoc

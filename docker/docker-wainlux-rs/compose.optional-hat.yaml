@@ -1,13 +1,18 @@
 services:
   laser-app:
+    # gpiomem gets a dynamic major number that changes between kernels, so it is
+    # mapped by path. ALSA (116), SPI (153) and gpiochip (254) are fixed.
+    devices:
+      - /dev/gpiomem:/dev/gpiomem
     device_cgroup_rules:
       - 'c 116:* rwm'
       - 'c 153:* rwm'
-      - 'c 241:* rwm'
       - 'c 254:* rwm'
     environment:
       HAT_AUDIO_INPUT: ${HAT_AUDIO_INPUT:-true}
-      HAT_AUDIO_OUTPUT: ${HAT_AUDIO_OUTPUT:-false}
+      HAT_AUDIO_OUTPUT: ${HAT_AUDIO_OUTPUT:-true}
+      HAT_RECORDING_MAX_SECONDS: ${HAT_RECORDING_MAX_SECONDS:-3600}
+      HAT_RECORDING_SYNC_CUE: ${HAT_RECORDING_SYNC_CUE:-true}
       HAT_DISPLAY: ${HAT_DISPLAY:-true}
-      HAT_DISPLAY_URL: ${HAT_DISPLAY_URL:-http://piz-k6.fritz.box:8081}
+      HAT_DISPLAY_URL: ${HAT_DISPLAY_URL:-http://piz-k6.local:8081}
       HAT_DISPLAY_OFF_SECS: ${HAT_DISPLAY_OFF_SECS:-300}

@@ -1,8 +1,14 @@
 FROM docker.io/library/node@sha256:a34ab6d7f6f4813f4d0c5469d74685604b962fbdbf5793a7bc7b4998ecb867c8
 
 # Pin the build-time SVG background helper and the SVG-to-PNG renderer.
+# The base-image busybox and OpenSSL pins pull in fixes the node image has not been rebuilt with yet.
 RUN apk add --no-cache \
-    python3=3.14.10-r1 \
+    busybox=1.37.0-r32 \
+    busybox-binsh=1.37.0-r32 \
+    ssl_client=1.37.0-r32 \
+    libcrypto3=3.5.10-r0 \
+    libssl3=3.5.10-r0 \
+    python3=3.14.10-r2 \
     rsvg-convert=2.62.3-r0 \
     font-dejavu=2.37-r6
 

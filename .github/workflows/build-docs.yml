@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - 'documentation/**'
-      - 'README.asciidoc'
+      - '*.asciidoc'
       - 'CLEAN_ROOM.adoc'
       - 'DEVELOPMENT.adoc'
       - 'LICENSE*'
@@ -13,20 +13,21 @@ on:
       - 'docinfo.html'
       - 'cli/README.adoc'
       - 'scripts/README.adoc'
-      - 'scripts/generate_diagrams.sh'
-      - 'scripts/generate_image_index.sh'
-      - 'scripts/check_documentation_graph.py'
-      - 'scripts/test_docs.sh'
-      - 'scripts/build_docs.sh'
-      - 'scripts/build_support_containers.sh'
-      - 'scripts/build_ghidra_mcp.sh'
-      - 'scripts/update_container_image.sh'
-      - 'scripts/update_container_images.sh'
+      - 'scripts/DOCS_diagrams_generate.sh'
+      - 'scripts/DOCS_image-index_generate.sh'
+      - 'scripts/DOCS_graph_check.py'
+      - 'scripts/DOCS_html_check.py'
+      - 'scripts/tests/**'
+      - 'scripts/DOCS_test.sh'
+      - 'scripts/DOCS_build.sh'
+      - 'scripts/CONTAINER_build.sh'
+      - 'scripts/CONTAINER_update.sh'
       - 'scripts/lib/container.sh'
       - 'docker/README.adoc'
       - 'docker/IMAGES.adoc'
       - 'docker/IMAGES.map'
       - 'docker/docker-*/README.adoc'
+      - 'docker/docker-*/trivy-report.csv'
       - 'docker/docker-bytefield/**'
       - 'docker/docker-ghidra-mcp/**'
       - 'docker/docker-plantuml/**'
@@ -54,13 +55,21 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Build, scan, and promote documentation tools
-        run: ./scripts/update_container_images.sh --allow-findings asciidoctor bytefield plantuml
+        run: ./scripts/CONTAINER_update.sh --allow-findings asciidoctor bytefield plantuml
 
       - name: Generate diagrams in pinned local containers
-        run: ./scripts/generate_diagrams.sh
+        run: ./scripts/DOCS_diagrams_generate.sh
+
+      - name: Test documentation checks and image promotion
+        run: |
+          python3 -m unittest discover -s scripts/tests
+          bash scripts/tests/test_container_promotion.sh
+
+      - name: Validate standalone documents, includes, and graph
+        run: ./scripts/DOCS_test.sh
 
       - name: Build AsciiDoc with pinned local container
-        run: ./scripts/build_docs.sh
+        run: ./scripts/DOCS_build.sh
 
       - name: Deploy to GitHub Pages
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'

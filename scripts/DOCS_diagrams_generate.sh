@@ -16,7 +16,7 @@ BYTEFIELD_IMAGE="$(container_require_image bytefield)"
 PLANTUML_IMAGE="$(container_require_image plantuml)"
 
 # Seed the meta-diagram before PlantUML discovers all generated sources.
-python3 "$SCRIPT_DIR/check_documentation_graph.py" --write-graph
+python3 "$SCRIPT_DIR/DOCS_graph_check.py" --write-graph
 
 # Generate diagrams from EDN specs in documentation/images/
 echo "Generating diagrams from EDN specs..."
@@ -68,10 +68,10 @@ done
 
 # Rebuild image catalog index
 echo "Generating image catalog index..."
-"$SCRIPT_DIR/generate_image_index.sh"
+"$SCRIPT_DIR/DOCS_image-index_generate.sh"
 
 # Re-read generated PNG/SVG files so the report records the complete bound graph.
-python3 "$SCRIPT_DIR/check_documentation_graph.py" --write-graph
+python3 "$SCRIPT_DIR/DOCS_graph_check.py" --write-graph
 container_host run --rm "${PLANTUML_USERNS_ARGS[@]}" \
     -v "$IMAGES_DIR:/diagrams" \
     -w /diagrams \
@@ -83,7 +83,7 @@ container_host run --rm \
     "$BYTEFIELD_IMAGE" \
     --output /diagrams/doc-structure.png \
     /diagrams/doc-structure.svg
-"$SCRIPT_DIR/generate_image_index.sh"
-python3 "$SCRIPT_DIR/check_documentation_graph.py" --check-generated
+"$SCRIPT_DIR/DOCS_image-index_generate.sh"
+python3 "$SCRIPT_DIR/DOCS_graph_check.py" --check-generated
 
 echo "Done."

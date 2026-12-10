@@ -67,7 +67,7 @@ If you're contributing code:
 
 Before submitting a PR, ensure:
 
-- [ ] Code passes `./scripts/build_laser.sh` and `./scripts/test_docs.sh`
+- [ ] Code passes `./scripts/LASER_build.sh` and `./scripts/DOCS_test.sh`
 - [ ] No vendor binaries, decompiled code, or proprietary materials included
 - [ ] Changes tested on actual hardware (if applicable)
 - [ ] Documentation updated (if protocol changes)
@@ -106,7 +106,7 @@ Maintainers will review before you invest time in a PR.
 - Provide sample output or USB captures
 
 ### Code Changes
-- Rust service and CLI pass `./scripts/build_laser.sh` (locked workspace tests + ARMv6 cross-build for Pi Zero W)
+- Rust service and CLI pass `./scripts/LASER_build.sh` (locked workspace tests + ARMv6 cross-build for Pi Zero W)
 - Optional support containers (MCP and audio analyzer) pass their Python `unittest` suites
 - No new dependencies without justification and lockfile updates
 

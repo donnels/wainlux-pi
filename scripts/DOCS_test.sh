@@ -52,12 +52,11 @@ echo
 for doc in "${DOCS[@]}"; do
   TOTAL=$((TOTAL + 1))
   rel_path="${doc#${PROJECT_ROOT}/}"
-  basename=$(basename "$doc")
   
   # Try to render with minimal attributes
   # data-uri embeds images, safe mode allows includes
-  if [[ "${basename}" == "README.asciidoc" ]]; then
-    echo "[ SKIP ] ${rel_path} (validated as the single-page build below)"
+  if [[ "${rel_path}" != */* && "${rel_path}" == *.asciidoc ]]; then
+    echo "[ SKIP ] ${rel_path} (validated as a book below)"
     SKIPPED=$((SKIPPED + 1))
     continue
   fi
@@ -65,7 +64,7 @@ for doc in "${DOCS[@]}"; do
   if asciidoctor \
     -a data-uri \
     -a allow-uri-read \
-    -a github-env \
+    -a env-github \
     -o "${TEMP_DIR}/test.html" \
     "${doc}" 2>"${TEMP_DIR}/errors.txt"; then
     
@@ -125,7 +124,7 @@ done
 
 echo
 echo "=== Documentation Graph Test ==="
-if /usr/bin/env python3 "${SCRIPT_DIR}/check_documentation_graph.py" --check-generated; then
+if /usr/bin/env python3 "${SCRIPT_DIR}/DOCS_graph_check.py" --check-generated; then
   echo "[ PASS ] Documentation graph is acyclic, complete and current"
 else
   echo "[ FAIL ] Documentation graph check failed"
@@ -140,69 +139,84 @@ echo "Failed:  ${FAILED}"
 echo "Skipped: ${SKIPPED}"
 echo
 
-# Test main document with includes
-if [[ -f "${PROJECT_ROOT}/README.asciidoc" ]]; then
-  echo "=== Testing Main Document with Includes ==="
-  if asciidoctor \
-    -a data-uri \
-    -a allow-uri-read \
-    -a single-page \
-    -o "${TEMP_DIR}/README.html" \
-    "${PROJECT_ROOT}/README.asciidoc" 2>"${TEMP_DIR}/main-errors.txt"; then
-    
-    if [[ -f "${TEMP_DIR}/README.html" && -s "${TEMP_DIR}/README.html" ]]; then
-      echo "[ PASS ] Main document builds successfully"
-      size=$(stat -f%z "${TEMP_DIR}/README.html" 2>/dev/null || stat -c%s "${TEMP_DIR}/README.html" 2>/dev/null || echo "unknown")
-      echo "Output: ${size} bytes"
+# Every repository-root .asciidoc file is a book; books link to each other,
+# so render all of them before checking cross-book fragments.
+echo "=== Testing Books ==="
+BOOKS=()
+for book in "${PROJECT_ROOT}"/*.asciidoc; do
+  BOOKS+=("$(basename "${book}" .asciidoc)")
+done
 
-      image_count=$(grep -o '<img[[:space:]][^>]*>' "${TEMP_DIR}/README.html" | wc -l)
-      inline_image_count=$(grep -o '<img[[:space:]][^>]*src="data:image/[^\"]*"[^>]*>' "${TEMP_DIR}/README.html" | wc -l)
-      if [[ "${image_count}" -gt 0 && "${image_count}" -eq "${inline_image_count}" ]]; then
-        echo "[ PASS ] All ${image_count} images are embedded as data URIs"
-      else
-        echo "[ FAIL ] ${image_count} images found; only ${inline_image_count} are embedded as data URIs"
-        FAILED=$((FAILED + 1))
-      fi
-
-      non_self_contained_urls=$(grep -Eo '(href|src)="[^"]*"' "${TEMP_DIR}/README.html" | sed -E 's/^(href|src)="([^"]*)"$/\2/' | grep -Ev '^(#|data:|https?://|mailto:|tel:)' || true)
-      if [[ -n "${non_self_contained_urls}" ]]; then
-        echo "[ FAIL ] Generated HTML contains non-embedded or relative href/src values"
-        printf '%s\n' "${non_self_contained_urls}" | head -n 10
-        FAILED=$((FAILED + 1))
-      else
-        echo "[ PASS ] No relative href or src in generated HTML"
-      fi
-
-      if grep -q 'href="#api-contract"' "${TEMP_DIR}/README.html" && grep -q 'id="api-contract"' "${TEMP_DIR}/README.html"; then
-        echo "[ PASS ] API contract cross-reference resolves inside this HTML"
-      else
-        echo "[ FAIL ] API contract cross-reference is missing its included target"
-        FAILED=$((FAILED + 1))
-      fi
-
-      if grep -q 'Wainlux Pi Personal Non-Commercial and No-AI-Training License' "${TEMP_DIR}/README.html" && grep -q 'id="project-license"' "${TEMP_DIR}/README.html"; then
-        echo "[ PASS ] Single project license is embedded"
-      else
-        echo "[ FAIL ] Project license text or anchor is missing from the single-page HTML"
-        FAILED=$((FAILED + 1))
-      fi
-
-      if grep -q '<meta name="robots" content="noindex, nofollow, noarchive">' "${TEMP_DIR}/README.html" && grep -Fqx 'User-agent: *' "${PROJECT_ROOT}/robots.txt" && grep -Fqx 'Disallow: /' "${PROJECT_ROOT}/robots.txt"; then
-        echo "[ PASS ] Advisory crawler requests are present"
-      else
-        echo "[ FAIL ] HTML robots metadata or root robots.txt is missing"
-        FAILED=$((FAILED + 1))
-      fi
-    else
-      echo "[ FAIL ] Main document produced empty output"
-      cat "${TEMP_DIR}/main-errors.txt" 2>/dev/null || true
-      FAILED=$((FAILED + 1))
-    fi
+for book in "${BOOKS[@]}"; do
+  if asciidoctor -a data-uri -a allow-uri-read --failure-level=WARN \
+      -o "${TEMP_DIR}/${book}.html" "${PROJECT_ROOT}/${book}.asciidoc" 2>"${TEMP_DIR}/${book}-errors.txt" \
+      && [[ -s "${TEMP_DIR}/${book}.html" ]]; then
+    echo "[ PASS ] ${book} builds without warnings"
   else
-    echo "[ FAIL ] Main document failed to build"
-    cat "${TEMP_DIR}/main-errors.txt" 2>/dev/null || true
+    echo "[ FAIL ] ${book} failed to build"
+    cat "${TEMP_DIR}/${book}-errors.txt" 2>/dev/null || true
     FAILED=$((FAILED + 1))
   fi
+done
+
+sibling_pattern=$(printf '%s\\.html|' "${BOOKS[@]}")
+sibling_pattern="${sibling_pattern%|}"
+for book in "${BOOKS[@]}"; do
+  html="${TEMP_DIR}/${book}.html"
+  [[ -s "${html}" ]] || continue
+  siblings=()
+  for other in "${BOOKS[@]}"; do
+    [[ "${other}" == "${book}" ]] || siblings+=(--sibling "${other}.html")
+  done
+  if python3 "${SCRIPT_DIR}/DOCS_html_check.py" "${siblings[@]}" "${html}" >/dev/null; then
+    echo "[ PASS ] ${book}: every fragment and cross-book link resolves; IDs are unique"
+  else
+    python3 "${SCRIPT_DIR}/DOCS_html_check.py" "${siblings[@]}" "${html}" || true
+    FAILED=$((FAILED + 1))
+  fi
+
+  non_self_contained_urls=$(grep -Eo '(href|src)="[^"]*"' "${html}" | sed -E 's/^(href|src)="([^"]*)"$/\2/' | grep -Ev "^(#|data:|https?://|mailto:|tel:|(${sibling_pattern})(#.*)?$)" || true)
+  image_count=$(grep -o '<img[[:space:]][^>]*>' "${html}" | wc -l)
+  inline_image_count=$(grep -o '<img[[:space:]][^>]*src="data:image/[^\"]*"[^>]*>' "${html}" | wc -l)
+  if [[ -n "${non_self_contained_urls}" || "${image_count}" -ne "${inline_image_count}" ]]; then
+    echo "[ FAIL ] ${book}: relative links or non-embedded images"
+    printf '%s\n' "${non_self_contained_urls}" | head -n 10
+    FAILED=$((FAILED + 1))
+  fi
+
+  if ! grep -q '<meta name="robots" content="noindex, nofollow, noarchive">' "${html}"; then
+    echo "[ FAIL ] ${book}: robots metadata missing"
+    FAILED=$((FAILED + 1))
+  fi
+done
+
+check_book() {
+  local book="$1" message="$2"
+  shift 2
+  local pattern
+  for pattern in "$@"; do
+    if ! grep -q "${pattern}" "${TEMP_DIR}/${book}.html" 2>/dev/null; then
+      echo "[ FAIL ] ${book}: ${message} (missing ${pattern})"
+      FAILED=$((FAILED + 1))
+      return
+    fi
+  done
+  echo "[ PASS ] ${book}: ${message}"
+}
+
+check_book Architecture "ADR and REQ appendices keep their hierarchy" \
+  '<h2 id="adr-index">' '<h2 id="req-index">' '<h4 id="nfr-005-run-history">'
+check_book DeveloperGuide "API contract cross-reference resolves" 'href="#api-contract"' 'id="api-contract"'
+check_book Reference "project license is embedded" \
+  'Wainlux Pi Personal Non-Commercial and No-AI-Training License' 'id="project-license"'
+check_book UserManual "laser safety is included" 'id="laser-safety"'
+check_book README "laser safety and book index are present" 'id="laser-safety"' 'LLMs with Lasers'
+
+if grep -Fqx 'User-agent: *' "${PROJECT_ROOT}/robots.txt" && grep -Fqx 'Disallow: /' "${PROJECT_ROOT}/robots.txt"; then
+  echo "[ PASS ] robots.txt asks all crawlers to stay out"
+else
+  echo "[ FAIL ] robots.txt is missing or incomplete"
+  FAILED=$((FAILED + 1))
 fi
 
 echo

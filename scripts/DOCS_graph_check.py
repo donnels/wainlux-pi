@@ -20,7 +20,8 @@ DOC_SUFFIXES = {".adoc", ".asciidoc"}
 SOURCE_SUFFIXES = DOC_SUFFIXES | {".plantuml", ".puml", ".edn"}
 ASSET_SUFFIXES = {".png", ".svg", ".jpg", ".jpeg", ".webp"}
 IGNORED_DIRS = {".git", ".venv", "backup", "history", "docs", "target"}
-ENTRYPOINTS = ["README.asciidoc"]
+# Every repository-root .asciidoc file is a published book.
+ENTRYPOINTS = sorted(path.name for path in ROOT.glob("*.asciidoc"))
 
 PATTERNS = {
     "include": re.compile(r"(?<![!])include::([^\[]+)\["),
@@ -178,15 +179,18 @@ def collect_edges(
                     )
                     continue
                 nodes[target_id] = target_path
-                edges.append(
-                    {
-                        "source": source_id,
-                        "target": target_id,
-                        "kind": edge_kind,
-                        "line": line,
-                        "conditions": conditions.get(line, ()),
-                    }
-                )
+                edge = {
+                    "source": source_id,
+                    "target": target_id,
+                    "kind": edge_kind,
+                    "line": line,
+                    "conditions": conditions.get(line, ()),
+                }
+                if edge_kind == "include":
+                    attributes = text[match.end() : text.find("]", match.end())]
+                    if re.search(r"\btags?=", attributes):
+                        edge["tagged"] = True
+                edges.append(edge)
 
     for source in paths:
         if source.suffix.lower() not in {".plantuml", ".puml", ".edn"}:
@@ -368,6 +372,21 @@ def write_plantuml(path: Path, report: dict) -> None:
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
+def visit_include_paths(
+    adjacency: dict[str, set[tuple[str, bool]]],
+    found: dict[str, set[tuple[tuple[str, ...], bool]]],
+    node: str,
+    path: tuple[str, ...],
+    conditional: bool = False,
+) -> None:
+    found[node].add((path, conditional))
+    for target, edge_conditional in adjacency.get(node, set()):
+        if target not in path:
+            visit_include_paths(
+                adjacency, found, target, path + (target,), conditional or edge_conditional
+            )
+
+
 def analyze() -> dict:
     paths = discover()
     nodes = {relative(path) for path in paths}
@@ -382,7 +401,8 @@ def analyze() -> dict:
         undirected[edge["target"]].add(edge["source"])
         if edge["kind"] not in {"generated", "asset_pair"}:
             inbound[edge["target"]].add((edge["source"], edge["kind"]))
-        if edge["kind"] in {"include"}:
+        # Tagged includes are excerpts: they do not pull in the whole target.
+        if edge["kind"] in {"include"} and not edge.get("tagged"):
             include_adjacency[edge["source"]].add(
                 (edge["target"], bool(edge.get("conditions")))
             )
@@ -432,7 +452,7 @@ def analyze() -> dict:
     for edge in edges:
         if edge["kind"] in {"include", "generated", "asset_pair"}:
             continue
-        if edge["source"].endswith(("README.adoc", "README.asciidoc")) and not edge["source"].endswith(
+        if (edge["source"].endswith("README.adoc") or edge["source"] in ENTRYPOINTS) and not edge["source"].endswith(
             "pi-health/README.adoc"
         ):
             continue
@@ -450,43 +470,32 @@ def analyze() -> dict:
             elif source_level >= target_level:
                 reference_adjacency[edge["source"]].add(edge["target"])
 
-    include_paths: dict[str, set[tuple[tuple[str, ...], bool]]] = defaultdict(set)
-
-    def visit_include_paths(
-        node: str, path: tuple[str, ...], conditional: bool = False
-    ) -> None:
-        include_paths[node].add((path, conditional))
-        for target, edge_conditional in include_adjacency.get(node, set()):
-            if target in path:
-                continue
-            visit_include_paths(
-                target, path + (target,), conditional or edge_conditional
-            )
-
+    # Shared includes may appear in several books, so repetition is checked per book.
+    multiple_include_paths = []
+    conditional_include_reuse = []
     for entrypoint in ENTRYPOINTS:
-        if entrypoint in nodes:
-            visit_include_paths(entrypoint, (entrypoint,))
-    multiple_include_paths = [
-        {
-            "target": target,
-            "paths": [list(path) for path, _ in sorted(paths)],
-        }
-        for target, paths in include_paths.items()
-        if len({path for path, _ in paths}) > 1
-        and all(not conditional for _, conditional in paths)
-    ]
-    conditional_include_reuse = [
-        {
-            "target": target,
-            "paths": [
-                {"path": list(path), "conditional": conditional}
-                for path, conditional in sorted(paths)
-            ],
-        }
-        for target, paths in include_paths.items()
-        if len({path for path, _ in paths}) > 1
-        and any(conditional for _, conditional in paths)
-    ]
+        if entrypoint not in nodes:
+            continue
+        include_paths: dict[str, set[tuple[tuple[str, ...], bool]]] = defaultdict(set)
+
+        visit_include_paths(include_adjacency, include_paths, entrypoint, (entrypoint,))
+        for target, paths in include_paths.items():
+            if len({path for path, _ in paths}) <= 1:
+                continue
+            if all(not conditional for _, conditional in paths):
+                multiple_include_paths.append(
+                    {"target": target, "paths": [list(path) for path, _ in sorted(paths)]}
+                )
+            elif not any(item["target"] == target for item in conditional_include_reuse):
+                conditional_include_reuse.append(
+                    {
+                        "target": target,
+                        "paths": [
+                            {"path": list(path), "conditional": conditional}
+                            for path, conditional in sorted(paths)
+                        ],
+                    }
+                )
     normative_cycles = cycles(nodes, reference_adjacency)
 
     duplicates = sorted(
@@ -554,7 +563,7 @@ def main() -> int:
                 stale_generated = True
                 print(
                     "ERROR generated documentation graph artifacts are stale; "
-                    "run ./scripts/check_documentation_graph.py --write-graph",
+                    "run ./scripts/DOCS_graph_check.py --write-graph",
                     file=sys.stderr,
                 )
 

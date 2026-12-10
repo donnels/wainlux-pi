@@ -6,7 +6,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 source "$SCRIPT_DIR/lib/container.sh"
 
 if [[ "${1:-}" == "--help" ]]; then
-  printf 'Usage: %s [--rescan] [--allow-findings] [IMAGE-NAME ...]\n\nBuild, scan, and promote selected images. With no names, processes every scannable image except ghidra-mcp. Findings fail by default. --allow-findings records each report and Dockerfile in the image README, then permits promotion.\n' "${BASH_SOURCE[0]##*/}"
+  printf 'Usage: %s [--rescan] [--allow-findings] [IMAGE-NAME ...]\n\nBuild a candidate, scan it, and promote it only if it passes. With no names, processes every image except ghidra-mcp; name ghidra-mcp explicitly to update it. A failed update keeps the previously selected image. Findings fail by default. --allow-findings records each report and Dockerfile in the image README, then permits vulnerability findings, never secrets or scanner errors.\n' "${BASH_SOURCE[0]##*/}"
   exit 0
 fi
 

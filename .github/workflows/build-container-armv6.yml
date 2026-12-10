@@ -9,42 +9,20 @@ on:
       - 'docker/docker-trivy/**'
       - 'cli/**'
       - 'pi-health/**'
-      - 'scripts/build_laser.sh'
-      - 'scripts/build_pi_health.sh'
-      - 'scripts/build_spare.sh'
-      - 'scripts/install_pi_power_health.sh'
-      - 'scripts/install_spare.sh'
-      - 'scripts/rollback_spare.sh'
-      - 'scripts/test_spare_profiles.sh'
-      - 'scripts/build_local_container.sh'
-      - 'scripts/update_container_image.sh'
-      - 'scripts/update_container_images.sh'
+      - 'scripts/LASER_build.sh'
+      - 'scripts/SPARE_build.sh'
+      - 'scripts/SPARE_install.sh'
+      - 'scripts/SPARE_rollback.sh'
+      - 'scripts/SPARE_profiles_test.sh'
+      - 'scripts/CONTAINER_build.sh'
+      - 'scripts/CONTAINER_update.sh'
       - 'scripts/lib/container.sh'
+      - 'scripts/tests/test_container_promotion.sh'
       - 'docker/IMAGES.map'
       - 'docker/IMAGES.adoc'
       - '.github/workflows/build-container-armv6.yml'
   pull_request:
     branches: [main]
-    paths:
-      - 'docker/docker-wainlux-rs/**'
-      - 'docker/docker-rust-toolchain/**'
-      - 'docker/docker-trivy/**'
-      - 'cli/**'
-      - 'pi-health/**'
-      - 'scripts/build_laser.sh'
-      - 'scripts/build_pi_health.sh'
-      - 'scripts/build_spare.sh'
-      - 'scripts/install_pi_power_health.sh'
-      - 'scripts/install_spare.sh'
-      - 'scripts/rollback_spare.sh'
-      - 'scripts/test_spare_profiles.sh'
-      - 'scripts/build_local_container.sh'
-      - 'scripts/update_container_image.sh'
-      - 'scripts/update_container_images.sh'
-      - 'scripts/lib/container.sh'
-      - 'docker/IMAGES.map'
-      - 'docker/IMAGES.adoc'
-      - '.github/workflows/build-container-armv6.yml'
   workflow_dispatch:
 
 permissions:
@@ -60,16 +38,19 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Build local Rust toolchain
-        run: ./scripts/build_local_container.sh rust-toolchain
+        run: ./scripts/CONTAINER_build.sh rust-toolchain
+
+      - name: Test candidate scan and promotion
+        run: bash scripts/tests/test_container_promotion.sh
 
       - name: Run Rust tests and build the local ARMv6 image
-        run: ./scripts/build_laser.sh
+        run: ./scripts/LASER_build.sh
 
       - name: Run SPARE tests and build Pi 32/64-bit images
-        run: ./scripts/build_spare.sh
+        run: ./scripts/SPARE_build.sh
 
       - name: Scan and promote ARMv6 candidate
-        run: ./scripts/update_container_image.sh --allow-findings laser-app
+        run: ./scripts/CONTAINER_update.sh --allow-findings laser-app
 
       - name: Log in to GitHub Container Registry
         if: github.event_name != 'pull_request'

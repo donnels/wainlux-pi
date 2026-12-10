@@ -85,7 +85,7 @@ container_require_image() {
   local name="$1" image
   image="$(container_image_ref "$name")" || return
   if ! container_host image inspect "$image" >/dev/null 2>&1; then
-    echo "Selected local image $image is not present. Build it with ./scripts/build_local_container.sh $name, or use the explicit scan and promotion path in ./scripts/update_container_image.sh." >&2
+    echo "Selected local image $image is not present. Build it with ./scripts/CONTAINER_build.sh $name, or scan and promote it with ./scripts/CONTAINER_update.sh $name." >&2
     return 1
   fi
   printf '%s\n' "$image"
@@ -141,7 +141,8 @@ endif::single-page[]
 ASCIIDOC
 }
 
-container_update_image() {
+# Recursive scanner setup must not replace the candidate's image settings.
+container_update_image() (
   local name="$1" force_scan="${2:-}" allow_findings="${3:-}" candidate repo image_id version_ref old_id retained_ref context version_id report_file scan_status=0
   local -a build_args=()
   container_image_settings "$name" || return
@@ -186,7 +187,8 @@ container_update_image() {
     container_record_scan_evidence "$context" || return
     if (( scan_status != 0 )); then
       if [[ "$allow_findings" == "--allow-findings" ]] \
-        && grep -Fq 'record,metric,value' "$report_file" \
+        && grep -Eq '^"?record"?,"?metric"?,"?value"?$' "$report_file" \
+        && ! grep -Eq '^"?count"?,"?secret_(high|critical)"?,"?[1-9][0-9]*"?$' "$report_file" \
         && (( scan_status == 1 )); then
         echo "Temporarily accepting reported findings for $name; see $report_file and $context/README.adoc." >&2
       else
@@ -218,7 +220,7 @@ container_update_image() {
   container_host tag "$image_id" "$CONTAINER_IMAGE_REF" || return
   container_host rmi "$candidate" >/dev/null 2>&1 || true
   echo "Promoted $version_ref as $CONTAINER_IMAGE_REF."
-}
+)
 
 container_restore_image() {
   local name="$1" version_ref="$2" image repo image_id old_id retained_ref
@@ -304,7 +306,7 @@ container_scan_image() {
     local scanned_utc
     scanned_utc="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     if ! host_command jq -r --arg image_id "$image_id" --arg scanned_utc "$scanned_utc" \
-        -f "$CONTAINER_REPO_ROOT/scripts/trivy-summary.jq" "$scan_json" > "$scan_output"; then
+        -f "$CONTAINER_REPO_ROOT/scripts/CONTAINER_trivy-summary.jq" "$scan_json" > "$scan_output"; then
       echo "Could not convert the Trivy JSON report to the compact CSV summary." >&2
       exit 2
     fi

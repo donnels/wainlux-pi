@@ -27,6 +27,10 @@ image_category() {
 image_title() {
     local base="$2" source title
 
+    case "$base" in
+        draft-cardholder) printf 'Draft card and RFID shielding sleeve storage\n'; return ;;
+    esac
+
     for source in "$IMAGES_DIR/$base.plantuml" "$IMAGES_DIR/$base.puml"; do
         [[ -f "$source" ]] || continue
         title="$(sed -nE 's/^[[:space:]]*title[[:space:]]+//Ip' "$source" | head -n 1)"

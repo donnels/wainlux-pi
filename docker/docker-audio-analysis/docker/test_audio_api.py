@@ -83,6 +83,33 @@ class AudioApiTests(unittest.TestCase):
             report, _ = analyze_run_log(payload,directory)
         self.assertIn(b"4000 ms",report)
 
+    def test_redact_serial_rebuilds_report_without_trace(self):
+        from audio_api import analyze_run_log, redact_artifacts
+
+        payload = {"attempt_id":"123456-content", "run_log":[{"event":"ran","attempt":{"id":"123456-content","mode":"real"},"outcome":{"elapsed_ms":3000,"receive_trace":{"started_at_unix_ms":1000100,"duration_ms":2800,"events":[{"at_ms":100,"kind":"status_frame","frame_bytes":"FF FF 00 63","percent":99}]}}}], "trace_jsonl":"{\"raw\":\"secret raster\"}\n"}
+        with tempfile.TemporaryDirectory() as directory:
+            analyze_run_log(payload, directory)
+            attempt = Path(directory)/"123456-content"
+            removed = redact_artifacts(directory, "123456-content", audio=False, serial=True)
+            self.assertEqual(removed, {"audio":False,"serial":True})
+            self.assertFalse((attempt/"trace.jsonl").exists())
+            self.assertNotIn("FF FF 00 63", (attempt/"report.analysis.html").read_text())
+            self.assertNotIn("events", json.loads((attempt/"run-log.json").read_text())[0]["outcome"]["receive_trace"])
+
+    def test_redact_audio_deletes_recording_and_keeps_report(self):
+        from audio_api import analyze_run_log, redact_artifacts
+
+        payload = {"attempt_id":"123456-content","run_log":[{"event":"ran","attempt":{"id":"123456-content","mode":"real","goal":"Synthetic card"},"outcome":{"elapsed_ms":3000}}]}
+        with tempfile.TemporaryDirectory() as directory:
+            analyze_run_log(payload, directory)
+            attempt = Path(directory)/"123456-content"
+            (attempt/"audio.m4a").write_bytes(b"speech")
+            redact_artifacts(directory, "123456-content", audio=True, serial=False)
+            removed = redact_artifacts(directory, "123456-content", audio=False, serial=True)
+            self.assertEqual(removed, {"audio":True,"serial":True})
+            self.assertEqual(list(attempt.glob("audio.*")), [])
+            self.assertIn("Synthetic card", (attempt/"report.analysis.html").read_text())
+
     def test_accepts_matching_completed_real_attempt(self):
         audio, suffix, attempt_id, expected_id, events = validate_submission(submission())
         self.assertEqual(audio, b"synthetic recording")
@@ -158,7 +185,7 @@ class AudioApiTests(unittest.TestCase):
                 handler = object.__new__(AnalyzerHandler)
                 handler.path = "/api/pin/123456-square"
                 handler.headers = {"Authorization": "Bearer secret", "Content-Length": length}
-                handler.send_error = lambda status, message: setattr(handler, "error", (status, message))
+                handler.send_error = lambda status, message, handler=handler: setattr(handler, "error", (status, message))
                 handler.do_POST()
                 self.assertEqual(handler.error[0], 413)
 

@@ -30,7 +30,7 @@ esac
 BINARY="$SCRIPT_DIR/../pi-health/target/$TARGET_TRIPLE/release/spare"
 BRIDGE_ADDRESS="$(ssh "$TARGET" "ip -4 -o addr show docker0 | sed -n 's@.*inet \\([^/]*\\)/.*@\\1@p'")"
 if [[ ! -x "$BINARY" ]]; then
-    echo "Build $BINARY first with ./scripts/build_spare.sh." >&2
+    echo "Build $BINARY first with ./scripts/SPARE_build.sh." >&2
     exit 1
 fi
 if [[ -z "$BRIDGE_ADDRESS" ]]; then
@@ -54,7 +54,7 @@ config=/etc/wainlux-pi/pi-health.toml
 service=/etc/systemd/system/wainlux-spare.service
 backup_root=/var/backups/wainlux-spare
 actions=preserve-config, migrate-thresholds, install-binary, disable-conflicting-legacy-units, enable-spare
-rollback=copy timestamped backup artifacts back with scripts/rollback_spare.sh
+rollback=copy timestamped backup artifacts back with scripts/SPARE_rollback.sh
 EOF
     ssh "$TARGET" '
 printf "remote_config=%s\n" "$(test -f /etc/wainlux-pi/pi-health.toml && echo present || echo missing)"
@@ -68,7 +68,10 @@ fi
 
 ssh "$TARGET" 'sudo install -d -m 0755 /usr/local/lib/wainlux-pi /etc/wainlux-pi'
 CONFIG_SOURCE="$SCRIPT_DIR/../pi-health/config.example.toml"
-scp "$BINARY" "$CONFIG_SOURCE" "$TARGET:/tmp/"
+# Stage in a private directory: a shared /tmp path could be swapped before the root install.
+STAGE="$(ssh "$TARGET" 'mktemp -d')"
+[[ "$STAGE" =~ ^/[A-Za-z0-9._/-]+$ ]] || { echo "Could not create a private staging directory on $TARGET." >&2; exit 1; }
+scp "$BINARY" "$CONFIG_SOURCE" "$TARGET:$STAGE/"
 ssh "$TARGET" "BACKUP_DIR=\"/var/backups/wainlux-spare/\$(date -u +%Y%m%dT%H%M%SZ)\"
 sudo install -d -m 0700 \"\$BACKUP_DIR\"
 for source in /usr/local/lib/wainlux-pi/spare /etc/wainlux-pi/pi-health.toml /etc/systemd/system/wainlux-spare.service; do
@@ -77,9 +80,9 @@ done
 for unit in wainlux-spare.service wainlux-pi-power-health.service ups-lite.service; do
     printf '%s\t%s\t%s\n' \"\$unit\" \"\$(systemctl is-enabled \"\$unit\" 2>/dev/null || true)\" \"\$(systemctl is-active \"\$unit\" 2>/dev/null || true)\"
 done | sudo tee \"\$BACKUP_DIR/service-state.tsv\" >/dev/null
-sudo install -m 0755 /tmp/spare /usr/local/lib/wainlux-pi/spare
+sudo install -m 0755 $STAGE/spare /usr/local/lib/wainlux-pi/spare
 if [ ! -f /etc/wainlux-pi/pi-health.toml ]; then
-    sudo install -m 0644 /tmp/config.example.toml /etc/wainlux-pi/pi-health.toml
+    sudo install -m 0644 $STAGE/config.example.toml /etc/wainlux-pi/pi-health.toml
     sudo sed -i \"s/172\\.17\\.0\\.1/$BRIDGE_ADDRESS/\" /etc/wainlux-pi/pi-health.toml
 else
     sudo sed -i 's/^detectors = \\[\"cw2015\", \"max17040\"\\]$/detectors = [\"cw2015\", \"max17040\", \"ina219\"]/' /etc/wainlux-pi/pi-health.toml
@@ -125,7 +128,7 @@ ProtectControlGroups=true
 [Install]
 WantedBy=multi-user.target
 EOF
-rm -f /tmp/spare /tmp/config.example.toml
+rm -rf $STAGE
 sudo systemctl daemon-reload
 sudo systemctl disable --now wainlux-pi-power-health.service 2>/dev/null || true
 sudo systemctl disable --now ups-lite.service 2>/dev/null || true

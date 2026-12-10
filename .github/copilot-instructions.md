@@ -6,11 +6,11 @@ Keep protocol documentation clean-room: describe observed bytes and behavior, no
 
 Run checks from the repository root:
 
-- Rust tests and ARM image build on the workstation: `./scripts/build_laser.sh` (Docker or Podman auto-detected; Flatpak bridge handled; no deployment)
-- Explicitly transfer and deploy to an idle Pi Zero W: `./scripts/deploy_laser.sh --target USER@PI-HOST --confirm` (SSH preflight; no laser job)
-- Docs: `./scripts/test_docs.sh`
+- Rust tests and ARM image build on the workstation: `./scripts/LASER_build.sh` (Docker or Podman auto-detected; Flatpak bridge handled; no deployment)
+- Explicitly transfer and deploy to an idle Pi Zero W: `./scripts/LASER_deploy.sh --target USER@PI-HOST --confirm` (SSH preflight; no laser job)
+- Docs: `./scripts/DOCS_test.sh`
 - UI: `node docker/app/tests/ui.cjs` from `docker/docker-wainlux-rs` (requires jsdom)
-- Audio/run correlation: `./scripts/analyze_laser_audio.sh RECORDING.m4a --attempt-id ATTEMPT-ID --expected-id DDDDDD` (containerized; no host audio packages)
+- Audio/run correlation: `./scripts/LASER_audio_analyze.sh RECORDING.m4a --attempt-id ATTEMPT-ID --expected-id DDDDDD` (containerized; no host audio packages)
 
 The canonical build and transfer instructions are in [Getting Started](../documentation/GETTING_STARTED.adoc#build-and-test-the-rust-service). Never assume the Pi SSH hostname; require an explicit target.
 

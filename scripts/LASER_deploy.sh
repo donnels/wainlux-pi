@@ -2,6 +2,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 IMAGE=""
 TARGET="${LASER_SSH_TARGET:-}"
 CONFIRM=false
@@ -43,7 +44,7 @@ LOCAL_IMAGE_ID="$(container_host image inspect "$IMAGE" --format '{{.Id}}')"
 LOCAL_IMAGE_ID="${LOCAL_IMAGE_ID#sha256:}"
 LOCAL_PLATFORM="$(container_host image inspect "$IMAGE" --format '{{.Os}}/{{.Architecture}}')"
 if [[ "$LOCAL_PLATFORM" != "linux/arm" ]]; then
-  echo "Expected an ARM image, found $LOCAL_PLATFORM. Run ./scripts/build_laser.sh first." >&2
+  echo "Expected an ARM image, found $LOCAL_PLATFORM. Run ./scripts/LASER_build.sh first." >&2
   exit 1
 fi
 
@@ -79,11 +80,30 @@ if [[ "$REMOTE_IMAGE_ID" != "$LOCAL_IMAGE_ID" ]]; then
     exit 1
   fi
 fi
-if [[ "$CONTAINER_IMAGE_ID" != "$LOCAL_IMAGE_ID" ]]; then
-  echo "Recreating the Pi service from the verified image..."
-  ssh_host "$TARGET" "cd ~/laser-app && LASER_APP_IMAGE='$IMAGE' docker compose up -d --force-recreate laser-app"
+# Keep the optional overrides (HAT, power) the service was started with.
+COMPOSE_FILES="$(ssh_host "$TARGET" 'docker inspect --format "{{index .Config.Labels \"com.docker.compose.project.config_files\"}}" laser-app')"
+COMPOSE_ARGS=""
+IFS=',' read -r -a compose_paths <<< "$COMPOSE_FILES"
+for path in "${compose_paths[@]}"; do
+  [[ -n "$path" ]] && COMPOSE_ARGS+=" -f ~/laser-app/${path##*/}"
+done
+[[ -n "$COMPOSE_ARGS" ]] || COMPOSE_ARGS=" -f ~/laser-app/compose.yaml"
+
+COMPOSE_CHANGED=false
+for file in "$REPO_ROOT"/docker/docker-wainlux-rs/compose*.yaml; do
+  name="${file##*/}"
+  if ! ssh_host "$TARGET" "cmp -s - ~/laser-app/$name" < "$file"; then
+    echo "Updating $name on $TARGET..."
+    ssh_host "$TARGET" "cat > ~/laser-app/$name.new && mv ~/laser-app/$name.new ~/laser-app/$name" < "$file"
+    COMPOSE_CHANGED=true
+  fi
+done
+
+if [[ "$CONTAINER_IMAGE_ID" != "$LOCAL_IMAGE_ID" || "$COMPOSE_CHANGED" == true ]]; then
+  echo "Recreating the Pi service with:$COMPOSE_ARGS"
+  ssh_host "$TARGET" "cd ~/laser-app && LASER_APP_IMAGE='$IMAGE' docker compose$COMPOSE_ARGS up -d --force-recreate laser-app"
 else
-  echo "The verified image is already loaded and running; no transfer or restart needed."
+  echo "The verified image and compose files are already in place; no restart needed."
 fi
 
 ssh_host "$TARGET" 'docker inspect --format "Container={{.Name}} Image={{.Image}} Running={{.State.Running}}" laser-app; curl -fsS http://127.0.0.1:8081/api/state | python3 -c "import json,sys; s=json.load(sys.stdin); m=s.get(\"mode\") or {}; ok=s.get(\"running\") is False and s.get(\"attempt\") is None and s.get(\"outcome\") is None and s.get(\"review_id\") is None and m.get(\"real\") is False; print(\"Service ready in Simulator mode; no attempt or review\" if ok else \"Unexpected service state after deploy\", file=sys.stdout if ok else sys.stderr); sys.exit(0 if ok else 1)"'

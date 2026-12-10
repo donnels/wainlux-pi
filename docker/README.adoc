@@ -46,7 +46,7 @@ All tool containers use **local Dockerfiles** with **digest-pinned base images**
 
 A digest identifies the exact base image. Lockfiles and checksums pin application dependencies and downloaded tools. The image inventory records these inputs. Candidate images are scanned before promotion; a failed scan leaves the previous local image selected.
 
-See <<adr-029-container-security,ADR-029: Local Container Builds for Supply Chain Security>> for the full rationale.
+See link:{book-architecture}#adr-029-container-security[ADR-029: Local Container Builds for Supply Chain Security] for the full rationale.
 ====
 
 == Components

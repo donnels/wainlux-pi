@@ -16,7 +16,7 @@ podman run --rm -v wainlux-trivy-cache:/root/.cache \
   localhost/wainlux-trivy:0.76.2 image --quiet --severity HIGH,CRITICAL \
   --format json --exit-code 0 "$IMAGE" \
   | jq -r --arg image_id "$IMAGE" --arg scanned_utc "$(date -u +%FT%TZ)" \
-      -f scripts/trivy-summary.jq
+      -f scripts/CONTAINER_trivy-summary.jq
 ----
 
 .Example summary output (illustrative)
@@ -42,7 +42,7 @@ IMAGE=docker.io/library/alpine:3.24
 podman run --rm -v wainlux-trivy-cache:/root/.cache \
   localhost/wainlux-trivy:0.76.2 image --quiet --severity HIGH,CRITICAL \
   --format json --exit-code 0 "$IMAGE" \
-  | jq -r -f scripts/trivy-findings.jq > /tmp/alpine-findings.csv
+  | jq -r -f scripts/CONTAINER_trivy-findings.jq > /tmp/alpine-findings.csv
 ----
 
 .Example detailed output (truncated)
@@ -63,7 +63,7 @@ podman save --output /tmp/candidate.tar localhost/example:tag
 podman run --rm -v /tmp:/scan:ro -v wainlux-trivy-cache:/root/.cache \
   localhost/wainlux-trivy:0.76.2 image --input /scan/candidate.tar --quiet \
   --severity HIGH,CRITICAL --format json --exit-code 0 \
-  | jq -r -f scripts/trivy-findings.jq
+  | jq -r -f scripts/CONTAINER_trivy-findings.jq
 ----
 
-Use `--exit-code 1` when the command should fail on HIGH or CRITICAL findings. The update scripts use that gate and preserve the previous selected image when scanning fails. See the [Trivy reporting guide](https://trivy.dev/docs/latest/guide/configuration/reporting/) for supported output formats.
+Use `--exit-code 1` when the command should fail on HIGH or CRITICAL findings. The update scripts use that gate and preserve the previous selected image when scanning fails. See the link:https://trivy.dev/docs/latest/guide/configuration/reporting/[Trivy reporting guide] for supported output formats.

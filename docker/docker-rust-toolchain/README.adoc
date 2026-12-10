@@ -1,6 +1,6 @@
 = Rust Toolchain
 
-Pinned native Rust formatter, compiler, and test runner used by `scripts/build_laser.sh`.
+Pinned native Rust formatter, compiler, and test runner used by `scripts/LASER_build.sh`.
 
 Temporary HIGH/CRITICAL findings are accepted for local build and test use only, through 2027-02-14 or the next image update.
 

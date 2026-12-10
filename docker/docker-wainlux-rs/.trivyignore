@@ -1,0 +1,2 @@
+# busybox httpd applet is never started; waiting for a rebuilt Alpine 3.21 base. Review before 2027-01-31.
+CVE-2026-140044 exp:2027-01-31

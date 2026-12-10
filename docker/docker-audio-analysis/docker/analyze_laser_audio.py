@@ -201,7 +201,14 @@ def align_run_log(events, attempt_id, recording_id, cue_start_s, cue_to_request_
     run = next((event for event in events if event.get("event") == "ran" and (event.get("attempt") or {}).get("id") == attempt_id), None)
     outcome = (run or {}).get("outcome") or {}
     trace = outcome.get("receive_trace") or {}
-    marker_audio_s = cue_start_s + marker.get("cue_to_request_ms", cue_to_request_ms) / 1000.0 if cue_start_s is not None else None
+    pi_clock = marker.get("cue") == "hat_clock" and marker.get("request_audio_ms") is not None
+    cue_check_ms = None
+    if pi_clock:
+        marker_audio_s = marker["request_audio_ms"] / 1000.0
+        if cue_start_s is not None and marker.get("cue_to_request_ms") is not None:
+            cue_check_ms = round((cue_start_s + marker["cue_to_request_ms"] / 1000.0 - marker_audio_s) * 1000)
+    else:
+        marker_audio_s = cue_start_s + marker.get("cue_to_request_ms", cue_to_request_ms) / 1000.0 if cue_start_s is not None else None
     aligned = []
     if marker_audio_s is not None:
         run_started = outcome.get("started")
@@ -230,6 +237,9 @@ def align_run_log(events, attempt_id, recording_id, cue_start_s, cue_to_request_
         "attempt_id": attempt_id,
         "marker_at_ms": marker.get("at_ms"),
         "cue_to_request_ms": marker.get("cue_to_request_ms"),
+        "sync_basis": "pi_clock" if pi_clock else "audio_cue",
+        "request_audio_s": round(marker_audio_s, 3) if marker_audio_s is not None else None,
+        "cue_check_ms": cue_check_ms,
         "trace_found": bool(trace),
         "trace_started_at_unix_ms": trace.get("started_at_unix_ms"),
         "trace_truncated": trace.get("truncated"),
@@ -335,7 +345,13 @@ def write_html(path, playback_audio, playback_name, audio_name, report, aligned_
     decoded_id = marker.get("decoded_id") or "not decoded"
     match = marker.get("matches_expected")
     match_label = "not decoded" if marker.get("decoded_id") is None else ("match" if match else ("mismatch" if match is False else "not compared"))
-    event_names = {"nominal_request": "Nominal run request", "estimated_run_end": "Estimated run end", "job_start": "Job start", "rx_byte": "Received byte", "status_frame": "Status frame", "heartbeat_frame": "Heartbeat frame", "quiet_timeout": "90-second quiet timeout", "silence_assumed": "Silence-assumed completion", "reported_complete": "Device-reported completion", "receive_error": "Receive error", "stalled": "Stalled"}
+    if aligned_log.get("sync_basis") == "pi_clock":
+        cue_check = aligned_log.get("cue_check_ms")
+        cue_pill = f'<span class="pill">Cue check: {cue_check:+d} ms</span>' if cue_check is not None else '<span class="pill">Cue check: no cue decoded</span>'
+        sync_pills = f'<span class="pill">Sync: Pi clock (HAT recording)</span> {cue_pill}'
+    else:
+        sync_pills = f'<span class="pill">Expected ID: {html.escape(expected_id)}</span> <span class="pill">Decoded ID: {html.escape(decoded_id)} ({match_label})</span>'
+    event_names = {"nominal_request": "Nominal run request", "estimated_run_end": "Estimated run end", "job_start": "Job start", "rx_byte": "Received byte", "status_frame": "Status frame", "heartbeat_frame": "Heartbeat frame", "end_marker_frame": "End marker FF FF FF FF", "end_marker_complete": "End-marker completion", "quiet_timeout": "90-second quiet timeout", "silence_assumed": "Silence-assumed completion", "reported_complete": "Device-reported completion", "receive_error": "Receive error", "stalled": "Stalled"}
     def format_log_row(index, event):
         raw = event.get("frame_bytes")
         packet = " ".join(f"{int(value) & 255:02X}" for value in raw) if isinstance(raw, list) else (f"RX {int(event['byte']) & 255:02X}" if event.get("byte") is not None else (event.get("frame") or ""))
@@ -381,7 +397,11 @@ def write_html(path, playback_audio, playback_name, audio_name, report, aligned_
     audio_src = f' src="{audio_source}"' if audio_source else ""
     timeline_heading = "Recording waveform and run-log alignment" if has_audio else "Run event timeline"
     report_note = "The recording is provided for operator playback. This report presents sync matching, run-log events and measured timings only; it does not infer motion or laser state from sound." if has_audio else "This report presents recorded run events and measured timings only; no recording was supplied."
-    playback = f'<audio controls preload="metadata"{audio_src}>Audio playback is not supported by this browser.</audio>' if has_audio else '<p class="meta">No audio recording. Run events and timings remain available.</p>'
+    if has_audio and not playback_audio:
+        audio_picker = ""
+        playback = '<p class="meta">Audio removed. The waveform shows amplitude only.</p>'
+    else:
+        playback = f'<audio controls preload="metadata"{audio_src}>Audio playback is not supported by this browser.</audio>' if has_audio else '<p class="meta">No audio recording. Run events and timings remain available.</p>'
     run_timing_rows = "".join(f"<tr><th>{html.escape(name.replace('_', ' ').title())}</th><td>{value} ms</td></tr>" for name, value in report.get("run_timings", {}).items())
     document = f'''<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -395,7 +415,7 @@ section{{margin-top:24px}} table{{border-collapse:collapse;background:#fff}} th,
 </style>
 <h1>{'Audio run analysis' if has_audio else 'Run analysis'}</h1>
 <p class="meta">{html.escape(audio_name)} · {duration_s:.2f} s</p>
-<p>{f'<span class="pill">Expected ID: {html.escape(expected_id)}</span> <span class="pill">Decoded ID: {html.escape(decoded_id)} ({match_label})</span>' if has_audio else ''} <span class="pill">Attempt: {html.escape(str(marker.get("attempt_id") or "not supplied"))}</span></p>
+<p>{sync_pills if has_audio else ''} <span class="pill">Attempt: {html.escape(str(marker.get("attempt_id") or "not supplied"))}</span></p>
 {playback}
 {audio_picker}
 {'<p class="sync-legend">TX: sync audio / decoded ID</p>' if has_audio else ''}
@@ -423,6 +443,7 @@ def main():
     parser.add_argument("--html-report", type=Path, help="HTML report output path (default: recording.analysis.html)")
     parser.add_argument("--marker-at-ms", type=int, help="sync_marker at_ms from the run log")
     parser.add_argument("--cue-to-request-ms", type=int, default=2700, help="logged cue-to-run-request delay")
+    parser.add_argument("--no-playback", action="store_true", help="omit playback audio; keep the amplitude waveform")
     args = parser.parse_args()
     if not args.recording.is_file():
         parser.error(f"recording not found: {args.recording}")
@@ -455,8 +476,11 @@ def main():
             creation_epoch_ms = int(datetime.datetime.fromisoformat(creation_time.replace("Z", "+00:00")).timestamp() * 1000)
         except ValueError:
             pass
-    run_request_s = round(cue_start + args.cue_to_request_ms / 1000.0, 3) if cue_start is not None else None
     alignment = align_run_log(run_log, args.attempt_id, decoded_id or expected_id, cue_start, args.cue_to_request_ms)
+    if alignment.get("sync_basis") == "pi_clock":
+        run_request_s = alignment["request_audio_s"]
+    else:
+        run_request_s = round(cue_start + args.cue_to_request_ms / 1000.0, 3) if cue_start is not None else None
     sync_correlation_ms = (time.perf_counter_ns() - phase_started) // 1_000_000
     if args.marker_at_ms is not None:
         alignment["marker_at_ms"] = args.marker_at_ms
@@ -475,6 +499,8 @@ def main():
             "cue_start_s": cue_start,
             "cue_to_request_ms": args.cue_to_request_ms,
             "nominal_run_request_s": run_request_s,
+            "sync_basis": alignment.get("sync_basis"),
+            "cue_check_ms": alignment.get("cue_check_ms"),
             "attempt_id": args.attempt_id,
             "marker_at_ms": args.marker_at_ms,
             "marker_minus_file_creation_s": round(args.marker_at_ms / 1000.0 - creation_epoch_ms / 1000.0, 3) if args.marker_at_ms is not None and creation_epoch_ms is not None else None,
@@ -486,13 +512,16 @@ def main():
     report_path = args.html_report or args.recording.with_name(args.recording.stem + ".analysis.html")
     playback_name = args.recording.stem + ".mp3"
     phase_started = time.perf_counter_ns()
-    playback_audio = encode_playback_mp3(args.recording)
+    playback_audio = b"" if args.no_playback else encode_playback_mp3(args.recording)
     playback_encode_ms = (time.perf_counter_ns() - phase_started) // 1_000_000
     timing = {"probe_ms":probe_ms,"decode_ms":decode_ms,"sync_correlation_ms":sync_correlation_ms,"playback_encode_ms":playback_encode_ms}
     timing["analysis_compute_ms"] = sum(timing.values())
     report["timing"] = timing
     phase_started = time.perf_counter_ns()
     waveform = waveform_data(samples)
+    if args.no_playback:
+        report["playback_audio"] = None
+        report["interpretation_limit"] = "Audio removed by the operator. The waveform shows amplitude only; run-log events and timings remain."
     write_html(report_path, playback_audio, playback_name, args.recording.name, report, alignment, waveform, timing)
     timing["report_write_ms"] = (time.perf_counter_ns() - phase_started) // 1_000_000
     timing["analyzer_total_ms"] = timing["analysis_compute_ms"] + timing["report_write_ms"]
