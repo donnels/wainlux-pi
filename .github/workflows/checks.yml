@@ -1,0 +1,33 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: docker/docker-wainlux-rs/docker/app/tests
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install locked jsdom
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run UI tests
+        run: npm test
+
+  python-services:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Build, test and scan the MCP and audio analyzer images
+        run: ./scripts/CONTAINER_update.sh mcp audio-analysis

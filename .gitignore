@@ -58,3 +58,5 @@ QR-WIFI*.png
 
 # Local gap list, not published
 MISSING.adoc
+
+node_modules/

@@ -1,0 +1,11 @@
+{
+  "name": "wainlux-ui-tests",
+  "private": true,
+  "description": "jsdom harness for src/ui.html",
+  "scripts": {
+    "test": "node ui.cjs"
+  },
+  "devDependencies": {
+    "jsdom": "31.0.1"
+  }
+}
