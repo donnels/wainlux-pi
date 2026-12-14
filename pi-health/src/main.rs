@@ -768,6 +768,13 @@ low_battery_percent = 25.0
     }
 
     #[test]
+    fn mqtt_is_refused_until_a_transport_exists() {
+        let mut config = sample_config();
+        config.mqtt.enabled = true;
+        assert!(validate_config(&config).unwrap_err().contains("mqtt.enabled=true is refused"));
+    }
+
+    #[test]
     fn policy_triggers_on_low_battery_grace_and_blind_mains_loss() {
         let mut cfg = sample_config();
         cfg.shutdown.enabled = true;
