@@ -1011,18 +1011,26 @@ This is an audio recording of the room for the whole run. Speech, phone calls an
 <div class="title">Start the external analyzer on the workstation</div>
 <div class="content">
 <pre class="rouge highlight"><code data-lang="bash"><span class="nb">export </span><span class="nv">AUDIO_ANALYZER_TOKEN</span><span class="o">=</span><span class="s1">'set-the-same-private-token-on-both-hosts'</span>
-<span class="nb">export </span><span class="nv">AUDIO_ANALYZER_BIND_ADDRESS</span><span class="o">=</span>0.0.0.0
 ./scripts/CONTAINER_build.sh mcp audio-analysis
-podman compose <span class="nt">-f</span> docker/docker-audio-analysis/compose.yaml up <span class="nt">-d</span></code></pre>
+podman run <span class="nt">-d</span> <span class="nt">--name</span> wainlux-audio-analyzer <span class="se">\</span>
+  <span class="nt">--userns</span><span class="o">=</span>keep-id <span class="nt">--user</span> <span class="s2">"</span><span class="si">$(</span><span class="nb">id</span> <span class="nt">-u</span><span class="si">)</span><span class="s2">:</span><span class="si">$(</span><span class="nb">id</span> <span class="nt">-g</span><span class="si">)</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-p</span> WORKSTATION-LAN-IP:8090:8090 <span class="se">\</span>
+  <span class="nt">-e</span> <span class="nv">AUDIO_DATA_DIR</span><span class="o">=</span>/data <span class="nt">-e</span> AUDIO_ANALYZER_TOKEN <span class="se">\</span>
+  <span class="nt">-v</span> <span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/docker/docker-audio-analysis/data:/data"</span> <span class="se">\</span>
+  <span class="nt">--entrypoint</span> python3 localhost/wainlux-audio-analysis:local <span class="se">\</span>
+  /usr/local/bin/audio_api.py <span class="nt">--listen</span> 0.0.0.0 <span class="nt">--port</span> 8090</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>In the Pi&#8217;s <code>docker/docker-wainlux-rs/.env</code>, set <code>AUDIO_ANALYZER_URL</code> to <code><a href="http://WORKSTATION-LAN-IP:8090/api/analyze" class="bare">http://WORKSTATION-LAN-IP:8090/api/analyze</a></code> and set <code>AUDIO_ANALYZER_TOKEN</code> to the same secret. Keep <code>.env</code> private. Recreate the Pi service after setting these values. The analyzer&#8217;s port is loopback-only by default; only bind it to the LAN after firewalling access to the Pi. When analysis is no longer needed, stop the optional container:</p>
+<p>The analyzer runs as the invoking user, so <code>data/</code> stays owned by that user. On a Docker host, <code>docker compose -f docker/docker-audio-analysis/compose.yaml up -d</code> does the same; set <code>AUDIO_ANALYZER_USER</code> and <code>AUDIO_ANALYZER_BIND_ADDRESS</code> first.</p>
+</div>
+<div class="paragraph">
+<p>In the Pi&#8217;s <code>docker/docker-wainlux-rs/.env</code>, set <code>AUDIO_ANALYZER_URL</code> to <code><a href="http://WORKSTATION-LAN-IP:8090/api/analyze" class="bare">http://WORKSTATION-LAN-IP:8090/api/analyze</a></code> and set <code>AUDIO_ANALYZER_TOKEN</code> to the same secret. Keep <code>.env</code> private. Recreate the Pi service after setting these values. Bind the analyzer only to a LAN address that is firewalled to the Pi. When analysis is no longer needed, stop the optional container:</p>
 </div>
 <div class="listingblock">
 <div class="title">Stop the analyzer without affecting the Pi laser service</div>
 <div class="content">
-<pre class="rouge highlight"><code data-lang="bash">podman compose <span class="nt">-f</span> docker/docker-audio-analysis/compose.yaml down</code></pre>
+<pre class="rouge highlight"><code data-lang="bash">podman <span class="nb">rm</span> <span class="nt">-f</span> wainlux-audio-analyzer</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -1042,6 +1050,18 @@ podman compose <span class="nt">-f</span> docker/docker-audio-analysis/compose.y
 </div>
 <div class="paragraph">
 <p>Replace the example host with the SSH name or IP for the intended Pi, or set <code>LASER_SSH_TARGET</code> in the environment. The script refuses unless the remote model is Raspberry Pi Zero W Rev 1.1 (<code>armv6l</code>) and the service API reports idle, Simulator mode, no attempt, no outcome, and no loaded review. It streams the already-built ARM image from the Deck, verifies the loaded image ID matches, and recreates <code>laser-app</code> through the Pi&#8217;s Compose file. SSH host-key verification remains enabled. The Pi only loads and runs the image; Rust compilation stays on the Deck. The script never starts a laser job.</p>
+</div>
+<div class="paragraph">
+<p>The build stamps the image with the source commit (<code>org.opencontainers.image.revision</code> label; <code>-dirty</code> for uncommitted changes) and <code>GET /api/health</code> reports it as <code>revision</code>. Deploy warns on a dirty or unlabelled image. Before replacing the running image, deploy tags it <code>laser-app:previous</code> on the Pi. To return to it after the same idle preflight, without a transfer:</p>
+</div>
+<div class="listingblock">
+<div class="title">Roll back to the previous Pi image</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">./scripts/LASER_deploy.sh <span class="nt">--target</span> USER@PI-HOST <span class="nt">--confirm</span> <span class="nt">--rollback</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Rollback keeps the compose files on the Pi as they are. A release is a clean build from a tagged commit: tag <code>vMAJOR.MINOR.PATCH</code> on <code>main</code>, run <code>./scripts/LASER_build.sh</code>, confirm the revision has no <code>-dirty</code> suffix, then deploy.</p>
 </div>
 <div class="admonitionblock note">
 <table>
@@ -1223,6 +1243,9 @@ For day-to-day build, audio analysis, and Pi deployment commands, see <a href="#
     TEST_CATALOG=/etc/laser/tests.toml \
     USE_CASES=/etc/laser/use-cases \
     JIGS=/etc/laser/jigs
+<span class="k">ARG</span><span class="s"> SOURCE_REVISION=unknown</span>
+<span class="k">ENV</span><span class="s"> SOURCE_REVISION=$SOURCE_REVISION</span>
+<span class="k">LABEL</span><span class="s"> org.opencontainers.image.title="wainlux laser-app"</span>
 <span class="k">VOLUME</span><span class="s"> /data</span>
 <span class="k">EXPOSE</span><span class="s"> 8081</span>
 <span class="k">CMD</span><span class="s"> ["/usr/local/bin/laser-app"]</span></code></pre>
@@ -1650,7 +1673,7 @@ Build and deployment: <a href="#build-and-test-the-rust-service">Build and Test 
 <div class="sect3">
 <h4 id="_audio_analysis">4.1.2. Audio Analysis</h4>
 <div class="paragraph">
-<p>Pinned Alpine Python and FFmpeg image for audio, report, and retained job-trace analysis. Run only on a trusted operator host; do not expose this service publicly.</p>
+<p>Pinned Python and FFmpeg image for audio, report, and retained job-trace analysis. The runtime is shell-less <code>scratch</code> built from Alpine and runs as UID 65532. Run only on a trusted operator host; do not expose this service publicly.</p>
 </div>
 <div class="paragraph">
 <p>&lt;!-- container-scan-evidence -&#8594;</p>
@@ -1694,7 +1717,7 @@ Build and deployment: <a href="#build-and-test-the-rust-service">Build and Test 
 <p><code>DEBUG</code> defaults to <code>true</code>. In this mode, every Real run streams a protocol trace to <code>/data/jobs/{attempt_id}/trace.jsonl</code> (received bytes, command boundaries, non-raster TX bytes, acknowledgements, status frames, job spans, errors, and timing; out-of-band STOP and direct-write paths are omitted) while the run outcome stores a compact trace summary. In-memory fallback capture remains bounded at 1,024 RX bytes and 2,048 events. Default traces omit raster <code>DATA</code> payloads; the UI offers an explicit per-run opt-in with confirmation because raster bytes can reveal the burned image or QR data. <code>DEBUG=false</code> disables serial tracing and hides the raster option. <code>RUN_TRACE_MAX_BYTES</code> defaults to 4 MiB; reaching the limit stops capture, keeps earlier events intact, and marks the trace incomplete. Before a Real run, the service checks free space for <code>RUN_TRACE_MAX_BYTES</code> plus 1 MiB. Use the bounded head/tail API or MCP tools to read trace windows.</p>
 </div>
 <div class="paragraph">
-<p>When an analysis URL and token are configured, every completed run is delivered in the background, including simulator runs. Delivery uses one attempt bundle, not the full audit history. The Pi keeps the latest ten successfully delivered job folders and all pending deliveries. Retries resume from the local run log and delivery state. Device completion and later operator actions do not wait for analyzer delivery.</p>
+<p>When an analysis URL and token are configured, every completed run is delivered in the background, including simulator runs. Delivery uses one attempt bundle, not the full audit history. The Pi keeps the latest ten successfully delivered job folders and all pending deliveries. Independently, <code>LOG_RETENTION_DAYS</code> (default 90) deletes <code>runs.jsonl</code> entries, the auth audit log entries, job folders and retained HAT recordings older than that many days, including undelivered ones. The check runs at startup and hourly while no run or HAT recording is active, and logs a <code>retention</code> event when it removes anything. Retries resume from the local run log and delivery state. Device completion and later operator actions do not wait for analyzer delivery.</p>
 </div>
 <div class="paragraph">
 <p>The audio analyzer accepts <code>application/json</code> at <code>/api/analyze</code> with one <code>attempt_id</code>, its completed <code>run_log</code> record, and optional trace data. It persists a timing report without FFmpeg or audio. It reports recorded events and band timings, and marks audio absent. It never infers physical completion. A later recording upload adds audio analysis to the same attempt.</p>
@@ -1984,6 +2007,9 @@ Build and deployment: <a href="#build-and-test-the-rust-service">Build and Test 
 </tbody>
 </table>
 <div class="paragraph">
+<p><code>GET /api/health</code> also reports <code>version</code> and the source <code>revision</code> of the running image (<code>-dirty</code> when built from uncommitted changes).</p>
+</div>
+<div class="paragraph">
 <p><code>GET /api/health</code> and <code>GET /api/state</code> expose separate USB and laser health:</p>
 </div>
 <div class="ulist">
@@ -2139,6 +2165,34 @@ Reviews and acceptance are RAM-only; restart loses them. Do not write payloads i
 <p><code>cargo test --workspace</code> includes real-HTTP simulator tests for both new types, asset retrieval, front/back separation, stale review handling and manual flip gating.
 <code>docker/docker-wainlux-rs/docker/app/tests/ui.cjs</code> exercises the generic template editor and side controls using synthetic data. Safari/Firefox rendering still needs separate checks.</p>
 </div>
+</div>
+<div class="sect4">
+<h5 id="_authentication_and_rbac_adr_038">4.1.3.10. Authentication and RBAC (ADR-038)</h5>
+<div class="paragraph">
+<p>Authentication is opt-in via <code>AUTH_ENABLED=true</code> (defaults to <code>false</code> for simulator tests and single-user isolated LANs). Standalone local Argon2id accounts and OIDC/Authentik SSO run simultaneously so local break-glass stays available during OIDC outages.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Public endpoints:</strong> <code>GET /api/auth/status</code>, <code>POST /api/auth/login</code>, <code>POST /api/auth/logout</code>, <code>GET /auth/oidc/login</code>, <code>GET /auth/oidc/callback</code>, <code>GET /auth/device</code>, <code>POST /api/auth/device/start</code>, <code>POST /api/auth/device/poll</code>.</p>
+</li>
+<li>
+<p><strong>Self-service (any signed-in user):</strong> <code>GET /api/auth/me</code>, <code>POST /api/auth/password</code>, <code>POST /api/auth/device/approve</code>, <code>GET|POST|DELETE /api/auth/my-tokens</code>.</p>
+</li>
+<li>
+<p><strong>Admin (<code>admin</code> role):</strong> <code>GET|POST /api/auth/users</code>, <code>PATCH|DELETE /api/auth/users/{username}</code>, <code>POST /api/auth/users/{username}/reset-password</code>, <code>GET|POST|DELETE /api/auth/tokens</code>, <code>GET /api/auth/audit</code>.</p>
+</li>
+<li>
+<p><strong>Roles:</strong> <code>status</code> (read-only redacted state), <code>status_secrets</code> (full state, logs, traces, reports), <code>job_submit</code>, <code>job_edit</code>, <code>operator</code> (mode, burns, tests, HAT, audio), <code>admin</code> (users/tokens only; must also hold <code>operator</code> to fire the laser), <code>service_drain</code> (SPARE stop/status).</p>
+</li>
+<li>
+<p><strong>Emergency STOP:</strong> <code>POST /api/stop</code> allows any authenticated user by default (<code>AUTH_STOP_ANY_USER=true</code>); set <code>AUTH_STOP_ANY_USER=false</code> to restrict <code>STOP</code> to <code>operator</code> and <code>service_drain</code>.</p>
+</li>
+<li>
+<p><strong>Phone upload QR:</strong> <code>GET /api/audio-analyses/{attempt_id}/upload-qr.svg</code> embeds a short-lived HMAC token scoped strictly to <code>GET /audio-upload/{attempt_id}</code> and <code>POST /api/audio-analyses</code> (<code>X-Upload-Token</code>) for that single <code>attempt_id</code>.</p>
+</li>
+</ul>
+</div>
 <div class="paragraph">
 <p>&lt;!-- container-scan-evidence -&#8594;</p>
 </div>
@@ -2245,7 +2299,7 @@ docker compose <span class="nt">-f</span> docker/docker-mcp/compose.yaml up <spa
 <div class="sect3">
 <h4 id="_bytefield_svg">4.1.5. Bytefield-SVG</h4>
 <div class="paragraph">
-<p>The container renders checked-in EDN packet specifications as SVG. Its pinned <code>librsvg</code> converter also creates PNG companions for every SVG in <code>documentation/images/</code>.</p>
+<p>The container renders checked-in EDN packet specifications as SVG. Its pinned <code>librsvg</code> converter also creates PNG companions for every SVG in <code>documentation/images/</code>. The runtime is shell-less <code>scratch</code> and runs as UID 1000; <code>bytefield_render.py</code> runs Bytefield-SVG and adds the background.</p>
 </div>
 <div class="paragraph">
 <p>From the repository root, run <code>./scripts/DOCS_diagrams_generate.sh</code>. It uses the selected local Bytefield and PlantUML images and regenerates both formats. To build or scan image updates, use <code>scripts/CONTAINER_update.sh</code>.</p>
@@ -2589,7 +2643,7 @@ cargo build <span class="nt">--release</span> <span class="nt">--locked</span> <
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-10 21:42:39 UTC
+Last updated 2026-12-14 22:42:20 UTC
 </div>
 </div>
 </body>
