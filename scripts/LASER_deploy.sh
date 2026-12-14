@@ -6,6 +6,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 IMAGE=""
 TARGET="${LASER_SSH_TARGET:-}"
 CONFIRM=false
+ROLLBACK=false
 
 source "$SCRIPT_DIR/lib/container.sh"
 IMAGE="$(container_image_ref laser-app)"
@@ -13,7 +14,7 @@ IMAGE="$(container_image_ref laser-app)"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --help)
-      printf 'Usage: %s --target USER@PI-HOST --confirm\n\nTransfers %s from this host and recreates the idle Pi Zero W service.\nSet LASER_SSH_TARGET instead of --target to configure a default destination.\nSet CONTAINER_ENGINE=docker or podman to override engine detection.\n' "${BASH_SOURCE[0]##*/}" "$IMAGE"
+      printf 'Usage: %s --target USER@PI-HOST --confirm [--rollback]\n\nTransfers %s from this host and recreates the idle Pi Zero W service.\nThe image the Pi ran before is kept as :previous; --rollback recreates the service from it without a transfer.\nSet LASER_SSH_TARGET instead of --target to configure a default destination.\nSet CONTAINER_ENGINE=docker or podman to override engine detection.\n' "${BASH_SOURCE[0]##*/}" "$IMAGE"
       exit 0
       ;;
     --target)
@@ -23,6 +24,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --confirm)
       CONFIRM=true
+      shift
+      ;;
+    --rollback)
+      ROLLBACK=true
       shift
       ;;
     *) echo "Unknown argument: $1 (use --help)." >&2; exit 2 ;;
@@ -37,8 +42,38 @@ if [[ "$CONFIRM" != true ]]; then
   echo "Deployment restarts the laser service. Review it first, then pass --confirm." >&2
   exit 2
 fi
+PREVIOUS_IMAGE="${IMAGE%:*}:previous"
+IDLE_CHECK='curl -fsS http://127.0.0.1:8081/api/state | python3 -c "import json,sys; s=json.load(sys.stdin); m=s.get(\"mode\") or {}; ok=s.get(\"running\") is False and s.get(\"attempt\") is None and s.get(\"outcome\") is None and s.get(\"review_id\") is None and m.get(\"real\") is False; print(\"API idle; Simulator mode; no attempt, outcome, or review\" if ok else \"Service is not idle in Simulator mode with no attempt, outcome, or review\", file=sys.stdout if ok else sys.stderr); sys.exit(0 if ok else 1)"'
+
+compose_args() {
+  local files path args=""
+  files="$(ssh_host "$TARGET" 'docker inspect --format "{{index .Config.Labels \"com.docker.compose.project.config_files\"}}" laser-app')"
+  IFS=',' read -r -a paths <<< "$files"
+  for path in "${paths[@]}"; do
+    [[ -n "$path" ]] && args+=" -f ~/laser-app/${path##*/}"
+  done
+  printf '%s' "${args:- -f ~/laser-app/compose.yaml}"
+}
+
+if [[ "$ROLLBACK" == true ]]; then
+  echo "Checking $TARGET before rollback..."
+  ssh_host "$TARGET" "set -eu; docker image inspect '$PREVIOUS_IMAGE' >/dev/null; $IDLE_CHECK"
+  COMPOSE_ARGS="$(compose_args)"
+  echo "Recreating the Pi service from $PREVIOUS_IMAGE with:$COMPOSE_ARGS"
+  ssh_host "$TARGET" "cd ~/laser-app && LASER_APP_IMAGE='$PREVIOUS_IMAGE' docker compose$COMPOSE_ARGS up -d --force-recreate laser-app"
+  ssh_host "$TARGET" "docker inspect --format 'Container={{.Name}} Image={{.Image}} Running={{.State.Running}}' laser-app; sleep 5; $IDLE_CHECK; curl -fsS http://127.0.0.1:8081/api/health | python3 -c 'import json,sys; h=json.load(sys.stdin); print(\"Revision\", h.get(\"revision\", \"not reported\"))'"
+  echo "Rollback verified. The compose files on the Pi were not changed. No laser job was started."
+  exit 0
+fi
+
 container_engine || { echo "Start Docker or Podman on the host before deploying." >&2; exit 1; }
 IMAGE="$(container_require_image laser-app)"
+REVISION="$(container_host image inspect "$IMAGE" --format '{{index .Labels "org.opencontainers.image.revision"}}' 2>/dev/null || true)"
+case "$REVISION" in
+  ""|"<no value>"|unknown) echo "Warning: $IMAGE has no source revision label. Rebuild with ./scripts/LASER_build.sh." >&2 ;;
+  *-dirty) echo "Warning: $IMAGE was built from uncommitted changes ($REVISION). Commit and rebuild for a traceable deployment." >&2 ;;
+  *) echo "Source revision: $REVISION" ;;
+esac
 
 LOCAL_IMAGE_ID="$(container_host image inspect "$IMAGE" --format '{{.Id}}')"
 LOCAL_IMAGE_ID="${LOCAL_IMAGE_ID#sha256:}"
@@ -58,8 +93,7 @@ if [ "$model" != "Raspberry Pi Zero W Rev 1.1" ] || [ "$(uname -m)" != "armv6l" 
 fi
 test -f ~/laser-app/compose.yaml
 docker inspect laser-app >/dev/null
-curl -fsS http://127.0.0.1:8081/api/state | python3 -c "import json,sys; s=json.load(sys.stdin); m=s.get(\"mode\") or {}; ok=s.get(\"running\") is False and s.get(\"attempt\") is None and s.get(\"outcome\") is None and s.get(\"review_id\") is None and m.get(\"real\") is False; print(\"API idle; Simulator mode; no attempt, outcome, or review\" if ok else \"Refusing deployment: service must be idle in Simulator mode with no attempt, outcome, or review\", file=sys.stdout if ok else sys.stderr); sys.exit(0 if ok else 1)"
-'
+'"$IDLE_CHECK"
 
 REMOTE_IMAGE_ID="$(ssh_host "$TARGET" "docker image inspect --format '{{.Id}}' '$IMAGE' 2>/dev/null || true")"
 REMOTE_IMAGE_ID="${REMOTE_IMAGE_ID#sha256:}"
@@ -68,7 +102,7 @@ CONTAINER_IMAGE_ID="${CONTAINER_IMAGE_ID#sha256:}"
 if [[ "$CONTAINER_IMAGE_ID" != "$LOCAL_IMAGE_ID" ]]; then
   RETAINED_IMAGE="${IMAGE%:*}:retained-sha-$CONTAINER_IMAGE_ID"
   echo "Retaining the Pi's current image as $RETAINED_IMAGE..."
-  ssh_host "$TARGET" "docker tag '$CONTAINER_IMAGE_ID' '$RETAINED_IMAGE'"
+  ssh_host "$TARGET" "docker tag '$CONTAINER_IMAGE_ID' '$RETAINED_IMAGE' && docker tag '$CONTAINER_IMAGE_ID' '$PREVIOUS_IMAGE'"
 fi
 if [[ "$REMOTE_IMAGE_ID" != "$LOCAL_IMAGE_ID" ]]; then
   echo "Streaming the workstation-built image to $TARGET..."
@@ -81,13 +115,7 @@ if [[ "$REMOTE_IMAGE_ID" != "$LOCAL_IMAGE_ID" ]]; then
   fi
 fi
 # Keep the optional overrides (HAT, power) the service was started with.
-COMPOSE_FILES="$(ssh_host "$TARGET" 'docker inspect --format "{{index .Config.Labels \"com.docker.compose.project.config_files\"}}" laser-app')"
-COMPOSE_ARGS=""
-IFS=',' read -r -a compose_paths <<< "$COMPOSE_FILES"
-for path in "${compose_paths[@]}"; do
-  [[ -n "$path" ]] && COMPOSE_ARGS+=" -f ~/laser-app/${path##*/}"
-done
-[[ -n "$COMPOSE_ARGS" ]] || COMPOSE_ARGS=" -f ~/laser-app/compose.yaml"
+COMPOSE_ARGS="$(compose_args)"
 
 COMPOSE_CHANGED=false
 for file in "$REPO_ROOT"/docker/docker-wainlux-rs/compose*.yaml; do

@@ -101,6 +101,18 @@ container_require_image() {
   printf '%s\n' "$image"
 }
 
+# The deployed service image records the source commit; "-dirty" marks uncommitted changes.
+container_source_args() {
+  local name="$1" revision
+  CONTAINER_SOURCE_ARGS=()
+  [[ "$name" == "laser-app" ]] || return 0
+  revision="$(git -C "$CONTAINER_REPO_ROOT" describe --tags --always --dirty --abbrev=12 2>/dev/null || echo unknown)"
+  CONTAINER_SOURCE_ARGS=(--build-arg "SOURCE_REVISION=$revision"
+    --label "org.opencontainers.image.revision=$revision"
+    --label "org.opencontainers.image.source=https://github.com/donnels/wainlux-pi")
+  echo "Source revision: $revision"
+}
+
 container_build_local() {
   local name="$1" context
   local -a build_args=()
@@ -115,7 +127,8 @@ container_build_local() {
     build_args+=(--platform "$CONTAINER_IMAGE_PLATFORM")
   fi
   echo "Building $name as selected local image $CONTAINER_IMAGE_REF (no scan or promotion)."
-  container_host build "${build_args[@]}" --tag "$CONTAINER_IMAGE_REF" "$context"
+  container_source_args "$name"
+  container_host build "${build_args[@]}" "${CONTAINER_SOURCE_ARGS[@]}" --tag "$CONTAINER_IMAGE_REF" "$context"
 }
 
 container_record_scan_evidence() {
@@ -170,7 +183,8 @@ container_update_image() (
   fi
 
   echo "Building candidate $candidate from pinned inputs..."
-  container_host build "${build_args[@]}" --tag "$candidate" "$context" || return
+  container_source_args "$name"
+  container_host build "${build_args[@]}" "${CONTAINER_SOURCE_ARGS[@]}" --tag "$candidate" "$context" || return
   image_id="$(container_host image inspect "$candidate" --format '{{.Id}}')" || return
   version_ref="$repo:sha-${image_id#sha256:}"
 

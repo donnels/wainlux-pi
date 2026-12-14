@@ -304,17 +304,24 @@ Run the analyzer on the Deck only when tuning or reviewing test evidence. Keep t
 [source,bash]
 ----
 export AUDIO_ANALYZER_TOKEN='set-the-same-private-token-on-both-hosts'
-export AUDIO_ANALYZER_BIND_ADDRESS=0.0.0.0
 ./scripts/CONTAINER_build.sh mcp audio-analysis
-podman compose -f docker/docker-audio-analysis/compose.yaml up -d
+podman run -d --name wainlux-audio-analyzer \
+  --userns=keep-id --user "$(id -u):$(id -g)" \
+  -p WORKSTATION-LAN-IP:8090:8090 \
+  -e AUDIO_DATA_DIR=/data -e AUDIO_ANALYZER_TOKEN \
+  -v "$PWD/docker/docker-audio-analysis/data:/data" \
+  --entrypoint python3 localhost/wainlux-audio-analysis:local \
+  /usr/local/bin/audio_api.py --listen 0.0.0.0 --port 8090
 ----
 
-In the Pi's `docker/docker-wainlux-rs/.env`, set `AUDIO_ANALYZER_URL` to `http://WORKSTATION-LAN-IP:8090/api/analyze` and set `AUDIO_ANALYZER_TOKEN` to the same secret. Keep `.env` private. Recreate the Pi service after setting these values. The analyzer's port is loopback-only by default; only bind it to the LAN after firewalling access to the Pi. When analysis is no longer needed, stop the optional container:
+The analyzer runs as the invoking user, so `data/` stays owned by that user. On a Docker host, `docker compose -f docker/docker-audio-analysis/compose.yaml up -d` does the same; set `AUDIO_ANALYZER_USER` and `AUDIO_ANALYZER_BIND_ADDRESS` first.
+
+In the Pi's `docker/docker-wainlux-rs/.env`, set `AUDIO_ANALYZER_URL` to `http://WORKSTATION-LAN-IP:8090/api/analyze` and set `AUDIO_ANALYZER_TOKEN` to the same secret. Keep `.env` private. Recreate the Pi service after setting these values. Bind the analyzer only to a LAN address that is firewalled to the Pi. When analysis is no longer needed, stop the optional container:
 
 .Stop the analyzer without affecting the Pi laser service
 [source,bash]
 ----
-podman compose -f docker/docker-audio-analysis/compose.yaml down
+podman rm -f wainlux-audio-analyzer
 ----
 
 Its bind-mounted data remains on the Deck and is available when the container is started again. With it down, the Pi hides the audio-only test and report features. Standard test and burn controls are unaffected.
@@ -330,6 +337,16 @@ To move the finished image from the Deck to the original Pi Zero W, first make s
 ----
 
 Replace the example host with the SSH name or IP for the intended Pi, or set `LASER_SSH_TARGET` in the environment. The script refuses unless the remote model is Raspberry Pi Zero W Rev 1.1 (`armv6l`) and the service API reports idle, Simulator mode, no attempt, no outcome, and no loaded review. It streams the already-built ARM image from the Deck, verifies the loaded image ID matches, and recreates `laser-app` through the Pi's Compose file. SSH host-key verification remains enabled. The Pi only loads and runs the image; Rust compilation stays on the Deck. The script never starts a laser job.
+
+The build stamps the image with the source commit (`org.opencontainers.image.revision` label; `-dirty` for uncommitted changes) and `GET /api/health` reports it as `revision`. Deploy warns on a dirty or unlabelled image. Before replacing the running image, deploy tags it `laser-app:previous` on the Pi. To return to it after the same idle preflight, without a transfer:
+
+.Roll back to the previous Pi image
+[source,bash]
+----
+./scripts/LASER_deploy.sh --target USER@PI-HOST --confirm --rollback
+----
+
+Rollback keeps the compose files on the Pi as they are. A release is a clean build from a tagged commit: tag `vMAJOR.MINOR.PATCH` on `main`, run `./scripts/LASER_build.sh`, confirm the revision has no `-dirty` suffix, then deploy.
 
 [NOTE]
 ====

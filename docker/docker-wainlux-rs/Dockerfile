@@ -52,6 +52,9 @@ ENV PATH=/usr/local/bin:/usr/bin:/bin \
     TEST_CATALOG=/etc/laser/tests.toml \
     USE_CASES=/etc/laser/use-cases \
     JIGS=/etc/laser/jigs
+ARG SOURCE_REVISION=unknown
+ENV SOURCE_REVISION=$SOURCE_REVISION
+LABEL org.opencontainers.image.title="wainlux laser-app"
 VOLUME /data
 EXPOSE 8081
 CMD ["/usr/local/bin/laser-app"]
