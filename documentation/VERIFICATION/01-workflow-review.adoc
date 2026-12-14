@@ -1,0 +1,76 @@
+[[ver-01]]
+= 01: Workflow, Review and Run History
+
+*Domain:* Application. Plan, review, start, verdict and audit in the `app` crate (`workflow.rs`, `prepared.rs`, `lib.rs`).
+
+[[ver-wf-01]]
+== VER-WF-01: Review Never Starts the Laser [PASS]
+
+* *REQ / ADR:* FR-001, FR-016, ADR-019.
+* *Dependencies:* `./scripts/LASER_build.sh` (simulator, no hardware).
+* *Expected:* Submitting a review returns exact 1-bit pixels and placement; no device call is made until an explicit start.
+* *Actual:* Passed (`submitted_review_returns_one_bit_png_and_never_starts_the_laser`, `preview_lists_stages_without_running`, `card_review_does_not_require_laser_health`). 2026-12-14.
+* *Verdict:* `PASS`
+
+[[ver-wf-02]]
+== VER-WF-02: Plans Survive Rejected Transitions [PASS]
+
+* *REQ / ADR:* FR-001, FR-015.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* A stale or mismatched start is refused and the plan is kept. Only an unperformed plan can be skipped.
+* *Actual:* Passed (`rejected_transitions_preserve_the_plan_and_require_a_matching_start`, `failures_do_not_accept_stages_and_only_unperformed_plans_can_be_skipped`, `workflow_preserves_plans_and_rejects_stale_starts`).
+* *Verdict:* `PASS`
+
+[[ver-wf-03]]
+== VER-WF-03: Stage-by-Stage Card Run [PASS]
+
+* *REQ / ADR:* FR-016, FR-015, FR-013.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* Card stages run one at a time; each needs an accepted verdict before the next. The back side needs front acceptance and an explicit flip.
+* *Actual:* Passed (`wifi_card_runs_stage_by_stage_and_logs_no_secrets`, `recovery_card_api_requires_front_acceptance_and_explicit_flip`, `stages_run_on_the_simulator`).
+* *Verdict:* `PASS`
+
+[[ver-wf-04]]
+== VER-WF-04: Prepared Pixels and Cancellation [PASS]
+
+* *REQ / ADR:* FR-001, FR-007.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* The pixels that run are the pixels reviewed. A failure or cancel stops every later operation; an invalid burn is never prepared.
+* *Actual:* Passed (`prepared_pixels_are_retained_and_failure_stops_later_operations`, `cancellation_prevents_all_operations_and_invalid_burns_never_prepare`).
+* *Verdict:* `PASS`
+
+[[ver-wf-05]]
+== VER-WF-05: Verdicts Against the Original Goal [PASS]
+
+* *REQ / ADR:* FR-015.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* An executed test gets OK or deviation against its goal; SKIPPED only for an unperformed test; a logged attempt can be judged later.
+* *Actual:* Passed (`executed_test_gets_a_verdict_against_its_original_goal`, `skipped_is_only_for_an_unperformed_test`, `logged_attempt_can_be_judged_later_without_replacing_current_plan`).
+* *Verdict:* `PASS`
+
+[[ver-wf-06]]
+== VER-WF-06: Mode Switch Safety [PASS]
+
+* *REQ / ADR:* FR-007, ADR-013.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* Switching mode discards an unstarted plan, waits for the verdict of a completed attempt and never runs the laser. Real mode is refused while the USB bridge is missing.
+* *Actual:* Passed (`mode_switch_discards_an_unstarted_plan_and_does_not_run_the_laser`, `mode_switch_waits_for_the_verdict_of_a_completed_attempt`, `health_reports_missing_usb_without_stopping_the_service`).
+* *Verdict:* `PASS`
+
+[[ver-wf-07]]
+== VER-WF-07: Progress and Timing Report [PASS]
+
+* *REQ / ADR:* FR-003.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* The API reports structured progress without band artefacts and logs a sync marker against the attempt.
+* *Actual:* Passed (`api_reports_structured_non_banded_progress`, `sync_marker_is_logged_against_the_run_attempt`, `job_toc_verdict_ok_trace_duration_and_body_cap_work`).
+* *Verdict:* `PASS`
+
+[[ver-wf-08]]
+== VER-WF-08: Redacted Run History [PASS]
+
+* *REQ / ADR:* NFR-005, ADR-032.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* Secrets and QR payloads never reach the run log. Clearing state keeps the audit log and is refused during a run.
+* *Actual:* Passed (`redaction_hides_secrets`, `qr_step_does_not_log_payload`, `clear_state_resets_idle_review_and_plan_but_retains_audit_log`, `clear_state_refuses_while_a_simulated_run_is_active`).
+* *Verdict:* `PASS`

@@ -16,3 +16,12 @@ Compose supported card content into bounded 1-bit raster stages. A user must be 
 == Scope
 
 Content kinds are QR, WiFi QR, text, prepared public assets and checkboxes. Arbitrary image uploads and vector burns are not part of this contract. See `docker/docker-wainlux-rs/docker/app/api.adoc` and `docker/docker-wainlux-rs/docker/app/tests/api.rs`.
+
+== Verification
+
+ifdef::single-page[]
+<<ver-wf-01,VER-WF-01>> (pass), <<ver-wf-02,VER-WF-02>> (pass), <<ver-wf-04,VER-WF-04>> (pass), <<ver-cmp-06,VER-CMP-06>> (pass), <<ver-k6-01,VER-K6-01>> (pass), <<ver-k6-02,VER-K6-02>> (pass), <<ver-k6-03,VER-K6-03>> (pass), <<ver-lad-04,VER-LAD-04>> (pass), <<ver-api-05,VER-API-05>> (pass).
+endif::single-page[]
+ifndef::single-page[]
+VER-WF-01 (pass), VER-WF-02 (pass), VER-WF-04 (pass), VER-CMP-06 (pass), VER-K6-01 (pass), VER-K6-02 (pass), VER-K6-03 (pass), VER-LAD-04 (pass), VER-API-05 (pass). See link:../VERIFICATION/README.adoc[Verification].
+endif::single-page[]

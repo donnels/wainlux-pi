@@ -1,0 +1,58 @@
+[[ver-02]]
+= 02: Composition, Templates and Placement
+
+*Domain:* Application. Card content and geometry in the `compose` crate, templates and jigs in `app`.
+
+[[ver-cmp-01]]
+== VER-CMP-01: Wi-Fi QR Payload [PASS]
+
+* *REQ / ADR:* FR-002.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* WPA and open networks encode correctly; reserved characters are escaped; bad input is refused.
+* *Actual:* Passed (`wpa_network`, `personal_security_labels_use_the_wpa_qr_token`, `reserved_characters_are_escaped`, `open_network_has_no_password`, `bad_input_is_refused`).
+* *Verdict:* `PASS`
+
+[[ver-cmp-02]]
+== VER-CMP-02: QR and Text Fit Without Clipping [PASS]
+
+* *REQ / ADR:* FR-002, FR-016.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* A QR keeps its quiet zone or is refused; text wraps to fit or is refused.
+* *Actual:* Passed (`fits_and_has_quiet_zone`, `too_small_is_refused`, `wrapping_fits_or_is_refused_without_clipping`, `newlines_make_distinct_rows_of_raster_text`).
+* *Verdict:* `PASS`
+
+[[ver-cmp-03]]
+== VER-CMP-03: Template Visibility and Locked Fields [PASS]
+
+* *REQ / ADR:* FR-016.
+* *Dependencies:* `./scripts/LASER_build.sh`, `npm test` in `app/tests`.
+* *Expected:* Private fields stay hidden; locked fields cannot be edited; a new client sees the same active preview.
+* *Actual:* Passed (`wifi_defines_private_fields_and_visible_markings`, `locked_fields_are_omitted_and_edits_are_rejected`, `operator_projection_hides_locked_source_and_rejects_edits`, `template_visibility_and_exact_active_preview_survive_a_new_client`, UI checks).
+* *Verdict:* `PASS`
+
+[[ver-cmp-04]]
+== VER-CMP-04: Card Placement and Guides [PASS]
+
+* *REQ / ADR:* FR-011, ADR-025.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* Guides stay inside reach and never touch the card; items move with the card; items outside the etch area are refused.
+* *Actual:* Passed (`centred_card_gets_top_and_bottom_and_full_width`, `guide_strips_stay_inside_reach`, `guide_never_touches_the_card`, `items_move_with_the_card`, `item_outside_the_etch_area_is_refused`, `wifi_card_is_guide_then_qr_inside_the_etch_area`).
+* *Verdict:* `PASS`
+
+[[ver-cmp-05]]
+== VER-CMP-05: Jig Placement [PASS]
+
+* *REQ / ADR:* FR-011, ADR-037.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* The shipped J-A1 jig places an NFC card 3 mm down; burn areas outside reach are rejected; a jig job omits the guide.
+* *Actual:* Passed (`shipped_j_a1_loads_and_places_nfc_card_three_mm_down`, `burn_area_outside_reach_is_rejected`, `jig_job_shifts_card_and_omits_guide_without_backing`, `jigs_and_dial_in_measurement_tests_work_end_to_end`).
+* *Verdict:* `PASS`
+
+[[ver-cmp-06]]
+== VER-CMP-06: Materials and Power Settings [PASS]
+
+* *REQ / ADR:* FR-001, FR-009.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* The shipped material list fits the K6; out-of-range settings and bad lists are refused; explicit values win.
+* *Actual:* Passed (`shipped_list_parses_and_fits_the_k6`, `setting_out_of_range_is_refused`, `bad_lists_are_refused`, `explicit_values_win_over_material`, `catalog_power_values_are_selected_for_machine_model`).
+* *Verdict:* `PASS`

@@ -24,3 +24,12 @@ Use the simulator for automated contract tests. Real-device checks require an at
 * Verify the page remains usable when returning from full screen; do not start a laser job as part of this display check.
 
 These device/browser checks have not yet been performed. Automated UI tests cover toggle state and persistent STOP visibility only.
+
+== Verification
+
+ifdef::single-page[]
+<<ver-wf-02,VER-WF-02>> (pass), <<ver-wf-03,VER-WF-03>> (pass), <<ver-wf-05,VER-WF-05>> (pass), <<ver-lad-01,VER-LAD-01>> (pass), <<ver-lad-05,VER-LAD-05>> (pass), <<ver-api-04,VER-API-04>> (pass).
+endif::single-page[]
+ifndef::single-page[]
+VER-WF-02 (pass), VER-WF-03 (pass), VER-WF-05 (pass), VER-LAD-01 (pass), VER-LAD-05 (pass), VER-API-04 (pass). See link:../VERIFICATION/README.adoc[Verification].
+endif::single-page[]

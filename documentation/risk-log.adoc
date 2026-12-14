@@ -1,0 +1,30 @@
+[[risk-log]]
+= Risk Log
+ifndef::flag-book[]
+include::includes/include-standalone-header.adoc[]
+:imagesdir: images
+endif::flag-book[]
+
+Owner and sole approver: Sean Donnellan. Scope: the deployed Pi rig, the workstation services and the repository. Laser hazards are in the Hazard Log.
+
+Score = Likelihood x Impact, each 1-5. Bands: Low 1-4, Medium 5-9, High 10-14, Extreme 15-25. *Residual* is the score after the listed mitigation.
+
+[cols="1,4,1,1,1,4,2,2",options="header"]
+|===
+|ID |Risk |L |I |Score |Mitigation |Residual |Links
+|R-01 |No authentication on the deployed UI, API and MCP. Any LAN device can review, start or stop a job. |3 |5 |15 |Protected home LAN only, no port forwarding. ADR-038 authentication is built and tested, not deployed. |Accepted, 10 |ADR-038, VER-SEC-01, VER-SEC-03
+|R-02 |Physical access to the Pi: serial console login, unencrypted SD card with `.env` and `DATA_DIR`. |2 |4 |8 |Serial console kept on deliberately while authentication is worked on; disable procedure in Getting Started. |Accepted, 8 |Threat Model
+|R-03 |Cleartext HTTP on the LAN. |3 |3 |9 |None until sessions exist. Planned: homelab CA certificate. |Medium, 9 |Threat Model
+|R-04 |No private vulnerability reporting channel. |2 |2 |4 |Protected LAN only; single owner. |Accepted, 4 |AR-11
+|R-05 |laser-app runs as root for serial, SPI and audio device access. |2 |4 |8 |Non-root with device groups; needs a Pi test. |Medium, 6 |VER-BLD-04, VER-PHY-08
+|R-06 |Pi rollback never exercised on hardware. |2 |3 |6 |`LASER_deploy.sh --rollback` with a `:previous` tag; test on an idle Pi. |Low, 3 |VER-BLD-03, VER-PHY-07
+|R-07 |Personal data: Wi-Fi passwords and contacts on cards, speech in recordings. |3 |3 |9 |Payloads redacted from logs; recording warning and None option; delete before and after analysis; 90-day retention. |Low, 4 |NFR-009, VER-HAT-07, VER-SEC-04, VER-SEC-05
+|R-08 |`cargo fmt` and clippy not enforced. |4 |1 |4 |Deferred; tests, Trivy and the locked build are enforced. |Low, 4 |VER-BLD-07
+|R-09 |Images are unsigned; no SBOM or provenance. |2 |4 |8 |Digest pins, locked dependencies, Trivy gate, Dependabot review. Planned: cosign and attestations. |Medium, 6 |VER-BLD-01, VER-BLD-02
+|R-10 |CI red on main and no branch protection; a broken change can land. |3 |3 |9 |Fixes ready locally; push, then require the checks on main. |Low, 3 |VER-BLD-06
+|R-11 |Single maintainer: no review, no deputy. |4 |3 |12 |ADRs, verification suites and scripted builds keep the project recoverable by someone else. |Accepted, 9 |AR-14
+|R-12 |No backup and restore of `DATA_DIR` and `.env`. |2 |3 |6 |Planned: scripted copy to the workstation and a restore test. |Medium, 6 |AR-12
+|R-13 |A panic while holding a lock poisons it and cascades through `unwrap()`. |2 |3 |6 |Planned: recover from poisoned locks and return HTTP 500. |Medium, 6 |AR-13
+|R-14 |Authentication code is uncommitted work in progress and could be lost. |3 |3 |9 |Commit to a branch. |Low, 2 |ADR-038
+|R-15 |Resource exhaustion: 64 MiB uploads held in memory, no request or worker timeouts, unbounded preview work on a 512 MB Pi. |2 |3 |6 |Upload cap and eight workers. Planned: timeouts and preview limits. |Medium, 6 |AR-05
+|===

@@ -21,6 +21,15 @@
           ]
         },
         {
+          "conditional": true,
+          "path": [
+            "Architecture.asciidoc",
+            "documentation/hazard-log.adoc",
+            "documentation/includes/include-standalone-header.adoc",
+            "documentation/includes/include-book-links.adoc"
+          ]
+        },
+        {
           "conditional": false,
           "path": [
             "Architecture.asciidoc",
@@ -33,6 +42,33 @@
           "path": [
             "Architecture.asciidoc",
             "documentation/laser-placement.adoc",
+            "documentation/includes/include-standalone-header.adoc",
+            "documentation/includes/include-book-links.adoc"
+          ]
+        },
+        {
+          "conditional": true,
+          "path": [
+            "Architecture.asciidoc",
+            "documentation/risk-log.adoc",
+            "documentation/includes/include-standalone-header.adoc",
+            "documentation/includes/include-book-links.adoc"
+          ]
+        },
+        {
+          "conditional": true,
+          "path": [
+            "Architecture.asciidoc",
+            "documentation/stakeholders.adoc",
+            "documentation/includes/include-standalone-header.adoc",
+            "documentation/includes/include-book-links.adoc"
+          ]
+        },
+        {
+          "conditional": true,
+          "path": [
+            "Architecture.asciidoc",
+            "documentation/threat-model.adoc",
             "documentation/includes/include-standalone-header.adoc",
             "documentation/includes/include-book-links.adoc"
           ]
@@ -62,7 +98,39 @@
           "conditional": true,
           "path": [
             "Architecture.asciidoc",
+            "documentation/hazard-log.adoc",
+            "documentation/includes/include-standalone-header.adoc"
+          ]
+        },
+        {
+          "conditional": true,
+          "path": [
+            "Architecture.asciidoc",
             "documentation/laser-placement.adoc",
+            "documentation/includes/include-standalone-header.adoc"
+          ]
+        },
+        {
+          "conditional": true,
+          "path": [
+            "Architecture.asciidoc",
+            "documentation/risk-log.adoc",
+            "documentation/includes/include-standalone-header.adoc"
+          ]
+        },
+        {
+          "conditional": true,
+          "path": [
+            "Architecture.asciidoc",
+            "documentation/stakeholders.adoc",
+            "documentation/includes/include-standalone-header.adoc"
+          ]
+        },
+        {
+          "conditional": true,
+          "path": [
+            "Architecture.asciidoc",
+            "documentation/threat-model.adoc",
             "documentation/includes/include-standalone-header.adoc"
           ]
         }
@@ -81,6 +149,150 @@
       ],
       "source": "documentation/README.adoc",
       "target": "README.asciidoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        33,
+        72
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-001-burn-raster-image.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        34,
+        73
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-002-generate-wifi-qr.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        35,
+        74
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-003-progress-and-timing.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        36,
+        75
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-007-emergency-stop.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        37,
+        76
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-009-calibration-patterns.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        38,
+        77
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-011-placement.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        39,
+        78
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-013.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        40,
+        79
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-015-laser-test-ladder.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        41,
+        80
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-016-qr-cards.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        42,
+        81
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-017-end-detection.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        43,
+        82
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-018-spare-power-event-protection.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        44,
+        131
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/NFR-005-run-history.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        45,
+        132
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/NFR-006-optional-peripherals.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        46,
+        133
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/NFR-007-spare-power-resilience.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        47,
+        134
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/NFR-008-spare-mqtt-enterprise.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        48,
+        135
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/NFR-009-log-retention.adoc"
     }
   ],
   "duplicate_targets": [
@@ -388,6 +600,79 @@
         },
         {
           "kind": "link",
+          "source": "documentation/REQ/FR-001-burn-raster-image.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-002-generate-wifi-qr.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-003-progress-and-timing.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-007-emergency-stop.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-009-calibration-patterns.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-011-placement.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-013.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-015-laser-test-ladder.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-016-qr-cards.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-017-end-detection.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-018-spare-power-event-protection.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/NFR-005-run-history.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/NFR-006-optional-peripherals.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/NFR-007-spare-power-resilience.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/NFR-008-spare-mqtt-enterprise.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/NFR-009-log-retention.adoc"
+        }
+      ],
+      "target": "documentation/VERIFICATION/README.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "Architecture.asciidoc"
+        },
+        {
+          "kind": "link",
           "source": "documentation/README.adoc"
         }
       ],
@@ -469,6 +754,10 @@
         },
         {
           "kind": "link",
+          "source": "documentation/VERIFICATION/README.adoc"
+        },
+        {
+          "kind": "link",
           "source": "documentation/images/README-include.adoc"
         },
         {
@@ -481,6 +770,19 @@
         }
       ],
       "target": "documentation/hardware-observations.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "Architecture.asciidoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/VERIFICATION/README.adoc"
+        }
+      ],
+      "target": "documentation/hazard-log.adoc"
     },
     {
       "references": [
@@ -1048,6 +1350,19 @@
     {
       "references": [
         {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/threat-model.adoc"
+        }
+      ],
+      "target": "documentation/images/sec-trust.png"
+    },
+    {
+      "references": [
+        {
           "kind": "include",
           "source": "documentation/images/app-api.plantuml"
         },
@@ -1098,6 +1413,10 @@
         {
           "kind": "include",
           "source": "documentation/images/doc-structure.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/sec-trust.plantuml"
         },
         {
           "kind": "include",
@@ -1441,7 +1760,23 @@
         },
         {
           "kind": "include",
+          "source": "documentation/hazard-log.adoc"
+        },
+        {
+          "kind": "include",
           "source": "documentation/laser-placement.adoc"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/risk-log.adoc"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/stakeholders.adoc"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/threat-model.adoc"
         },
         {
           "kind": "include",
@@ -1480,6 +1815,10 @@
         {
           "kind": "link",
           "source": "documentation/REQ/FR-017-end-detection.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/VERIFICATION/README.adoc"
         }
       ],
       "target": "documentation/next-steps.adoc"
@@ -1547,6 +1886,19 @@
         }
       ],
       "target": "documentation/spare-enterprise-context.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "Architecture.asciidoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/VERIFICATION/README.adoc"
+        }
+      ],
+      "target": "documentation/threat-model.adoc"
     },
     {
       "references": [
@@ -1873,6 +2225,87 @@
       "target": "documentation/GETTING_STARTED.adoc"
     },
     {
+      "kind": "link",
+      "lines": [
+        33,
+        72
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-001-burn-raster-image.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        34,
+        73
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-002-generate-wifi-qr.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        35,
+        74
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-003-progress-and-timing.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        36,
+        75
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-007-emergency-stop.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        37,
+        76
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-009-calibration-patterns.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        38,
+        77
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-011-placement.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        39,
+        78
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-013.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        40,
+        79
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-015-laser-test-ladder.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        41,
+        80
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-016-qr-cards.adoc"
+    },
+    {
       "references": [
         {
           "kind": "include",
@@ -1890,6 +2323,69 @@
       "target": "documentation/REQ/FR-017-end-detection.adoc"
     },
     {
+      "kind": "link",
+      "lines": [
+        42,
+        81
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-017-end-detection.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        43,
+        82
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-018-spare-power-event-protection.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        44,
+        131
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/NFR-005-run-history.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        45,
+        132
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/NFR-006-optional-peripherals.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        46,
+        133
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/NFR-007-spare-power-resilience.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        47,
+        134
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/NFR-008-spare-mqtt-enterprise.adoc"
+    },
+    {
+      "kind": "link",
+      "lines": [
+        48,
+        135
+      ],
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/NFR-009-log-retention.adoc"
+    },
+    {
       "references": [
         {
           "kind": "include",
@@ -1901,6 +2397,79 @@
         }
       ],
       "target": "documentation/REQ/README.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "Architecture.asciidoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-001-burn-raster-image.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-002-generate-wifi-qr.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-003-progress-and-timing.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-007-emergency-stop.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-009-calibration-patterns.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-011-placement.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-013.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-015-laser-test-ladder.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-016-qr-cards.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-017-end-detection.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/FR-018-spare-power-event-protection.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/NFR-005-run-history.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/NFR-006-optional-peripherals.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/NFR-007-spare-power-resilience.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/NFR-008-spare-mqtt-enterprise.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/REQ/NFR-009-log-retention.adoc"
+        }
+      ],
+      "target": "documentation/VERIFICATION/README.adoc"
     },
     {
       "references": [
@@ -1991,6 +2560,10 @@
         },
         {
           "kind": "link",
+          "source": "documentation/VERIFICATION/README.adoc"
+        },
+        {
+          "kind": "link",
           "source": "documentation/images/README-include.adoc"
         },
         {
@@ -2003,6 +2576,19 @@
         }
       ],
       "target": "documentation/hardware-observations.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
+          "source": "Architecture.asciidoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/VERIFICATION/README.adoc"
+        }
+      ],
+      "target": "documentation/hazard-log.adoc"
     },
     {
       "references": [
@@ -2570,6 +3156,19 @@
     {
       "references": [
         {
+          "kind": "image",
+          "source": "documentation/images/README.adoc"
+        },
+        {
+          "kind": "image",
+          "source": "documentation/threat-model.adoc"
+        }
+      ],
+      "target": "documentation/images/sec-trust.png"
+    },
+    {
+      "references": [
+        {
           "kind": "include",
           "source": "documentation/images/app-api.plantuml"
         },
@@ -2620,6 +3219,10 @@
         {
           "kind": "include",
           "source": "documentation/images/doc-structure.plantuml"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/images/sec-trust.plantuml"
         },
         {
           "kind": "include",
@@ -2963,7 +3566,23 @@
         },
         {
           "kind": "include",
+          "source": "documentation/hazard-log.adoc"
+        },
+        {
+          "kind": "include",
           "source": "documentation/laser-placement.adoc"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/risk-log.adoc"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/stakeholders.adoc"
+        },
+        {
+          "kind": "include",
+          "source": "documentation/threat-model.adoc"
         },
         {
           "kind": "include",
@@ -3002,6 +3621,10 @@
         {
           "kind": "link",
           "source": "documentation/REQ/FR-017-end-detection.adoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/VERIFICATION/README.adoc"
         }
       ],
       "target": "documentation/next-steps.adoc"
@@ -3074,6 +3697,19 @@
       "references": [
         {
           "kind": "include",
+          "source": "Architecture.asciidoc"
+        },
+        {
+          "kind": "link",
+          "source": "documentation/VERIFICATION/README.adoc"
+        }
+      ],
+      "target": "documentation/threat-model.adoc"
+    },
+    {
+      "references": [
+        {
+          "kind": "include",
           "source": "LabNotebook.asciidoc"
         },
         {
@@ -3118,7 +3754,7 @@
       "target": "scripts/README.adoc"
     }
   ],
-  "edge_count": 481,
+  "edge_count": 554,
   "edges": [
     {
       "conditions": [],
@@ -3139,63 +3775,98 @@
       "kind": "include",
       "line": 15,
       "source": "Architecture.asciidoc",
-      "target": "documentation/architecture-views.adoc"
+      "target": "documentation/stakeholders.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
       "line": 17,
       "source": "Architecture.asciidoc",
-      "target": "documentation/archimate-view.adoc"
+      "target": "documentation/architecture-views.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
       "line": 19,
       "source": "Architecture.asciidoc",
-      "target": "documentation/software-design.adoc"
+      "target": "documentation/archimate-view.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
       "line": 21,
       "source": "Architecture.asciidoc",
+      "target": "documentation/software-design.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 23,
+      "source": "Architecture.asciidoc",
       "target": "documentation/laser-placement.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 24,
+      "line": 26,
       "source": "Architecture.asciidoc",
       "target": "documentation/spare-enterprise-context.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
-      "line": 27,
+      "line": 28,
       "source": "Architecture.asciidoc",
-      "target": "documentation/documentation-map.adoc"
+      "target": "documentation/threat-model.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 30,
+      "source": "Architecture.asciidoc",
+      "target": "documentation/hazard-log.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 32,
+      "source": "Architecture.asciidoc",
+      "target": "documentation/risk-log.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
       "line": 35,
       "source": "Architecture.asciidoc",
-      "target": "CLEAN_ROOM.adoc"
-    },
-    {
-      "conditions": [],
-      "kind": "include",
-      "line": 39,
-      "source": "Architecture.asciidoc",
-      "target": "documentation/ADR/README.adoc"
+      "target": "documentation/documentation-map.adoc"
     },
     {
       "conditions": [],
       "kind": "include",
       "line": 43,
       "source": "Architecture.asciidoc",
+      "target": "CLEAN_ROOM.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 47,
+      "source": "Architecture.asciidoc",
+      "target": "documentation/ADR/README.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 51,
+      "source": "Architecture.asciidoc",
       "target": "documentation/REQ/README.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 55,
+      "source": "Architecture.asciidoc",
+      "target": "documentation/VERIFICATION/README.adoc"
     },
     {
       "conditions": [
@@ -3490,7 +4161,7 @@
     {
       "conditions": [],
       "kind": "image",
-      "line": 66,
+      "line": 86,
       "source": "docker/IMAGES.adoc",
       "target": "documentation/images/doc-container-promotion.png"
     },
@@ -3608,7 +4279,7 @@
         "ifndef:single-page"
       ],
       "kind": "link",
-      "line": 19,
+      "line": 24,
       "source": "documentation/ADR/ADR-002-serial-communication.adoc",
       "target": "documentation/reference-k6_protocol.adoc"
     },
@@ -3617,7 +4288,7 @@
         "ifndef:single-page"
       ],
       "kind": "link",
-      "line": 17,
+      "line": 23,
       "source": "documentation/ADR/ADR-006-clean-room.adoc",
       "target": "CLEAN_ROOM.adoc"
     },
@@ -3640,18 +4311,9 @@
         "ifdef:single-page"
       ],
       "kind": "include",
-      "line": 34,
-      "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-002-serial-communication.adoc"
-    },
-    {
-      "conditions": [
-        "ifdef:single-page"
-      ],
-      "kind": "include",
       "line": 36,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-006-clean-room.adoc"
+      "target": "documentation/ADR/ADR-002-serial-communication.adoc"
     },
     {
       "conditions": [
@@ -3660,7 +4322,7 @@
       "kind": "include",
       "line": 38,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-007-asciidoc.adoc"
+      "target": "documentation/ADR/ADR-006-clean-room.adoc"
     },
     {
       "conditions": [
@@ -3669,7 +4331,7 @@
       "kind": "include",
       "line": 40,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-010-bytefield-diagrams.adoc"
+      "target": "documentation/ADR/ADR-007-asciidoc.adoc"
     },
     {
       "conditions": [
@@ -3678,7 +4340,7 @@
       "kind": "include",
       "line": 42,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-013-simulator-testing.adoc"
+      "target": "documentation/ADR/ADR-010-bytefield-diagrams.adoc"
     },
     {
       "conditions": [
@@ -3687,7 +4349,7 @@
       "kind": "include",
       "line": 44,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-019-http-review-boundary.adoc"
+      "target": "documentation/ADR/ADR-013-simulator-testing.adoc"
     },
     {
       "conditions": [
@@ -3696,7 +4358,7 @@
       "kind": "include",
       "line": 46,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-021-rust-core.adoc"
+      "target": "documentation/ADR/ADR-019-http-review-boundary.adoc"
     },
     {
       "conditions": [
@@ -3705,7 +4367,7 @@
       "kind": "include",
       "line": 48,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-022-build-packaging.adoc"
+      "target": "documentation/ADR/ADR-021-rust-core.adoc"
     },
     {
       "conditions": [
@@ -3714,7 +4376,7 @@
       "kind": "include",
       "line": 50,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-025-placement.adoc"
+      "target": "documentation/ADR/ADR-022-build-packaging.adoc"
     },
     {
       "conditions": [
@@ -3723,7 +4385,7 @@
       "kind": "include",
       "line": 52,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-026-mcp-hub.adoc"
+      "target": "documentation/ADR/ADR-025-placement.adoc"
     },
     {
       "conditions": [
@@ -3732,7 +4394,7 @@
       "kind": "include",
       "line": 54,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-027-audio-end-detection.adoc"
+      "target": "documentation/ADR/ADR-026-mcp-hub.adoc"
     },
     {
       "conditions": [
@@ -3741,7 +4403,7 @@
       "kind": "include",
       "line": 56,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-028-distributed-audio-analysis.adoc"
+      "target": "documentation/ADR/ADR-027-audio-end-detection.adoc"
     },
     {
       "conditions": [
@@ -3750,7 +4412,7 @@
       "kind": "include",
       "line": 58,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-029-container-security.adoc"
+      "target": "documentation/ADR/ADR-028-distributed-audio-analysis.adoc"
     },
     {
       "conditions": [
@@ -3759,7 +4421,7 @@
       "kind": "include",
       "line": 60,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-030-image-catalog.adoc"
+      "target": "documentation/ADR/ADR-029-container-security.adoc"
     },
     {
       "conditions": [
@@ -3768,7 +4430,7 @@
       "kind": "include",
       "line": 62,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-031-mcp-job-log-tools.adoc"
+      "target": "documentation/ADR/ADR-030-image-catalog.adoc"
     },
     {
       "conditions": [
@@ -3777,7 +4439,7 @@
       "kind": "include",
       "line": 64,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-032-run-artifact-retention.adoc"
+      "target": "documentation/ADR/ADR-031-mcp-job-log-tools.adoc"
     },
     {
       "conditions": [
@@ -3786,7 +4448,7 @@
       "kind": "include",
       "line": 66,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-033-mandatory-core-optional-peripherals.adoc"
+      "target": "documentation/ADR/ADR-032-run-artifact-retention.adoc"
     },
     {
       "conditions": [
@@ -3795,7 +4457,7 @@
       "kind": "include",
       "line": 68,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-034-rust-host-health-service.adoc"
+      "target": "documentation/ADR/ADR-033-mandatory-core-optional-peripherals.adoc"
     },
     {
       "conditions": [
@@ -3804,7 +4466,7 @@
       "kind": "include",
       "line": 70,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-035-spare-graceful-power-policy.adoc"
+      "target": "documentation/ADR/ADR-034-rust-host-health-service.adoc"
     },
     {
       "conditions": [
@@ -3813,7 +4475,7 @@
       "kind": "include",
       "line": 72,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-036-spare-mqtt-enterprise-plane.adoc"
+      "target": "documentation/ADR/ADR-035-spare-graceful-power-policy.adoc"
     },
     {
       "conditions": [
@@ -3822,7 +4484,7 @@
       "kind": "include",
       "line": 74,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-037-jig-placement-and-calibration.adoc"
+      "target": "documentation/ADR/ADR-036-spare-mqtt-enterprise-plane.adoc"
     },
     {
       "conditions": [
@@ -3831,16 +4493,16 @@
       "kind": "include",
       "line": 76,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-038-authentication-and-rbac.adoc"
+      "target": "documentation/ADR/ADR-037-jig-placement-and-calibration.adoc"
     },
     {
       "conditions": [
-        "ifndef:single-page"
+        "ifdef:single-page"
       ],
-      "kind": "link",
-      "line": 79,
+      "kind": "include",
+      "line": 78,
       "source": "documentation/ADR/README.adoc",
-      "target": "CLEAN_ROOM.adoc"
+      "target": "documentation/ADR/ADR-038-authentication-and-rbac.adoc"
     },
     {
       "conditions": [
@@ -3849,16 +4511,7 @@
       "kind": "link",
       "line": 81,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-002-serial-communication.adoc"
-    },
-    {
-      "conditions": [
-        "ifndef:single-page"
-      ],
-      "kind": "link",
-      "line": 82,
-      "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-006-clean-room.adoc"
+      "target": "CLEAN_ROOM.adoc"
     },
     {
       "conditions": [
@@ -3867,7 +4520,7 @@
       "kind": "link",
       "line": 83,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-007-asciidoc.adoc"
+      "target": "documentation/ADR/ADR-002-serial-communication.adoc"
     },
     {
       "conditions": [
@@ -3876,7 +4529,7 @@
       "kind": "link",
       "line": 84,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-010-bytefield-diagrams.adoc"
+      "target": "documentation/ADR/ADR-006-clean-room.adoc"
     },
     {
       "conditions": [
@@ -3885,7 +4538,7 @@
       "kind": "link",
       "line": 85,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-013-simulator-testing.adoc"
+      "target": "documentation/ADR/ADR-007-asciidoc.adoc"
     },
     {
       "conditions": [
@@ -3894,7 +4547,7 @@
       "kind": "link",
       "line": 86,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-019-http-review-boundary.adoc"
+      "target": "documentation/ADR/ADR-010-bytefield-diagrams.adoc"
     },
     {
       "conditions": [
@@ -3903,7 +4556,7 @@
       "kind": "link",
       "line": 87,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-021-rust-core.adoc"
+      "target": "documentation/ADR/ADR-013-simulator-testing.adoc"
     },
     {
       "conditions": [
@@ -3912,7 +4565,7 @@
       "kind": "link",
       "line": 88,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-022-build-packaging.adoc"
+      "target": "documentation/ADR/ADR-019-http-review-boundary.adoc"
     },
     {
       "conditions": [
@@ -3921,7 +4574,7 @@
       "kind": "link",
       "line": 89,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-025-placement.adoc"
+      "target": "documentation/ADR/ADR-021-rust-core.adoc"
     },
     {
       "conditions": [
@@ -3930,7 +4583,7 @@
       "kind": "link",
       "line": 90,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-026-mcp-hub.adoc"
+      "target": "documentation/ADR/ADR-022-build-packaging.adoc"
     },
     {
       "conditions": [
@@ -3939,7 +4592,7 @@
       "kind": "link",
       "line": 91,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-027-audio-end-detection.adoc"
+      "target": "documentation/ADR/ADR-025-placement.adoc"
     },
     {
       "conditions": [
@@ -3948,7 +4601,7 @@
       "kind": "link",
       "line": 92,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-028-distributed-audio-analysis.adoc"
+      "target": "documentation/ADR/ADR-026-mcp-hub.adoc"
     },
     {
       "conditions": [
@@ -3957,7 +4610,7 @@
       "kind": "link",
       "line": 93,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-029-container-security.adoc"
+      "target": "documentation/ADR/ADR-027-audio-end-detection.adoc"
     },
     {
       "conditions": [
@@ -3966,7 +4619,7 @@
       "kind": "link",
       "line": 94,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-030-image-catalog.adoc"
+      "target": "documentation/ADR/ADR-028-distributed-audio-analysis.adoc"
     },
     {
       "conditions": [
@@ -3975,7 +4628,7 @@
       "kind": "link",
       "line": 95,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-031-mcp-job-log-tools.adoc"
+      "target": "documentation/ADR/ADR-029-container-security.adoc"
     },
     {
       "conditions": [
@@ -3984,7 +4637,7 @@
       "kind": "link",
       "line": 96,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-032-run-artifact-retention.adoc"
+      "target": "documentation/ADR/ADR-030-image-catalog.adoc"
     },
     {
       "conditions": [
@@ -3993,7 +4646,7 @@
       "kind": "link",
       "line": 97,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-033-mandatory-core-optional-peripherals.adoc"
+      "target": "documentation/ADR/ADR-031-mcp-job-log-tools.adoc"
     },
     {
       "conditions": [
@@ -4002,7 +4655,7 @@
       "kind": "link",
       "line": 98,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-034-rust-host-health-service.adoc"
+      "target": "documentation/ADR/ADR-032-run-artifact-retention.adoc"
     },
     {
       "conditions": [
@@ -4011,7 +4664,7 @@
       "kind": "link",
       "line": 99,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-035-spare-graceful-power-policy.adoc"
+      "target": "documentation/ADR/ADR-033-mandatory-core-optional-peripherals.adoc"
     },
     {
       "conditions": [
@@ -4020,7 +4673,7 @@
       "kind": "link",
       "line": 100,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-036-spare-mqtt-enterprise-plane.adoc"
+      "target": "documentation/ADR/ADR-034-rust-host-health-service.adoc"
     },
     {
       "conditions": [
@@ -4029,7 +4682,7 @@
       "kind": "link",
       "line": 101,
       "source": "documentation/ADR/README.adoc",
-      "target": "documentation/ADR/ADR-037-jig-placement-and-calibration.adoc"
+      "target": "documentation/ADR/ADR-035-spare-graceful-power-policy.adoc"
     },
     {
       "conditions": [
@@ -4037,6 +4690,24 @@
       ],
       "kind": "link",
       "line": 102,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-036-spare-mqtt-enterprise-plane.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 103,
+      "source": "documentation/ADR/README.adoc",
+      "target": "documentation/ADR/ADR-037-jig-placement-and-calibration.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 104,
       "source": "documentation/ADR/README.adoc",
       "target": "documentation/ADR/ADR-038-authentication-and-rbac.adoc"
     },
@@ -4315,9 +4986,54 @@
         "ifndef:single-page"
       ],
       "kind": "link",
+      "line": 26,
+      "source": "documentation/REQ/FR-001-burn-raster-image.adoc",
+      "target": "documentation/VERIFICATION/README.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 34,
+      "source": "documentation/REQ/FR-002-generate-wifi-qr.adoc",
+      "target": "documentation/VERIFICATION/README.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
       "line": 21,
       "source": "documentation/REQ/FR-003-progress-and-timing.adoc",
       "target": "documentation/doing-debugging.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 30,
+      "source": "documentation/REQ/FR-003-progress-and-timing.adoc",
+      "target": "documentation/VERIFICATION/README.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 40,
+      "source": "documentation/REQ/FR-007-emergency-stop.adoc",
+      "target": "documentation/VERIFICATION/README.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 30,
+      "source": "documentation/REQ/FR-009-calibration-patterns.adoc",
+      "target": "documentation/VERIFICATION/README.adoc"
     },
     {
       "conditions": [
@@ -4351,9 +5067,45 @@
         "ifndef:single-page"
       ],
       "kind": "link",
+      "line": 33,
+      "source": "documentation/REQ/FR-011-placement.adoc",
+      "target": "documentation/VERIFICATION/README.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 24,
+      "source": "documentation/REQ/FR-013.adoc",
+      "target": "documentation/VERIFICATION/README.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 34,
+      "source": "documentation/REQ/FR-015-laser-test-ladder.adoc",
+      "target": "documentation/VERIFICATION/README.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
       "line": 21,
       "source": "documentation/REQ/FR-016-qr-cards.adoc",
       "target": "documentation/ADR/ADR-019-http-review-boundary.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 30,
+      "source": "documentation/REQ/FR-016-qr-cards.adoc",
+      "target": "documentation/VERIFICATION/README.adoc"
     },
     {
       "conditions": [
@@ -4375,10 +5127,73 @@
     },
     {
       "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 34,
+      "source": "documentation/REQ/FR-017-end-detection.adoc",
+      "target": "documentation/VERIFICATION/README.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 22,
+      "source": "documentation/REQ/FR-018-spare-power-event-protection.adoc",
+      "target": "documentation/VERIFICATION/README.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 24,
+      "source": "documentation/REQ/NFR-005-run-history.adoc",
+      "target": "documentation/VERIFICATION/README.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 27,
+      "source": "documentation/REQ/NFR-006-optional-peripherals.adoc",
+      "target": "documentation/VERIFICATION/README.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 26,
+      "source": "documentation/REQ/NFR-007-spare-power-resilience.adoc",
+      "target": "documentation/VERIFICATION/README.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 24,
+      "source": "documentation/REQ/NFR-008-spare-mqtt-enterprise.adoc",
+      "target": "documentation/VERIFICATION/README.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 23,
+      "source": "documentation/REQ/NFR-009-log-retention.adoc",
+      "target": "documentation/VERIFICATION/README.adoc"
+    },
+    {
+      "conditions": [
         "ifdef:single-page"
       ],
       "kind": "include",
-      "line": 40,
+      "line": 87,
       "source": "documentation/REQ/README.adoc",
       "target": "documentation/REQ/FR-001-burn-raster-image.adoc"
     },
@@ -4387,7 +5202,7 @@
         "ifdef:single-page"
       ],
       "kind": "include",
-      "line": 42,
+      "line": 89,
       "source": "documentation/REQ/README.adoc",
       "target": "documentation/REQ/FR-002-generate-wifi-qr.adoc"
     },
@@ -4396,7 +5211,7 @@
         "ifdef:single-page"
       ],
       "kind": "include",
-      "line": 44,
+      "line": 91,
       "source": "documentation/REQ/README.adoc",
       "target": "documentation/REQ/FR-003-progress-and-timing.adoc"
     },
@@ -4405,7 +5220,7 @@
         "ifdef:single-page"
       ],
       "kind": "include",
-      "line": 46,
+      "line": 93,
       "source": "documentation/REQ/README.adoc",
       "target": "documentation/REQ/FR-007-emergency-stop.adoc"
     },
@@ -4414,7 +5229,7 @@
         "ifdef:single-page"
       ],
       "kind": "include",
-      "line": 48,
+      "line": 95,
       "source": "documentation/REQ/README.adoc",
       "target": "documentation/REQ/FR-009-calibration-patterns.adoc"
     },
@@ -4423,7 +5238,7 @@
         "ifdef:single-page"
       ],
       "kind": "include",
-      "line": 50,
+      "line": 97,
       "source": "documentation/REQ/README.adoc",
       "target": "documentation/REQ/FR-011-placement.adoc"
     },
@@ -4432,7 +5247,7 @@
         "ifdef:single-page"
       ],
       "kind": "include",
-      "line": 52,
+      "line": 99,
       "source": "documentation/REQ/README.adoc",
       "target": "documentation/REQ/FR-013.adoc"
     },
@@ -4441,7 +5256,7 @@
         "ifdef:single-page"
       ],
       "kind": "include",
-      "line": 54,
+      "line": 101,
       "source": "documentation/REQ/README.adoc",
       "target": "documentation/REQ/FR-015-laser-test-ladder.adoc"
     },
@@ -4450,7 +5265,7 @@
         "ifdef:single-page"
       ],
       "kind": "include",
-      "line": 56,
+      "line": 103,
       "source": "documentation/REQ/README.adoc",
       "target": "documentation/REQ/FR-016-qr-cards.adoc"
     },
@@ -4459,7 +5274,7 @@
         "ifdef:single-page"
       ],
       "kind": "include",
-      "line": 58,
+      "line": 105,
       "source": "documentation/REQ/README.adoc",
       "target": "documentation/REQ/FR-017-end-detection.adoc"
     },
@@ -4468,7 +5283,7 @@
         "ifdef:single-page"
       ],
       "kind": "include",
-      "line": 60,
+      "line": 107,
       "source": "documentation/REQ/README.adoc",
       "target": "documentation/REQ/FR-018-spare-power-event-protection.adoc"
     },
@@ -4477,7 +5292,7 @@
         "ifdef:single-page"
       ],
       "kind": "include",
-      "line": 72,
+      "line": 120,
       "source": "documentation/REQ/README.adoc",
       "target": "documentation/REQ/NFR-005-run-history.adoc"
     },
@@ -4486,7 +5301,7 @@
         "ifdef:single-page"
       ],
       "kind": "include",
-      "line": 74,
+      "line": 122,
       "source": "documentation/REQ/README.adoc",
       "target": "documentation/REQ/NFR-006-optional-peripherals.adoc"
     },
@@ -4495,7 +5310,7 @@
         "ifdef:single-page"
       ],
       "kind": "include",
-      "line": 76,
+      "line": 124,
       "source": "documentation/REQ/README.adoc",
       "target": "documentation/REQ/NFR-007-spare-power-resilience.adoc"
     },
@@ -4504,90 +5319,18 @@
         "ifdef:single-page"
       ],
       "kind": "include",
-      "line": 78,
+      "line": 126,
       "source": "documentation/REQ/README.adoc",
       "target": "documentation/REQ/NFR-008-spare-mqtt-enterprise.adoc"
     },
     {
       "conditions": [
-        "ifndef:single-page"
+        "ifdef:single-page"
       ],
-      "kind": "link",
-      "line": 23,
+      "kind": "include",
+      "line": 128,
       "source": "documentation/REQ/README.adoc",
-      "target": "documentation/hardware-observations.adoc"
-    },
-    {
-      "conditions": [
-        "ifndef:single-page"
-      ],
-      "kind": "link",
-      "line": 25,
-      "source": "documentation/REQ/README.adoc",
-      "target": "documentation/REQ/FR-001-burn-raster-image.adoc"
-    },
-    {
-      "conditions": [
-        "ifndef:single-page"
-      ],
-      "kind": "link",
-      "line": 26,
-      "source": "documentation/REQ/README.adoc",
-      "target": "documentation/REQ/FR-002-generate-wifi-qr.adoc"
-    },
-    {
-      "conditions": [
-        "ifndef:single-page"
-      ],
-      "kind": "link",
-      "line": 27,
-      "source": "documentation/REQ/README.adoc",
-      "target": "documentation/REQ/FR-003-progress-and-timing.adoc"
-    },
-    {
-      "conditions": [
-        "ifndef:single-page"
-      ],
-      "kind": "link",
-      "line": 28,
-      "source": "documentation/REQ/README.adoc",
-      "target": "documentation/REQ/FR-007-emergency-stop.adoc"
-    },
-    {
-      "conditions": [
-        "ifndef:single-page"
-      ],
-      "kind": "link",
-      "line": 29,
-      "source": "documentation/REQ/README.adoc",
-      "target": "documentation/REQ/FR-009-calibration-patterns.adoc"
-    },
-    {
-      "conditions": [
-        "ifndef:single-page"
-      ],
-      "kind": "link",
-      "line": 30,
-      "source": "documentation/REQ/README.adoc",
-      "target": "documentation/REQ/FR-011-placement.adoc"
-    },
-    {
-      "conditions": [
-        "ifndef:single-page"
-      ],
-      "kind": "link",
-      "line": 31,
-      "source": "documentation/REQ/README.adoc",
-      "target": "documentation/REQ/FR-013.adoc"
-    },
-    {
-      "conditions": [
-        "ifndef:single-page"
-      ],
-      "kind": "link",
-      "line": 32,
-      "source": "documentation/REQ/README.adoc",
-      "target": "documentation/REQ/FR-015-laser-test-ladder.adoc"
+      "target": "documentation/REQ/NFR-009-log-retention.adoc"
     },
     {
       "conditions": [
@@ -4596,7 +5339,7 @@
       "kind": "link",
       "line": 33,
       "source": "documentation/REQ/README.adoc",
-      "target": "documentation/REQ/FR-016-qr-cards.adoc"
+      "target": "documentation/REQ/FR-001-burn-raster-image.adoc"
     },
     {
       "conditions": [
@@ -4605,7 +5348,7 @@
       "kind": "link",
       "line": 34,
       "source": "documentation/REQ/README.adoc",
-      "target": "documentation/REQ/FR-017-end-detection.adoc"
+      "target": "documentation/REQ/FR-002-generate-wifi-qr.adoc"
     },
     {
       "conditions": [
@@ -4614,6 +5357,78 @@
       "kind": "link",
       "line": 35,
       "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-003-progress-and-timing.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 36,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-007-emergency-stop.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 37,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-009-calibration-patterns.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 38,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-011-placement.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 39,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-013.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 40,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-015-laser-test-ladder.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 41,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-016-qr-cards.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 42,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-017-end-detection.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 43,
+      "source": "documentation/REQ/README.adoc",
       "target": "documentation/REQ/FR-018-spare-power-event-protection.adoc"
     },
     {
@@ -4621,7 +5436,7 @@
         "ifndef:single-page"
       ],
       "kind": "link",
-      "line": 81,
+      "line": 44,
       "source": "documentation/REQ/README.adoc",
       "target": "documentation/REQ/NFR-005-run-history.adoc"
     },
@@ -4630,7 +5445,7 @@
         "ifndef:single-page"
       ],
       "kind": "link",
-      "line": 82,
+      "line": 45,
       "source": "documentation/REQ/README.adoc",
       "target": "documentation/REQ/NFR-006-optional-peripherals.adoc"
     },
@@ -4639,7 +5454,7 @@
         "ifndef:single-page"
       ],
       "kind": "link",
-      "line": 83,
+      "line": 46,
       "source": "documentation/REQ/README.adoc",
       "target": "documentation/REQ/NFR-007-spare-power-resilience.adoc"
     },
@@ -4648,9 +5463,387 @@
         "ifndef:single-page"
       ],
       "kind": "link",
-      "line": 84,
+      "line": 47,
       "source": "documentation/REQ/README.adoc",
       "target": "documentation/REQ/NFR-008-spare-mqtt-enterprise.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 48,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/NFR-009-log-retention.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 70,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/hardware-observations.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 72,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-001-burn-raster-image.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 73,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-002-generate-wifi-qr.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 74,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-003-progress-and-timing.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 75,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-007-emergency-stop.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 76,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-009-calibration-patterns.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 77,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-011-placement.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 78,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-013.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 79,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-015-laser-test-ladder.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 80,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-016-qr-cards.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 81,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-017-end-detection.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 82,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/FR-018-spare-power-event-protection.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 131,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/NFR-005-run-history.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 132,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/NFR-006-optional-peripherals.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 133,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/NFR-007-spare-power-resilience.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 134,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/NFR-008-spare-mqtt-enterprise.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 135,
+      "source": "documentation/REQ/README.adoc",
+      "target": "documentation/REQ/NFR-009-log-retention.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 62,
+      "source": "documentation/VERIFICATION/README.adoc",
+      "target": "documentation/VERIFICATION/01-workflow-review.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 64,
+      "source": "documentation/VERIFICATION/README.adoc",
+      "target": "documentation/VERIFICATION/02-composition-placement.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 66,
+      "source": "documentation/VERIFICATION/README.adoc",
+      "target": "documentation/VERIFICATION/03-k6-driver.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 68,
+      "source": "documentation/VERIFICATION/README.adoc",
+      "target": "documentation/VERIFICATION/04-test-ladder.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 70,
+      "source": "documentation/VERIFICATION/README.adoc",
+      "target": "documentation/VERIFICATION/05-hat-audio-recording.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 72,
+      "source": "documentation/VERIFICATION/README.adoc",
+      "target": "documentation/VERIFICATION/06-api-ui-clients.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 74,
+      "source": "documentation/VERIFICATION/README.adoc",
+      "target": "documentation/VERIFICATION/07-security-data.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 76,
+      "source": "documentation/VERIFICATION/README.adoc",
+      "target": "documentation/VERIFICATION/08-spare-power.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 78,
+      "source": "documentation/VERIFICATION/README.adoc",
+      "target": "documentation/VERIFICATION/09-build-supply-chain.adoc"
+    },
+    {
+      "conditions": [
+        "ifdef:single-page"
+      ],
+      "kind": "include",
+      "line": 80,
+      "source": "documentation/VERIFICATION/README.adoc",
+      "target": "documentation/VERIFICATION/10-physical-attended.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 9,
+      "source": "documentation/VERIFICATION/README.adoc",
+      "target": "documentation/hardware-observations.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 9,
+      "source": "documentation/VERIFICATION/README.adoc",
+      "target": "documentation/next-steps.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 9,
+      "source": "documentation/VERIFICATION/README.adoc",
+      "target": "documentation/threat-model.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 9,
+      "source": "documentation/VERIFICATION/README.adoc",
+      "target": "documentation/hazard-log.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 45,
+      "source": "documentation/VERIFICATION/README.adoc",
+      "target": "documentation/VERIFICATION/01-workflow-review.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 46,
+      "source": "documentation/VERIFICATION/README.adoc",
+      "target": "documentation/VERIFICATION/02-composition-placement.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 47,
+      "source": "documentation/VERIFICATION/README.adoc",
+      "target": "documentation/VERIFICATION/03-k6-driver.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 48,
+      "source": "documentation/VERIFICATION/README.adoc",
+      "target": "documentation/VERIFICATION/04-test-ladder.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 49,
+      "source": "documentation/VERIFICATION/README.adoc",
+      "target": "documentation/VERIFICATION/05-hat-audio-recording.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 50,
+      "source": "documentation/VERIFICATION/README.adoc",
+      "target": "documentation/VERIFICATION/06-api-ui-clients.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 51,
+      "source": "documentation/VERIFICATION/README.adoc",
+      "target": "documentation/VERIFICATION/07-security-data.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 52,
+      "source": "documentation/VERIFICATION/README.adoc",
+      "target": "documentation/VERIFICATION/08-spare-power.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 53,
+      "source": "documentation/VERIFICATION/README.adoc",
+      "target": "documentation/VERIFICATION/09-build-supply-chain.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:single-page"
+      ],
+      "kind": "link",
+      "line": 54,
+      "source": "documentation/VERIFICATION/README.adoc",
+      "target": "documentation/VERIFICATION/10-physical-attended.adoc"
     },
     {
       "conditions": [
@@ -4899,6 +6092,15 @@
       "line": 184,
       "source": "documentation/hardware-observations.adoc",
       "target": "documentation/images/capt-2426611769506763096.jpg"
+    },
+    {
+      "conditions": [
+        "ifndef:flag-book"
+      ],
+      "kind": "include",
+      "line": 4,
+      "source": "documentation/hazard-log.adoc",
+      "target": "documentation/includes/include-standalone-header.adoc"
     },
     {
       "conditions": [
@@ -5369,19 +6571,26 @@
       "kind": "image",
       "line": 350,
       "source": "documentation/images/README.adoc",
-      "target": "documentation/images/spare-power-bpmn.png"
+      "target": "documentation/images/sec-trust.png"
     },
     {
       "conditions": [],
       "kind": "image",
       "line": 355,
       "source": "documentation/images/README.adoc",
-      "target": "documentation/images/spare-power-sequence.png"
+      "target": "documentation/images/spare-power-bpmn.png"
     },
     {
       "conditions": [],
       "kind": "image",
       "line": 360,
+      "source": "documentation/images/README.adoc",
+      "target": "documentation/images/spare-power-sequence.png"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 365,
       "source": "documentation/images/README.adoc",
       "target": "documentation/images/spare-power-state.png"
     },
@@ -5475,6 +6684,13 @@
       "kind": "include",
       "line": 2,
       "source": "documentation/images/doc-structure.plantuml",
+      "target": "documentation/images/style-plantuml.puml"
+    },
+    {
+      "conditions": [],
+      "kind": "include",
+      "line": 2,
+      "source": "documentation/images/sec-trust.plantuml",
       "target": "documentation/images/style-plantuml.puml"
     },
     {
@@ -5846,6 +7062,40 @@
       "line": 146,
       "source": "documentation/reference-k6_protocol.adoc",
       "target": "documentation/hardware-observations.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:flag-book"
+      ],
+      "kind": "include",
+      "line": 4,
+      "source": "documentation/risk-log.adoc",
+      "target": "documentation/includes/include-standalone-header.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:flag-book"
+      ],
+      "kind": "include",
+      "line": 4,
+      "source": "documentation/stakeholders.adoc",
+      "target": "documentation/includes/include-standalone-header.adoc"
+    },
+    {
+      "conditions": [
+        "ifndef:flag-book"
+      ],
+      "kind": "include",
+      "line": 4,
+      "source": "documentation/threat-model.adoc",
+      "target": "documentation/includes/include-standalone-header.adoc"
+    },
+    {
+      "conditions": [],
+      "kind": "image",
+      "line": 11,
+      "source": "documentation/threat-model.adoc",
+      "target": "documentation/images/sec-trust.png"
     },
     {
       "conditions": [
@@ -6241,6 +7491,18 @@
     {
       "kind": "generated",
       "line": null,
+      "source": "documentation/images/sec-trust.plantuml",
+      "target": "documentation/images/sec-trust.svg"
+    },
+    {
+      "kind": "generated",
+      "line": null,
+      "source": "documentation/images/sec-trust.plantuml",
+      "target": "documentation/images/sec-trust.png"
+    },
+    {
+      "kind": "generated",
+      "line": null,
       "source": "documentation/images/spare-power-bpmn.plantuml",
       "target": "documentation/images/spare-power-bpmn.svg"
     },
@@ -6511,6 +7773,12 @@
     {
       "kind": "asset_pair",
       "line": null,
+      "source": "documentation/images/sec-trust.svg",
+      "target": "documentation/images/sec-trust.png"
+    },
+    {
+      "kind": "asset_pair",
+      "line": null,
       "source": "documentation/images/spare-power-bpmn.svg",
       "target": "documentation/images/spare-power-bpmn.png"
     },
@@ -6640,7 +7908,7 @@
   "include_cycles": [],
   "missing_targets": [],
   "multiple_include_paths": [],
-  "node_count": 248,
+  "node_count": 267,
   "nodes": [
     "Architecture.asciidoc",
     "CLEAN_ROOM.adoc",
@@ -6708,7 +7976,19 @@
     "documentation/REQ/NFR-006-optional-peripherals.adoc",
     "documentation/REQ/NFR-007-spare-power-resilience.adoc",
     "documentation/REQ/NFR-008-spare-mqtt-enterprise.adoc",
+    "documentation/REQ/NFR-009-log-retention.adoc",
     "documentation/REQ/README.adoc",
+    "documentation/VERIFICATION/01-workflow-review.adoc",
+    "documentation/VERIFICATION/02-composition-placement.adoc",
+    "documentation/VERIFICATION/03-k6-driver.adoc",
+    "documentation/VERIFICATION/04-test-ladder.adoc",
+    "documentation/VERIFICATION/05-hat-audio-recording.adoc",
+    "documentation/VERIFICATION/06-api-ui-clients.adoc",
+    "documentation/VERIFICATION/07-security-data.adoc",
+    "documentation/VERIFICATION/08-spare-power.adoc",
+    "documentation/VERIFICATION/09-build-supply-chain.adoc",
+    "documentation/VERIFICATION/10-physical-attended.adoc",
+    "documentation/VERIFICATION/README.adoc",
     "documentation/archimate-view.adoc",
     "documentation/architecture-views.adoc",
     "documentation/card-workflow.adoc",
@@ -6716,6 +7996,7 @@
     "documentation/documentation-map.adoc",
     "documentation/doing-debugging.adoc",
     "documentation/hardware-observations.adoc",
+    "documentation/hazard-log.adoc",
     "documentation/images",
     "documentation/images/README-include.adoc",
     "documentation/images/README.adoc",
@@ -6823,6 +8104,9 @@
     "documentation/images/prot-tx-ff-version.edn",
     "documentation/images/prot-tx-ff-version.png",
     "documentation/images/prot-tx-ff-version.svg",
+    "documentation/images/sec-trust.plantuml",
+    "documentation/images/sec-trust.png",
+    "documentation/images/sec-trust.svg",
     "documentation/images/spare-power-bpmn.plantuml",
     "documentation/images/spare-power-bpmn.png",
     "documentation/images/spare-power-bpmn.svg",
@@ -6885,8 +8169,11 @@
     "documentation/next-steps.adoc",
     "documentation/nfc-cards.adoc",
     "documentation/reference-k6_protocol.adoc",
+    "documentation/risk-log.adoc",
     "documentation/software-design.adoc",
     "documentation/spare-enterprise-context.adoc",
+    "documentation/stakeholders.adoc",
+    "documentation/threat-model.adoc",
     "documentation/unverified-protocol-experiments.adoc",
     "pi-health/README.adoc",
     "scripts/README.adoc"

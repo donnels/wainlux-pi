@@ -5,12 +5,14 @@ include::documentation/includes/include-book.adoc[]
 include::documentation/includes/include-formatting-content-html-pdf.adoc[]
 
 [.lead]
-How the system is built and why: views, design, resilience context, decisions and requirements.
+How the system is built and why: stakeholders, views, design, resilience context, threats, hazards, risks, decisions, requirements and verification.
 
 [IMPORTANT]
 ====
-*No authentication.* The UI, API and MCP tools accept any client on the network. Run them only on a trusted LAN.
+*No authentication.* The UI, API and MCP tools accept any client on the network. Run them only on a trusted LAN. Accepted as risk R-01 in the <<risk-log>>.
 ====
+
+include::documentation/stakeholders.adoc[leveloffset=+1]
 
 include::documentation/architecture-views.adoc[leveloffset=+1]
 
@@ -22,6 +24,12 @@ include::documentation/laser-placement.adoc[leveloffset=+1]
 
 [[spare-enterprise-context]]
 include::documentation/spare-enterprise-context.adoc[leveloffset=+1]
+
+include::documentation/threat-model.adoc[leveloffset=+1]
+
+include::documentation/hazard-log.adoc[leveloffset=+1]
+
+include::documentation/risk-log.adoc[leveloffset=+1]
 
 [[documentation-map]]
 include::documentation/documentation-map.adoc[leveloffset=+1]
@@ -41,3 +49,7 @@ include::documentation/ADR/README.adoc[leveloffset=+1]
 [appendix]
 [[req-index]]
 include::documentation/REQ/README.adoc[leveloffset=+1]
+
+[appendix]
+[[verification]]
+include::documentation/VERIFICATION/README.adoc[leveloffset=+1]

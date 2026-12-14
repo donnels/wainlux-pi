@@ -1,0 +1,29 @@
+[[stakeholders]]
+= Stakeholders and Concerns
+ifndef::flag-book[]
+include::includes/include-standalone-header.adoc[]
+:imagesdir: images
+endif::flag-book[]
+
+[cols="2,3,3",options="header"]
+|===
+|Stakeholder |Concerns |Addressed by
+|Owner and operator (Sean Donnellan; sole approver) |Safe burns, repeatable cards, low effort per card, recoverable Pi |User Manual, Hazard Log, test ladder, deploy and rollback scripts
+|Card recipients |Card scans and reads correctly; Wi-Fi passwords and contacts not leaked |Composition and placement views, VER-CMP, payload redaction (R-07)
+|People in the room |Eye and fire safety; speech not kept in recordings |Hazard Log, recording warning and deletion, 90-day retention
+|Readers (Hackaday, GitHub) |How it was built; legal and clean-room limits |Landing page, Lab Notebook, Clean-Room Statement
+|Contributors, including LLM coding agents |Where code and decisions live; how to build and test |Developer Guide, ADRs, verification suites, documentation map
+|LLM clients through MCP |Bounded tools; no path to fire the laser |ADR-026, VER-API-06, Threat Model
+|SPARE, continuity and operations |Power state, orderly shutdown, evidence after an outage |SPARE context, ADR-033 to ADR-036, VER-SPR
+|Upstream suppliers (base images, crates, packages) |Pinned, scanned, replaceable dependencies |ADR-022, ADR-029, VER-BLD, Risk Log R-09
+|===
+
+Views and their stakeholders:
+
+* *Context, deployment, component:* operator, contributors.
+* *Workflow and placement:* operator, card recipients.
+* *Trust boundaries (Threat Model):* operator, LLM clients, contributors.
+* *Hazard and Risk Logs:* operator, people in the room.
+* *Verification:* contributors, readers.
+
+Missing: a data view covering stores, retention and flows of personal data across the Pi, workstation and phone.

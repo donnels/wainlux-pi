@@ -14,3 +14,12 @@ Run API, composition and workflow tests without connecting to or moving a K6.
 * Simulator results do not prove burn quality, device stop or physical completion.
 
 Preview is not a real-device dry run. Real mode can move and burn.
+
+== Verification
+
+ifdef::single-page[]
+<<ver-wf-03,VER-WF-03>> (pass), <<ver-k6-07,VER-K6-07>> (pass), <<ver-lad-01,VER-LAD-01>> (pass).
+endif::single-page[]
+ifndef::single-page[]
+VER-WF-03 (pass), VER-K6-07 (pass), VER-LAD-01 (pass). See link:../VERIFICATION/README.adoc[Verification].
+endif::single-page[]

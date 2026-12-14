@@ -83,13 +83,17 @@ package "repository" {
     rectangle "documentation-map.adoc" as n_a7d50029dfea_documentation_documentation_ <<document>> #ffd79a
     rectangle "doing-debugging.adoc" as n_b0ee7c1d8469_documentation_doing_debuggin <<document>> #ffd79a
     rectangle "hardware-observations.adoc" as n_e60c46bf23a1_documentation_hardware_obser <<document>> #ffd79a
+    rectangle "hazard-log.adoc" as n_9a5f100ea881_documentation_hazard_log_ado <<document>> #ffd79a
     rectangle "images" as n_e6a9fa7933c5_documentation_images <<source>> #dfe7ef
     rectangle "laser-placement.adoc" as n_b11ef4f5469f_documentation_laser_placemen <<document>> #ffd79a
     rectangle "next-steps.adoc" as n_9c2c1eed1edc_documentation_next_steps_ado <<document>> #ffd79a
     rectangle "nfc-cards.adoc" as n_3696339b9ca4_documentation_nfc_cards_adoc <<document>> #ffd79a
     rectangle "reference-k6_protocol.adoc" as n_6649251329ca_documentation_reference_k6_p <<document>> #ffd79a
+    rectangle "risk-log.adoc" as n_38f9989961f4_documentation_risk_log_adoc <<document>> #dfe7ef
     rectangle "software-design.adoc" as n_ae5fea80a637_documentation_software_desig <<document>> #ffd79a
     rectangle "spare-enterprise-context.adoc" as n_6d7651c9f375_documentation_spare_enterpri <<document>> #ffd79a
+    rectangle "stakeholders.adoc" as n_8d34ade54a0e_documentation_stakeholders_a <<document>> #dfe7ef
+    rectangle "threat-model.adoc" as n_94b3b58c7c34_documentation_threat_model_a <<document>> #ffd79a
     rectangle "unverified-protocol-experiments.adoc" as n_af1a9545dda0_documentation_unverified_pro <<document>> #ffd79a
     package "ADR" {
       rectangle "ADR-002-serial-communication.adoc" as n_97aff353164b_documentation_ADR_ADR_002_se <<document>> #dfe7ef
@@ -117,22 +121,36 @@ package "repository" {
       rectangle "README.adoc" as n_476c9ddc6b4e_documentation_ADR_README_ado <<document>> #ffd79a
     }
     package "REQ" {
-      rectangle "FR-001-burn-raster-image.adoc" as n_dd0a6d8d7e00_documentation_REQ_FR_001_bur <<document>> #dfe7ef
-      rectangle "FR-002-generate-wifi-qr.adoc" as n_b21a850c072a_documentation_REQ_FR_002_gen <<document>> #dfe7ef
-      rectangle "FR-003-progress-and-timing.adoc" as n_c65d96a9c36b_documentation_REQ_FR_003_pro <<document>> #dfe7ef
-      rectangle "FR-007-emergency-stop.adoc" as n_b7bf563a7398_documentation_REQ_FR_007_eme <<document>> #dfe7ef
-      rectangle "FR-009-calibration-patterns.adoc" as n_e1ed4a64ca4a_documentation_REQ_FR_009_cal <<document>> #dfe7ef
-      rectangle "FR-011-placement.adoc" as n_609afb885b52_documentation_REQ_FR_011_pla <<document>> #dfe7ef
-      rectangle "FR-013.adoc" as n_58b1ffc8874a_documentation_REQ_FR_013_ado <<document>> #dfe7ef
-      rectangle "FR-015-laser-test-ladder.adoc" as n_82f83a1842ff_documentation_REQ_FR_015_las <<document>> #dfe7ef
-      rectangle "FR-016-qr-cards.adoc" as n_78a96a6fbad6_documentation_REQ_FR_016_qr_ <<document>> #dfe7ef
+      rectangle "FR-001-burn-raster-image.adoc" as n_dd0a6d8d7e00_documentation_REQ_FR_001_bur <<document>> #ffd79a
+      rectangle "FR-002-generate-wifi-qr.adoc" as n_b21a850c072a_documentation_REQ_FR_002_gen <<document>> #ffd79a
+      rectangle "FR-003-progress-and-timing.adoc" as n_c65d96a9c36b_documentation_REQ_FR_003_pro <<document>> #ffd79a
+      rectangle "FR-007-emergency-stop.adoc" as n_b7bf563a7398_documentation_REQ_FR_007_eme <<document>> #ffd79a
+      rectangle "FR-009-calibration-patterns.adoc" as n_e1ed4a64ca4a_documentation_REQ_FR_009_cal <<document>> #ffd79a
+      rectangle "FR-011-placement.adoc" as n_609afb885b52_documentation_REQ_FR_011_pla <<document>> #ffd79a
+      rectangle "FR-013.adoc" as n_58b1ffc8874a_documentation_REQ_FR_013_ado <<document>> #ffd79a
+      rectangle "FR-015-laser-test-ladder.adoc" as n_82f83a1842ff_documentation_REQ_FR_015_las <<document>> #ffd79a
+      rectangle "FR-016-qr-cards.adoc" as n_78a96a6fbad6_documentation_REQ_FR_016_qr_ <<document>> #ffd79a
       rectangle "FR-017-end-detection.adoc" as n_5f0d7baa68c5_documentation_REQ_FR_017_end <<document>> #ffd79a
-      rectangle "FR-018-spare-power-event-protection.adoc" as n_ef8176cd5a36_documentation_REQ_FR_018_spa <<document>> #dfe7ef
-      rectangle "NFR-005-run-history.adoc" as n_30df1ea83bf4_documentation_REQ_NFR_005_ru <<document>> #dfe7ef
-      rectangle "NFR-006-optional-peripherals.adoc" as n_fd255acab048_documentation_REQ_NFR_006_op <<document>> #dfe7ef
-      rectangle "NFR-007-spare-power-resilience.adoc" as n_7183076a0772_documentation_REQ_NFR_007_sp <<document>> #dfe7ef
-      rectangle "NFR-008-spare-mqtt-enterprise.adoc" as n_99826c305d65_documentation_REQ_NFR_008_sp <<document>> #dfe7ef
+      rectangle "FR-018-spare-power-event-protection.adoc" as n_ef8176cd5a36_documentation_REQ_FR_018_spa <<document>> #ffd79a
+      rectangle "NFR-005-run-history.adoc" as n_30df1ea83bf4_documentation_REQ_NFR_005_ru <<document>> #ffd79a
+      rectangle "NFR-006-optional-peripherals.adoc" as n_fd255acab048_documentation_REQ_NFR_006_op <<document>> #ffd79a
+      rectangle "NFR-007-spare-power-resilience.adoc" as n_7183076a0772_documentation_REQ_NFR_007_sp <<document>> #ffd79a
+      rectangle "NFR-008-spare-mqtt-enterprise.adoc" as n_99826c305d65_documentation_REQ_NFR_008_sp <<document>> #ffd79a
+      rectangle "NFR-009-log-retention.adoc" as n_d4cbacc3d064_documentation_REQ_NFR_009_lo <<document>> #ffd79a
       rectangle "README.adoc" as n_5968301d435c_documentation_REQ_README_ado <<document>> #ffd79a
+    }
+    package "VERIFICATION" {
+      rectangle "01-workflow-review.adoc" as n_ecc43a4bbf72_documentation_VERIFICATION_0 <<document>> #dfe7ef
+      rectangle "02-composition-placement.adoc" as n_d7e87c7b33a3_documentation_VERIFICATION_0 <<document>> #dfe7ef
+      rectangle "03-k6-driver.adoc" as n_aed7ec31b179_documentation_VERIFICATION_0 <<document>> #dfe7ef
+      rectangle "04-test-ladder.adoc" as n_26021bf8679f_documentation_VERIFICATION_0 <<document>> #dfe7ef
+      rectangle "05-hat-audio-recording.adoc" as n_0651add1b24e_documentation_VERIFICATION_0 <<document>> #dfe7ef
+      rectangle "06-api-ui-clients.adoc" as n_ac303524da0c_documentation_VERIFICATION_0 <<document>> #dfe7ef
+      rectangle "07-security-data.adoc" as n_29f95b8d4731_documentation_VERIFICATION_0 <<document>> #dfe7ef
+      rectangle "08-spare-power.adoc" as n_1acf9ed3fb13_documentation_VERIFICATION_0 <<document>> #dfe7ef
+      rectangle "09-build-supply-chain.adoc" as n_144e81c20b6b_documentation_VERIFICATION_0 <<document>> #dfe7ef
+      rectangle "10-physical-attended.adoc" as n_440eb4b46a30_documentation_VERIFICATION_1 <<document>> #dfe7ef
+      rectangle "README.adoc" as n_e4f9308aeab2_documentation_VERIFICATION_R <<document>> #ffd79a
     }
     package "images" {
       rectangle "README-include.adoc" as n_adee2def3dcf_documentation_images_README_ <<document>> #dfe7ef
@@ -241,6 +259,9 @@ package "repository" {
       rectangle "prot-tx-ff-version.edn" as n_c9659e824f6a_documentation_images_prot_tx <<source>> #dfe7ef
       rectangle "prot-tx-ff-version.png" as n_86b8f8c2442f_documentation_images_prot_tx <<source>> #ffd79a
       rectangle "prot-tx-ff-version.svg" as n_9b289f46b466_documentation_images_prot_tx <<source>> #dfe7ef
+      rectangle "sec-trust.plantuml" as n_860644b2e078_documentation_images_sec_tru <<source>> #dfe7ef
+      rectangle "sec-trust.png" as n_047fd769e648_documentation_images_sec_tru <<source>> #ffd79a
+      rectangle "sec-trust.svg" as n_b41eef159956_documentation_images_sec_tru <<source>> #dfe7ef
       rectangle "spare-power-bpmn.plantuml" as n_aa0a32d8aa27_documentation_images_spare_p <<source>> #dfe7ef
       rectangle "spare-power-bpmn.png" as n_7df967495361_documentation_images_spare_p <<source>> #dfe7ef
       rectangle "spare-power-bpmn.svg" as n_e1ba4463fbc7_documentation_images_spare_p <<source>> #dfe7ef
@@ -313,14 +334,19 @@ package "repository" {
   n_bf62ee11757a_Architecture_asciidoc --> n_832854a6c96f_CLEAN_ROOM_adoc <<doc_include>> : include
   n_bf62ee11757a_Architecture_asciidoc --> n_476c9ddc6b4e_documentation_ADR_README_ado <<doc_include>> : include
   n_bf62ee11757a_Architecture_asciidoc --> n_5968301d435c_documentation_REQ_README_ado <<doc_include>> : include
+  n_bf62ee11757a_Architecture_asciidoc --> n_e4f9308aeab2_documentation_VERIFICATION_R <<doc_include>> : include
   n_bf62ee11757a_Architecture_asciidoc --> n_2468433bb133_documentation_archimate_view <<doc_include>> : include
   n_bf62ee11757a_Architecture_asciidoc --> n_671a1e31c3de_documentation_architecture_v <<doc_include>> : include
   n_bf62ee11757a_Architecture_asciidoc --> n_a7d50029dfea_documentation_documentation_ <<doc_include>> : include
+  n_bf62ee11757a_Architecture_asciidoc --> n_9a5f100ea881_documentation_hazard_log_ado <<doc_include>> : include
   n_bf62ee11757a_Architecture_asciidoc --> n_8d406df45b43_documentation_includes_inclu <<doc_include>> : include
   n_bf62ee11757a_Architecture_asciidoc --> n_87743ad3db97_documentation_includes_inclu <<doc_include>> : include
   n_bf62ee11757a_Architecture_asciidoc --> n_b11ef4f5469f_documentation_laser_placemen <<doc_include>> : include
+  n_bf62ee11757a_Architecture_asciidoc --> n_38f9989961f4_documentation_risk_log_adoc <<doc_include>> : include
   n_bf62ee11757a_Architecture_asciidoc --> n_ae5fea80a637_documentation_software_desig <<doc_include>> : include
   n_bf62ee11757a_Architecture_asciidoc --> n_6d7651c9f375_documentation_spare_enterpri <<doc_include>> : include
+  n_bf62ee11757a_Architecture_asciidoc --> n_8d34ade54a0e_documentation_stakeholders_a <<doc_include>> : include
+  n_bf62ee11757a_Architecture_asciidoc --> n_94b3b58c7c34_documentation_threat_model_a <<doc_include>> : include
   n_20404c439851_DEVELOPMENT_adoc --> n_74d99be6e809_docker_docker_wainlux_rs_doc <<link>> : link
   n_20404c439851_DEVELOPMENT_adoc --> n_287c7a25217f_documentation_ADR_ADR_022_bu <<link>> : link
   n_20404c439851_DEVELOPMENT_adoc --> n_630d65b87a3a_documentation_GETTING_STARTE <<link>> : link
@@ -460,13 +486,29 @@ package "repository" {
   n_882c881866a8_documentation_README_adoc --> n_af1a9545dda0_documentation_unverified_pro <<link>> : link
   n_882c881866a8_documentation_README_adoc --> n_c30eb46e167e_pi_health_README_adoc <<link>> : link
   n_882c881866a8_documentation_README_adoc --> n_c796ba1f7b8a_scripts_README_adoc <<link>> : link
+  n_dd0a6d8d7e00_documentation_REQ_FR_001_bur --> n_e4f9308aeab2_documentation_VERIFICATION_R <<link>> : link
+  n_b21a850c072a_documentation_REQ_FR_002_gen --> n_e4f9308aeab2_documentation_VERIFICATION_R <<link>> : link
+  n_c65d96a9c36b_documentation_REQ_FR_003_pro --> n_e4f9308aeab2_documentation_VERIFICATION_R <<link>> : link
   n_c65d96a9c36b_documentation_REQ_FR_003_pro --> n_b0ee7c1d8469_documentation_doing_debuggin <<link>> : link
+  n_b7bf563a7398_documentation_REQ_FR_007_eme --> n_e4f9308aeab2_documentation_VERIFICATION_R <<link>> : link
+  n_e1ed4a64ca4a_documentation_REQ_FR_009_cal --> n_e4f9308aeab2_documentation_VERIFICATION_R <<link>> : link
   n_609afb885b52_documentation_REQ_FR_011_pla --> n_4d827679ba73_documentation_ADR_ADR_025_pl <<link>> : link
   n_609afb885b52_documentation_REQ_FR_011_pla --> n_7f25cf21d82a_documentation_ADR_ADR_037_ji <<link>> : link
+  n_609afb885b52_documentation_REQ_FR_011_pla --> n_e4f9308aeab2_documentation_VERIFICATION_R <<link>> : link
   n_609afb885b52_documentation_REQ_FR_011_pla --> n_b11ef4f5469f_documentation_laser_placemen <<link>> : link
+  n_58b1ffc8874a_documentation_REQ_FR_013_ado --> n_e4f9308aeab2_documentation_VERIFICATION_R <<link>> : link
+  n_82f83a1842ff_documentation_REQ_FR_015_las --> n_e4f9308aeab2_documentation_VERIFICATION_R <<link>> : link
   n_78a96a6fbad6_documentation_REQ_FR_016_qr_ --> n_982344dce472_documentation_ADR_ADR_019_ht <<link>> : link
+  n_78a96a6fbad6_documentation_REQ_FR_016_qr_ --> n_e4f9308aeab2_documentation_VERIFICATION_R <<link>> : link
   n_5f0d7baa68c5_documentation_REQ_FR_017_end --> n_6d49628339a5_documentation_ADR_ADR_027_au <<link>> : link
+  n_5f0d7baa68c5_documentation_REQ_FR_017_end --> n_e4f9308aeab2_documentation_VERIFICATION_R <<link>> : link
   n_5f0d7baa68c5_documentation_REQ_FR_017_end --> n_9c2c1eed1edc_documentation_next_steps_ado <<link>> : link
+  n_ef8176cd5a36_documentation_REQ_FR_018_spa --> n_e4f9308aeab2_documentation_VERIFICATION_R <<link>> : link
+  n_30df1ea83bf4_documentation_REQ_NFR_005_ru --> n_e4f9308aeab2_documentation_VERIFICATION_R <<link>> : link
+  n_fd255acab048_documentation_REQ_NFR_006_op --> n_e4f9308aeab2_documentation_VERIFICATION_R <<link>> : link
+  n_7183076a0772_documentation_REQ_NFR_007_sp --> n_e4f9308aeab2_documentation_VERIFICATION_R <<link>> : link
+  n_99826c305d65_documentation_REQ_NFR_008_sp --> n_e4f9308aeab2_documentation_VERIFICATION_R <<link>> : link
+  n_d4cbacc3d064_documentation_REQ_NFR_009_lo --> n_e4f9308aeab2_documentation_VERIFICATION_R <<link>> : link
   n_5968301d435c_documentation_REQ_README_ado --> n_dd0a6d8d7e00_documentation_REQ_FR_001_bur <<doc_include>> : include
   n_5968301d435c_documentation_REQ_README_ado --> n_dd0a6d8d7e00_documentation_REQ_FR_001_bur <<link>> : link
   n_5968301d435c_documentation_REQ_README_ado --> n_b21a850c072a_documentation_REQ_FR_002_gen <<doc_include>> : include
@@ -497,7 +539,33 @@ package "repository" {
   n_5968301d435c_documentation_REQ_README_ado --> n_7183076a0772_documentation_REQ_NFR_007_sp <<link>> : link
   n_5968301d435c_documentation_REQ_README_ado --> n_99826c305d65_documentation_REQ_NFR_008_sp <<doc_include>> : include
   n_5968301d435c_documentation_REQ_README_ado --> n_99826c305d65_documentation_REQ_NFR_008_sp <<link>> : link
+  n_5968301d435c_documentation_REQ_README_ado --> n_d4cbacc3d064_documentation_REQ_NFR_009_lo <<doc_include>> : include
+  n_5968301d435c_documentation_REQ_README_ado --> n_d4cbacc3d064_documentation_REQ_NFR_009_lo <<link>> : link
   n_5968301d435c_documentation_REQ_README_ado --> n_e60c46bf23a1_documentation_hardware_obser <<link>> : link
+  n_e4f9308aeab2_documentation_VERIFICATION_R --> n_ecc43a4bbf72_documentation_VERIFICATION_0 <<doc_include>> : include
+  n_e4f9308aeab2_documentation_VERIFICATION_R --> n_ecc43a4bbf72_documentation_VERIFICATION_0 <<link>> : link
+  n_e4f9308aeab2_documentation_VERIFICATION_R --> n_d7e87c7b33a3_documentation_VERIFICATION_0 <<doc_include>> : include
+  n_e4f9308aeab2_documentation_VERIFICATION_R --> n_d7e87c7b33a3_documentation_VERIFICATION_0 <<link>> : link
+  n_e4f9308aeab2_documentation_VERIFICATION_R --> n_aed7ec31b179_documentation_VERIFICATION_0 <<doc_include>> : include
+  n_e4f9308aeab2_documentation_VERIFICATION_R --> n_aed7ec31b179_documentation_VERIFICATION_0 <<link>> : link
+  n_e4f9308aeab2_documentation_VERIFICATION_R --> n_26021bf8679f_documentation_VERIFICATION_0 <<doc_include>> : include
+  n_e4f9308aeab2_documentation_VERIFICATION_R --> n_26021bf8679f_documentation_VERIFICATION_0 <<link>> : link
+  n_e4f9308aeab2_documentation_VERIFICATION_R --> n_0651add1b24e_documentation_VERIFICATION_0 <<doc_include>> : include
+  n_e4f9308aeab2_documentation_VERIFICATION_R --> n_0651add1b24e_documentation_VERIFICATION_0 <<link>> : link
+  n_e4f9308aeab2_documentation_VERIFICATION_R --> n_ac303524da0c_documentation_VERIFICATION_0 <<doc_include>> : include
+  n_e4f9308aeab2_documentation_VERIFICATION_R --> n_ac303524da0c_documentation_VERIFICATION_0 <<link>> : link
+  n_e4f9308aeab2_documentation_VERIFICATION_R --> n_29f95b8d4731_documentation_VERIFICATION_0 <<doc_include>> : include
+  n_e4f9308aeab2_documentation_VERIFICATION_R --> n_29f95b8d4731_documentation_VERIFICATION_0 <<link>> : link
+  n_e4f9308aeab2_documentation_VERIFICATION_R --> n_1acf9ed3fb13_documentation_VERIFICATION_0 <<doc_include>> : include
+  n_e4f9308aeab2_documentation_VERIFICATION_R --> n_1acf9ed3fb13_documentation_VERIFICATION_0 <<link>> : link
+  n_e4f9308aeab2_documentation_VERIFICATION_R --> n_144e81c20b6b_documentation_VERIFICATION_0 <<doc_include>> : include
+  n_e4f9308aeab2_documentation_VERIFICATION_R --> n_144e81c20b6b_documentation_VERIFICATION_0 <<link>> : link
+  n_e4f9308aeab2_documentation_VERIFICATION_R --> n_440eb4b46a30_documentation_VERIFICATION_1 <<doc_include>> : include
+  n_e4f9308aeab2_documentation_VERIFICATION_R --> n_440eb4b46a30_documentation_VERIFICATION_1 <<link>> : link
+  n_e4f9308aeab2_documentation_VERIFICATION_R --> n_e60c46bf23a1_documentation_hardware_obser <<link>> : link
+  n_e4f9308aeab2_documentation_VERIFICATION_R --> n_9a5f100ea881_documentation_hazard_log_ado <<link>> : link
+  n_e4f9308aeab2_documentation_VERIFICATION_R --> n_9c2c1eed1edc_documentation_next_steps_ado <<link>> : link
+  n_e4f9308aeab2_documentation_VERIFICATION_R --> n_94b3b58c7c34_documentation_threat_model_a <<link>> : link
   n_2468433bb133_documentation_archimate_view --> n_8d2a90502199_documentation_includes_inclu <<doc_include>> : include
   n_671a1e31c3de_documentation_architecture_v ..> n_6b08ceeaf43f_documentation_images_app_rus <<image_ref>> : image-ref
   n_671a1e31c3de_documentation_architecture_v ..> n_8b40eb9ae347_documentation_images_app_top <<image_ref>> : image-ref
@@ -532,6 +600,7 @@ package "repository" {
   n_e60c46bf23a1_documentation_hardware_obser ..> n_be1569809142_documentation_images_test_ca <<image_ref>> : image-ref
   n_e60c46bf23a1_documentation_hardware_obser ..> n_cecc79549fc1_documentation_images_test_ca <<image_ref>> : image-ref
   n_e60c46bf23a1_documentation_hardware_obser ..> n_2f50d1e8bc08_documentation_images_test_la <<image_ref>> : image-ref
+  n_9a5f100ea881_documentation_hazard_log_ado --> n_8d2a90502199_documentation_includes_inclu <<doc_include>> : include
   n_adee2def3dcf_documentation_images_README_ --> n_e60c46bf23a1_documentation_hardware_obser <<link>> : link
   n_984c71a01f90_documentation_images_README_ --> n_adee2def3dcf_documentation_images_README_ <<doc_include>> : include
   n_984c71a01f90_documentation_images_README_ ..> n_054334563699_documentation_images_app_api <<image_ref>> : image-ref
@@ -581,6 +650,7 @@ package "repository" {
   n_984c71a01f90_documentation_images_README_ ..> n_74b7d1710490_documentation_images_prot_tx <<image_ref>> : image-ref
   n_984c71a01f90_documentation_images_README_ ..> n_db20c2d692fc_documentation_images_prot_tx <<image_ref>> : image-ref
   n_984c71a01f90_documentation_images_README_ ..> n_86b8f8c2442f_documentation_images_prot_tx <<image_ref>> : image-ref
+  n_984c71a01f90_documentation_images_README_ ..> n_047fd769e648_documentation_images_sec_tru <<image_ref>> : image-ref
   n_984c71a01f90_documentation_images_README_ ..> n_7df967495361_documentation_images_spare_p <<image_ref>> : image-ref
   n_984c71a01f90_documentation_images_README_ ..> n_93b17f759f43_documentation_images_spare_p <<image_ref>> : image-ref
   n_984c71a01f90_documentation_images_README_ ..> n_3beb759ef75e_documentation_images_spare_p <<image_ref>> : image-ref
@@ -699,6 +769,10 @@ package "repository" {
   n_c9659e824f6a_documentation_images_prot_tx ..> n_86b8f8c2442f_documentation_images_prot_tx <<generated_pair>> : generated
   n_c9659e824f6a_documentation_images_prot_tx ..> n_9b289f46b466_documentation_images_prot_tx <<generated_pair>> : generated
   n_9b289f46b466_documentation_images_prot_tx ..> n_86b8f8c2442f_documentation_images_prot_tx <<generated_pair>> : asset-pair
+  n_860644b2e078_documentation_images_sec_tru ..> n_047fd769e648_documentation_images_sec_tru <<generated_pair>> : generated
+  n_860644b2e078_documentation_images_sec_tru ..> n_b41eef159956_documentation_images_sec_tru <<generated_pair>> : generated
+  n_860644b2e078_documentation_images_sec_tru --> n_281a4ded3093_documentation_images_style_p <<doc_include>> : include
+  n_b41eef159956_documentation_images_sec_tru ..> n_047fd769e648_documentation_images_sec_tru <<generated_pair>> : asset-pair
   n_aa0a32d8aa27_documentation_images_spare_p ..> n_7df967495361_documentation_images_spare_p <<generated_pair>> : generated
   n_aa0a32d8aa27_documentation_images_spare_p ..> n_e1ba4463fbc7_documentation_images_spare_p <<generated_pair>> : generated
   n_aa0a32d8aa27_documentation_images_spare_p --> n_281a4ded3093_documentation_images_style_p <<doc_include>> : include
@@ -784,6 +858,10 @@ package "repository" {
   n_6649251329ca_documentation_reference_k6_p ..> n_74b7d1710490_documentation_images_prot_tx <<image_ref>> : image-ref
   n_6649251329ca_documentation_reference_k6_p ..> n_db20c2d692fc_documentation_images_prot_tx <<image_ref>> : image-ref
   n_6649251329ca_documentation_reference_k6_p ..> n_86b8f8c2442f_documentation_images_prot_tx <<image_ref>> : image-ref
+  n_38f9989961f4_documentation_risk_log_adoc --> n_8d2a90502199_documentation_includes_inclu <<doc_include>> : include
+  n_8d34ade54a0e_documentation_stakeholders_a --> n_8d2a90502199_documentation_includes_inclu <<doc_include>> : include
+  n_94b3b58c7c34_documentation_threat_model_a ..> n_047fd769e648_documentation_images_sec_tru <<image_ref>> : image-ref
+  n_94b3b58c7c34_documentation_threat_model_a --> n_8d2a90502199_documentation_includes_inclu <<doc_include>> : include
   n_c30eb46e167e_pi_health_README_adoc --> n_630d65b87a3a_documentation_GETTING_STARTE <<link>> : link
   n_c796ba1f7b8a_scripts_README_adoc --> n_630d65b87a3a_documentation_GETTING_STARTE <<link>> : link
   n_c796ba1f7b8a_scripts_README_adoc --> n_b0ee7c1d8469_documentation_doing_debuggin <<link>> : link

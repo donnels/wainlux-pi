@@ -1,7 +1,9 @@
 = FR-007: Stop and Cancellation
 
 == Status
-Software cancellation implemented; physical stop behavior is not certified.
+Partial. Software cancellation is implemented and tested; physical stop behaviour is observed once and not certified.
+
+Related hazards: H-04 (software STOP fails) and H-08 (K6 started from its own buttons) in the Hazard Log.
 
 == Requirement
 A stop request must cancel queued work and request a device stop when a device handle exists. It must not automatically retry, start another band or authorize a later stage.
@@ -28,3 +30,12 @@ Test whether the UI STOP can stop a job started directly from the machine's midd
 . If STOP does not stop the replay promptly, use the machine's physical emergency control and do not repeat the test until the cause is understood.
 
 On 2026-11-12, the operator reported one test in which a job repeated with the machine's middle button was stopped using the UI STOP control. The reported repeat stopped. Exact stop latency, independent motion/beam observation, and repetition count beyond this trial were not recorded. This is limited evidence for that scenario, not an emergency-stop guarantee; repeat under the checklist above and keep the physical emergency control within reach.
+
+== Verification
+
+ifdef::single-page[]
+<<ver-wf-04,VER-WF-04>> (pass), <<ver-wf-06,VER-WF-06>> (pass), <<ver-k6-04,VER-K6-04>> (pass), <<ver-phy-01,VER-PHY-01>> (pass), <<ver-phy-02,VER-PHY-02>> (pass).
+endif::single-page[]
+ifndef::single-page[]
+VER-WF-04 (pass), VER-WF-06 (pass), VER-K6-04 (pass), VER-PHY-01 (pass), VER-PHY-02 (pass). See link:../VERIFICATION/README.adoc[Verification].
+endif::single-page[]

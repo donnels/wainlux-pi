@@ -13,4 +13,13 @@ Persist operational outcomes in an append-only JSONL file without persisting sub
 * Submitted job and parameter objects are removed before logging; tests verify synthetic SSIDs and passwords do not appear in the log.
 * The log is not a job database: active review state is in RAM and is lost on restart.
 
-The log currently has no rotation or retention policy.
+Retention is defined by NFR-009.
+
+== Verification
+
+ifdef::single-page[]
+<<ver-wf-08,VER-WF-08>> (pass), <<ver-hat-07,VER-HAT-07>> (pass), <<ver-sec-05,VER-SEC-05>> (pass).
+endif::single-page[]
+ifndef::single-page[]
+VER-WF-08 (pass), VER-HAT-07 (pass), VER-SEC-05 (pass). See link:../VERIFICATION/README.adoc[Verification].
+endif::single-page[]

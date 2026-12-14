@@ -20,3 +20,12 @@ endif::single-page[]
 ifndef::single-page[]
 See link:../doing-debugging.adoc[Burn Timing].
 endif::single-page[]
+
+== Verification
+
+ifdef::single-page[]
+<<ver-wf-07,VER-WF-07>> (pass), <<ver-k6-05,VER-K6-05>> (pass).
+endif::single-page[]
+ifndef::single-page[]
+VER-WF-07 (pass), VER-K6-05 (pass). See link:../VERIFICATION/README.adoc[Verification].
+endif::single-page[]

@@ -1,5 +1,8 @@
 = NFR-007: SPARE Power Resilience
 
+== Status
+Partial. Telemetry and policy are implemented; actuation is disabled in the read-only release.
+
 SPARE protects generic application state and orderly host shutdown without making power peripherals mandatory for operation. Functional thresholds are owned by <<fr-018-spare-power-event-protection,FR-018>>; the selected policy boundaries are decided in <<adr-035-spare-graceful-power-policy,ADR-035>>.
 
 == Acceptance
@@ -13,3 +16,12 @@ SPARE protects generic application state and orderly host shutdown without makin
 * Local inspection paths do not substitute for application acknowledgements.
 * A host or application that does not require SPARE must continue to start without its observer or actuator integration.
 * Once enabled for a verified profile, the local shutdown policy must not depend on MQTT, cloud identity or an enterprise network.
+
+== Verification
+
+ifdef::single-page[]
+<<ver-spr-01,VER-SPR-01>> (pass), <<ver-spr-02,VER-SPR-02>> (pass), <<ver-spr-04,VER-SPR-04>> (pass), <<ver-spr-05,VER-SPR-05>> (skipped), <<ver-spr-06,VER-SPR-06>> (pass).
+endif::single-page[]
+ifndef::single-page[]
+VER-SPR-01 (pass), VER-SPR-02 (pass), VER-SPR-04 (pass), VER-SPR-05 (skipped), VER-SPR-06 (pass). See link:../VERIFICATION/README.adoc[Verification].
+endif::single-page[]

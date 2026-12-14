@@ -1,0 +1,25 @@
+[[hazard-log]]
+= Hazard Log
+ifndef::flag-book[]
+include::includes/include-standalone-header.adoc[]
+:imagesdir: images
+endif::flag-book[]
+
+Hazards to people and property from the K6 rig. The K6 is a 3 W, 445-455 nm diode laser: Class 4 under IEC 60825-1, far above the 0.5 W Class 3B limit. Signs follow ISO 7010 W004 (laser beam) and M004 (wear eye protection). Nothing in this project is a certified safety function. Software risks are in the Risk Log.
+
+Severity: *Critical* (permanent injury or fire), *Major* (minor injury, damaged equipment), *Minor* (spoiled stock).
+
+[cols="1,3,1,3,2,2",options="header"]
+|===
+|ID |Hazard and cause |Severity |Control |Verification |Residual
+|H-01 |Eye or skin exposure to direct or scattered beam. The front pane does not cover the open sides and back. |Critical |Eye protection rated for 445-455 nm for everyone in the room; Real mode needs confirmation with ISO 7010 signs; nobody looks at the work area unprotected |VER-PHY-01 |Accepted with controls. Attend every burn.
+|H-02 |Beam stays on at low power whenever the K6 is powered and idle. |Major |Switch the K6 off when not in use; the app reports the unpowered state |VER-PHY-03 |Accepted with controls
+|H-03 |Fire from wrong material, power or a stalled head. |Critical |Material profiles with power limits; test ladder before new stock; operator attends with a means to extinguish |VER-CMP-06, VER-LAD-05 |Accepted with controls
+|H-04 |Software STOP fails to stop motion or beam. |Critical |K6 power switch within reach; STOP bypasses the worker queue; no automatic retry |VER-K6-04, VER-PHY-02 |Residual. Not certified; observed once.
+|H-05 |A stale browser tab or second client starts a run. |Major |Start requires a matching plan ID; review never starts the laser; a mode switch discards an unstarted plan |VER-WF-01, VER-WF-02, VER-WF-06 |Residual until authentication (R-01)
+|H-06 |An autonomous client (LLM through MCP, script through CLI) fires the laser. |Critical |MCP has no plan or start tool; CLI submits reviews only |VER-API-05, VER-API-06 |Control in place
+|H-07 |Power loss or Pi crash mid-burn leaves the K6 in an unknown state. |Major |Operator inspects and confirms rest; no automatic resume; SPARE drain planned |VER-K6-05, VER-SPR-07 |Residual
+|H-08 |K6 started or jogged from its own buttons, unseen by the app. |Major |Operator attendance; UI STOP stopped one machine-started repeat |VER-PHY-02, VER-K6-08 |Residual. Listen-only monitor planned.
+|H-09 |Card or jig placed off-centre so the beam hits the bed, jig or fingers. |Major |Placement modes, jig geometry and bounds checks; frame before burn; hands clear before start |VER-CMP-04, VER-CMP-05, VER-PHY-06 |Residual until the new mount is tested
+|H-10 |Fumes from burning card stock or coatings. |Major |Ventilated room; avoid PVC and unknown coatings |None |Accepted
+|===

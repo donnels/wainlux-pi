@@ -1,7 +1,7 @@
 = FR-017: Physical End Estimates
 
 == Status
-Partially implemented. Bounded per-job receive traces and recording synchronization are available for power-sweep attempts. No validated physical end estimator exists.
+Partial. Receive traces, recording synchronization, HAT capture and analysis are implemented. No validated physical end estimator exists.
 
 == Requirement
 Report evidence about when laser motion or marking may have ended without claiming that a protocol response, timeout, or acoustic quiet proves physical rest. Preserve the distinction between device-reported completion and assumed completion. Use synchronized external observations to evaluate candidate end estimates before changing automatic job sequencing.
@@ -23,4 +23,13 @@ See link:{book-lab}#next-steps[Next Steps] and <<adr-027-audio-end-detection,ADR
 endif::single-page[]
 ifndef::single-page[]
 See link:../next-steps.adoc[Next Steps] and link:../ADR/ADR-027-audio-end-detection.adoc[ADR-027].
+endif::single-page[]
+
+== Verification
+
+ifdef::single-page[]
+<<ver-k6-05,VER-K6-05>> (pass), <<ver-k6-06,VER-K6-06>> (pass), <<ver-k6-08,VER-K6-08>> (skipped), <<ver-lad-03,VER-LAD-03>> (pass), <<ver-hat-03,VER-HAT-03>> (pass), <<ver-hat-04,VER-HAT-04>> (pass), <<ver-hat-05,VER-HAT-05>> (pass), <<ver-hat-06,VER-HAT-06>> (pass), <<ver-hat-07,VER-HAT-07>> (pass), <<ver-hat-08,VER-HAT-08>> (pass), <<ver-sec-02,VER-SEC-02>> (pass).
+endif::single-page[]
+ifndef::single-page[]
+VER-K6-05 (pass), VER-K6-06 (pass), VER-K6-08 (skipped), VER-LAD-03 (pass), VER-HAT-03 (pass), VER-HAT-04 (pass), VER-HAT-05 (pass), VER-HAT-06 (pass), VER-HAT-07 (pass), VER-HAT-08 (pass), VER-SEC-02 (pass). See link:../VERIFICATION/README.adoc[Verification].
 endif::single-page[]

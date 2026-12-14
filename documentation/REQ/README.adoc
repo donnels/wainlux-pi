@@ -2,6 +2,53 @@
 
 Active requirements are listed below. Numbering gaps are intentional; superseded and proposed work was removed.
 
+Status values: *Implemented* (code and automated tests), *Partial* (part of the acceptance is met; the status says which), *Planned* (not built).
+
+== Traceability
+
+Each requirement is decided by its ADRs and verified by cases in the Verification appendix.
+
+[cols="1,3,1,2,2",options="header"]
+|===
+|REQ |Title |Status |ADR |Verification
+ifdef::single-page[]
+|<<fr-001-burn-raster-image,FR-001>> |Reviewed Raster Execution |Implemented |ADR-002, ADR-019, ADR-021 |9 pass
+|<<fr-002-generate-wifi-qr,FR-002>> |WiFi QR Composition |Implemented |ADR-021 |2 pass / 1 deviation
+|<<fr-003-progress-and-timing,FR-003>> |Progress and Timing |Implemented |ADR-027 |2 pass
+|<<fr-007-emergency-stop,FR-007>> |Stop and Cancellation |Partial |ADR-002, ADR-013 |5 pass
+|<<fr-009-calibration-patterns,FR-009>> |Test Ladder |Implemented |ADR-013 |7 pass
+|<<fr-011-placement,FR-011>> |Material and Jig Placement |Implemented |ADR-025, ADR-037 |3 pass / 1 skipped
+|<<fr-013,FR-013>> |Hardware-Independent Tests |Implemented |ADR-013 |3 pass
+|<<fr-015-laser-test-ladder,FR-015>> |Operator Test Verdicts |Implemented |ADR-019 |6 pass
+|<<fr-016-qr-cards,FR-016>> |Reviewed Card Jobs |Implemented |ADR-019 |5 pass / 1 deviation
+|<<fr-017-end-detection,FR-017>> |Physical End Estimates |Partial |ADR-027, ADR-028 |10 pass / 1 skipped
+|<<fr-018-spare-power-event-protection,FR-018>> |SPARE Power-Event Protection |Partial |ADR-034, ADR-035 |1 pass / 1 skipped
+|<<nfr-005-run-history,NFR-005>> |Redacted Run History |Implemented |ADR-032 |3 pass
+|<<nfr-006-optional-peripherals,NFR-006>> |Optional Peripherals and Mandatory Core |Implemented |ADR-033 |6 pass / 1 skipped
+|<<nfr-007-spare-power-resilience,NFR-007>> |SPARE Power Resilience |Partial |ADR-035 |4 pass / 1 skipped
+|<<nfr-008-spare-mqtt-enterprise,NFR-008>> |SPARE MQTT Enterprise Integration |Planned |ADR-036 |1 pass
+|<<nfr-009-log-retention,NFR-009>> |Log Retention |Implemented |ADR-032 |1 pass
+endif::single-page[]
+ifndef::single-page[]
+|link:FR-001-burn-raster-image.adoc[FR-001] |Reviewed Raster Execution |Implemented |ADR-002, ADR-019, ADR-021 |9 pass
+|link:FR-002-generate-wifi-qr.adoc[FR-002] |WiFi QR Composition |Implemented |ADR-021 |2 pass / 1 deviation
+|link:FR-003-progress-and-timing.adoc[FR-003] |Progress and Timing |Implemented |ADR-027 |2 pass
+|link:FR-007-emergency-stop.adoc[FR-007] |Stop and Cancellation |Partial |ADR-002, ADR-013 |5 pass
+|link:FR-009-calibration-patterns.adoc[FR-009] |Test Ladder |Implemented |ADR-013 |7 pass
+|link:FR-011-placement.adoc[FR-011] |Material and Jig Placement |Implemented |ADR-025, ADR-037 |3 pass / 1 skipped
+|link:FR-013.adoc[FR-013] |Hardware-Independent Tests |Implemented |ADR-013 |3 pass
+|link:FR-015-laser-test-ladder.adoc[FR-015] |Operator Test Verdicts |Implemented |ADR-019 |6 pass
+|link:FR-016-qr-cards.adoc[FR-016] |Reviewed Card Jobs |Implemented |ADR-019 |5 pass / 1 deviation
+|link:FR-017-end-detection.adoc[FR-017] |Physical End Estimates |Partial |ADR-027, ADR-028 |10 pass / 1 skipped
+|link:FR-018-spare-power-event-protection.adoc[FR-018] |SPARE Power-Event Protection |Partial |ADR-034, ADR-035 |1 pass / 1 skipped
+|link:NFR-005-run-history.adoc[NFR-005] |Redacted Run History |Implemented |ADR-032 |3 pass
+|link:NFR-006-optional-peripherals.adoc[NFR-006] |Optional Peripherals and Mandatory Core |Implemented |ADR-033 |6 pass / 1 skipped
+|link:NFR-007-spare-power-resilience.adoc[NFR-007] |SPARE Power Resilience |Partial |ADR-035 |4 pass / 1 skipped
+|link:NFR-008-spare-mqtt-enterprise.adoc[NFR-008] |SPARE MQTT Enterprise Integration |Planned |ADR-036 |1 pass
+|link:NFR-009-log-retention.adoc[NFR-009] |Log Retention |Implemented |ADR-032 |1 pass
+endif::single-page[]
+|===
+
 == Functional
 
 ifdef::single-page[]
@@ -66,6 +113,7 @@ endif::single-page[]
 * NFR-006 keeps the core operable when optional peripherals or integrations are absent.
 * NFR-007 defines graceful application drain and host shutdown boundaries for SPARE.
 * NFR-008 defines optional MQTT fleet observability and constrained control.
+* NFR-009 deletes Pi logs and run artifacts after 90 days.
 
 ifdef::single-page[]
 [[nfr-005-run-history]]
@@ -76,10 +124,13 @@ include::NFR-006-optional-peripherals.adoc[leveloffset=+2]
 include::NFR-007-spare-power-resilience.adoc[leveloffset=+2]
 [[nfr-008-spare-mqtt-enterprise]]
 include::NFR-008-spare-mqtt-enterprise.adoc[leveloffset=+2]
+[[nfr-009-log-retention]]
+include::NFR-009-log-retention.adoc[leveloffset=+2]
 endif::single-page[]
 ifndef::single-page[]
 link:NFR-005-run-history.adoc[NFR-005: Redacted run history].
 link:NFR-006-optional-peripherals.adoc[NFR-006: Optional peripherals and mandatory core].
 link:NFR-007-spare-power-resilience.adoc[NFR-007: SPARE power resilience].
 link:NFR-008-spare-mqtt-enterprise.adoc[NFR-008: SPARE MQTT enterprise integration].
+link:NFR-009-log-retention.adoc[NFR-009: Log retention].
 endif::single-page[]

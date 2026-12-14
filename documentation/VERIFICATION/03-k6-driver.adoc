@@ -1,0 +1,76 @@
+[[ver-03]]
+= 03: K6 Driver and Serial Protocol
+
+*Domain:* Technology. The `k6` crate: framing, bands, completion, stop and receive trace. Protocol facts are in the clean-room reference.
+
+[[ver-k6-01]]
+== VER-K6-01: Golden Frames [PASS]
+
+* *REQ / ADR:* FR-001, ADR-002, ADR-006.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* Header, bounds and DATA frames match observed captures; checksums sum to zero; bits pack MSB first.
+* *Actual:* Passed (`golden_job_header`, `golden_bounds`, `golden_data`, `checksum_makes_sum_zero`, `packs_msb_first_with_padding`).
+* *Verdict:* `PASS`
+
+[[ver-k6-02]]
+== VER-K6-02: Banding Avoids All-Zero Chunks [PASS]
+
+* *REQ / ADR:* FR-001, FR-009.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* Long blank runs split into separate jobs so no all-zero DATA chunk is sent; a blank raster has no bands.
+* *Actual:* Passed (`long_blank_run_splits_into_bands_without_zero_chunks`, `blank_raster_has_no_bands`, `contract_burns_each_band_as_its_own_job`, `calibration_zero_line_prevents_empty_data_chunks`).
+* *Verdict:* `PASS`
+
+[[ver-k6-03]]
+== VER-K6-03: Reach Contract [PASS]
+
+* *REQ / ADR:* FR-001, FR-011.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* Jobs outside reach or off the bed are refused before any byte is sent.
+* *Actual:* Passed (`refuses_jobs_off_the_bed`, `contract_refuses_outside_reach_before_sending`, `calibration_can_probe_past_reach_but_not_past_firmware_bounds`, `outside_reach_never_reaches_the_machine`).
+* *Verdict:* `PASS`
+
+[[ver-k6-04]]
+== VER-K6-04: Stop and Cancellation [PASS]
+
+* *REQ / ADR:* FR-007.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* Stop before connect, during upload or during progress prevents every further command, band and home.
+* *Actual:* Passed (`stop_before_connect_prevents_further_commands`, `cancellation_during_upload_prevents_init`, `stop_during_progress_prevents_remaining_bands_and_home`, `idle_stop_does_not_cancel_the_next_explicit_attempt`).
+* *Verdict:* `PASS`
+
+[[ver-k6-05]]
+== VER-K6-05: Completion Rules [PASS]
+
+* *REQ / ADR:* FR-003, FR-017, ADR-027.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* A band completes on 100%, 5 s after the `FF FF FF FF` end marker, or after 90 s of silence at any percentage. A frame after the marker is still decoded.
+* *Actual:* Passed (`burn_sends_sequence_and_finishes_on_100`, `end_marker_completes_after_five_quiet_seconds`, `assumed_completion_requires_90_seconds_at_every_percentage`, `frame_after_end_marker_is_still_decoded`).
+* *Verdict:* `PASS`
+
+[[ver-k6-06]]
+== VER-K6-06: Receive Trace [PASS]
+
+* *REQ / ADR:* FR-017.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* The trace records received bytes and decoded frames, is bounded, records no outgoing raster bytes and does not change the result.
+* *Actual:* Passed (`receive_trace_records_rx_bytes_and_decoded_completion_without_changing_result`, `receive_trace_is_bounded_without_a_stream_sink`, `full_trace_keeps_latest_progress_and_job_boundaries`).
+* *Verdict:* `PASS`
+
+[[ver-k6-07]]
+== VER-K6-07: Health Probe Sends VERSION Only [PASS]
+
+* *REQ / ADR:* NFR-006, FR-013.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* The idle probe sends only the VERSION query; a missing bridge leaves the service and Simulator running.
+* *Actual:* Passed (`version_probe_only_sends_version_query`, `version_reads_three_bytes`, `simulator_health_does_not_require_laser_usb`).
+* *Verdict:* `PASS`
+
+[[ver-k6-08]]
+== VER-K6-08: Listen-Only Serial Monitor [SKIPPED]
+
+* *REQ / ADR:* FR-017.
+* *Dependencies:* Monitor mode not built.
+* *Expected:* With every TX path suspended, the app shows received bytes for a machine-started repeat and for manual jog.
+* *Actual:* Not run. Design in Next Steps (Lab Notebook).
+* *Verdict:* `SKIPPED`

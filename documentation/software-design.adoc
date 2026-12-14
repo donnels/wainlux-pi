@@ -76,4 +76,4 @@ Workspace tabs support arrow keys and Home/End. A new active phase is scrolled i
 
 Authentication, authorization, transport protection and session ownership are not implemented. The optional `attempt_id` is a stale-request check, not a credential; legacy clients may omit it. The next security change introduces a verified actor and one command-permission policy.
 
-Still to do: resolve template kind/binding strings into validated types at startup; replace display-model keys in machine-specific configuration; log rotation for `runs.jsonl`; simplify browser presentation/workflow flags to use the server phase.
+Still to do: resolve template kind/binding strings into validated types at startup; replace display-model keys in machine-specific configuration; simplify browser presentation/workflow flags to use the server phase.

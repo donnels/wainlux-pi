@@ -1,0 +1,67 @@
+[[ver-08]]
+= 08: SPARE Power Protection
+
+*Domain:* Technology. Host health service `pi-health` and installer profiles.
+
+[[ver-spr-01]]
+== VER-SPR-01: Policy Thresholds [PASS]
+
+* *REQ / ADR:* FR-018, NFR-007, ADR-035.
+* *Dependencies:* `./scripts/SPARE_build.sh`.
+* *Expected:* Thresholds are ordered; the policy triggers on low battery, grace expiry and blind mains loss.
+* *Actual:* Passed (`shutdown_thresholds_are_ordered`, `policy_triggers_on_low_battery_grace_and_blind_mains_loss`). 2026-12-14.
+* *Verdict:* `PASS`
+
+[[ver-spr-02]]
+== VER-SPR-02: Actuation Needs an Explicit Command [PASS]
+
+* *REQ / ADR:* NFR-007, ADR-035.
+* *Dependencies:* `./scripts/SPARE_build.sh`.
+* *Expected:* Enabled shutdown without a command is refused unless dry-run.
+* *Actual:* Passed (`actuation_requires_command_unless_dry_run`).
+* *Verdict:* `PASS`
+
+[[ver-spr-03]]
+== VER-SPR-03: MQTT Refused [PASS]
+
+* *REQ / ADR:* NFR-008, ADR-036.
+* *Dependencies:* `./scripts/SPARE_build.sh`.
+* *Expected:* `mqtt.enabled=true` is refused in this build.
+* *Actual:* Passed (`mqtt_is_refused_until_a_transport_exists`). 2026-12-14.
+* *Verdict:* `PASS`
+
+[[ver-spr-04]]
+== VER-SPR-04: Detector and GPIO ABI [PASS]
+
+* *REQ / ADR:* NFR-007, ADR-034.
+* *Dependencies:* `./scripts/SPARE_build.sh`.
+* *Expected:* Gauge models are distinct; GPIO ioctl structs match the Linux ABI.
+* *Actual:* Passed (`detector_models_are_distinct`, `gpio_ioctl_struct_sizes_match_linux_abi`).
+* *Verdict:* `PASS`
+
+[[ver-spr-05]]
+== VER-SPR-05: Installer Profiles [SKIPPED]
+
+* *REQ / ADR:* NFR-007.
+* *Dependencies:* `./scripts/SPARE_profiles_test.sh USER@PI-HOST` needs an SSH target.
+* *Expected:* Each profile dry-run reports its name and wake drop-in; an invalid profile is refused.
+* *Actual:* Not run in this pass.
+* *Verdict:* `SKIPPED`
+
+[[ver-spr-06]]
+== VER-SPR-06: Gauge on the Pi [PASS]
+
+* *REQ / ADR:* NFR-007.
+* *Dependencies:* Pi with UPS Lite.
+* *Expected:* The gauge is detected and reports plausible voltage and charge; external power stays `null`.
+* *Actual:* MAX17040 layout at `0x36` read about 4.17 V and 97.7%. See Hardware Observations (Lab Notebook), UPS Lite v1.3.
+* *Verdict:* `PASS`
+
+[[ver-spr-07]]
+== VER-SPR-07: Drain and Shutdown on Real Power Loss [SKIPPED]
+
+* *REQ / ADR:* FR-018.
+* *Dependencies:* Application drain protocol and verified actuator; both incomplete.
+* *Expected:* Warning, drain and shutdown at the profile thresholds.
+* *Actual:* Actuation is disabled in the read-only release.
+* *Verdict:* `SKIPPED`

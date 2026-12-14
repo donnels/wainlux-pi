@@ -1,0 +1,81 @@
+= Verification
+
+Each case tests one hypothesis from a requirement or ADR and records the evidence. An unexpected system outcome is a deviation, not a test failure.
+
+ifdef::single-page[]
+Physical evidence is in link:{book-lab}#hardware-observations[Hardware Observations]; planned tests are in link:{book-lab}#next-steps[Next Steps].
+endif::single-page[]
+ifndef::single-page[]
+Physical evidence is in link:../hardware-observations.adoc[Hardware Observations]; planned tests are in link:../next-steps.adoc[Next Steps]. Threats: link:../threat-model.adoc[Threat Model]. Hazards: link:../hazard-log.adoc[Hazard Log].
+endif::single-page[]
+
+== Verdicts
+
+[cols="1,4",options="header"]
+|===
+|Verdict |Meaning
+|`PASS` |Observed behaviour matches the expected result.
+|`DEVIATION` |Observed behaviour differs. Drives a fix, an ADR update or a risk entry.
+|`SKIPPED` |Not executed. The case states the blocking dependency.
+|`FAILED` |The harness or environment broke before the hypothesis was evaluated. Fix the test, not the system.
+|===
+
+Automated cases cite test function names. Run them all with `./scripts/LASER_build.sh`, `./scripts/SPARE_build.sh`, `./scripts/CONTAINER_update.sh mcp audio-analysis`, `npm test` in `docker/docker-wainlux-rs/docker/app/tests` and `./scripts/DOCS_test.sh`. CI runs the same commands.
+
+== Summary
+
+Last full run: 2026-12-14.
+
+[cols="3,2,1,1,1,1,1",options="header"]
+|===
+|Suite |Domain |Total |Pass |Deviation |Skipped |Failed
+ifdef::single-page[]
+|<<ver-01,01 Workflow, Review and Run History>> |Application |8 |8 |0 |0 |0
+|<<ver-02,02 Composition, Templates and Placement>> |Application |6 |6 |0 |0 |0
+|<<ver-03,03 K6 Driver and Serial Protocol>> |Technology |8 |7 |0 |1 |0
+|<<ver-04,04 Test Ladder and Calibration Patterns>> |Application |5 |5 |0 |0 |0
+|<<ver-05,05 HAT, Audio and Run Recording>> |Technology |9 |8 |0 |1 |0
+|<<ver-06,06 API, Web UI, Clients and MCP>> |Integration |7 |7 |0 |0 |0
+|<<ver-07,07 Security and Data Lifecycle>> |Security |7 |6 |1 |0 |0
+|<<ver-08,08 SPARE Power Protection>> |Technology |7 |5 |0 |2 |0
+|<<ver-09,09 Build, Supply Chain, Documentation and CI>> |Technology |8 |5 |2 |1 |0
+|<<ver-10,10 Physical and Attended Checks>> |Physical |8 |4 |1 |3 |0
+endif::single-page[]
+ifndef::single-page[]
+|link:01-workflow-review.adoc[01 Workflow, Review and Run History] |Application |8 |8 |0 |0 |0
+|link:02-composition-placement.adoc[02 Composition, Templates and Placement] |Application |6 |6 |0 |0 |0
+|link:03-k6-driver.adoc[03 K6 Driver and Serial Protocol] |Technology |8 |7 |0 |1 |0
+|link:04-test-ladder.adoc[04 Test Ladder and Calibration Patterns] |Application |5 |5 |0 |0 |0
+|link:05-hat-audio-recording.adoc[05 HAT, Audio and Run Recording] |Technology |9 |8 |0 |1 |0
+|link:06-api-ui-clients.adoc[06 API, Web UI, Clients and MCP] |Integration |7 |7 |0 |0 |0
+|link:07-security-data.adoc[07 Security and Data Lifecycle] |Security |7 |6 |1 |0 |0
+|link:08-spare-power.adoc[08 SPARE Power Protection] |Technology |7 |5 |0 |2 |0
+|link:09-build-supply-chain.adoc[09 Build, Supply Chain, Documentation and CI] |Technology |8 |5 |2 |1 |0
+|link:10-physical-attended.adoc[10 Physical and Attended Checks] |Physical |8 |4 |1 |3 |0
+endif::single-page[]
+|*Total* | |*73* |*61* |*4* |*8* |*0*
+|===
+
+Open deviations: VER-SEC-03 (no authentication on the deployed service), VER-BLD-04 (laser-app runs as root), VER-BLD-06 (CI red on `main` until pushed), VER-PHY-05 (card text too small).
+
+ifdef::single-page[]
+include::01-workflow-review.adoc[leveloffset=+1]
+
+include::02-composition-placement.adoc[leveloffset=+1]
+
+include::03-k6-driver.adoc[leveloffset=+1]
+
+include::04-test-ladder.adoc[leveloffset=+1]
+
+include::05-hat-audio-recording.adoc[leveloffset=+1]
+
+include::06-api-ui-clients.adoc[leveloffset=+1]
+
+include::07-security-data.adoc[leveloffset=+1]
+
+include::08-spare-power.adoc[leveloffset=+1]
+
+include::09-build-supply-chain.adoc[leveloffset=+1]
+
+include::10-physical-attended.adoc[leveloffset=+1]
+endif::single-page[]

@@ -1,0 +1,24 @@
+= NFR-009: Log Retention
+
+== Status
+Implemented; verified by automated tests.
+
+== Requirement
+Delete operational logs and run artifacts on the Pi after 90 days.
+
+== Acceptance
+
+* Entries in `DATA_DIR/runs.jsonl` and `DATA_DIR/auth/audit.jsonl` older than `LOG_RETENTION_DAYS` (default 90) are removed. Entries without a timestamp are kept.
+* Job folders under `DATA_DIR/jobs/` and retained recordings under `DATA_DIR/hat-recordings/` older than the window are removed, delivered or not.
+* The check runs at service startup and then once an hour, deferred while a run or HAT recording is active.
+* A removal writes one `retention` event with counts.
+* Rewrites are atomic and serialised with log appends.
+
+== Verification
+
+ifdef::single-page[]
+<<ver-sec-04,VER-SEC-04>> (pass).
+endif::single-page[]
+ifndef::single-page[]
+VER-SEC-04 (pass). See link:../VERIFICATION/README.adoc[Verification].
+endif::single-page[]

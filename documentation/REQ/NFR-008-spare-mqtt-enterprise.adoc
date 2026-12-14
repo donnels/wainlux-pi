@@ -1,5 +1,8 @@
 = NFR-008: SPARE MQTT Enterprise Integration
 
+== Status
+Planned. The current build refuses `mqtt.enabled=true`.
+
 The planned MQTT plane improves enterprise observability without becoming a dependency for local protection. Security, event and rollout authority is <<adr-036-spare-mqtt-enterprise-plane,ADR-036>>.
 
 == Acceptance
@@ -11,3 +14,12 @@ The planned MQTT plane improves enterprise observability without becoming a depe
 * The current build reports MQTT as planned and unsupported and refuses `mqtt.enabled=true`.
 * The first production stage is read-only reporting; command/control requires a separate security and operations review.
 * Broker last-will is classified as `unexpected_disconnect`, not proof of a clean host shutdown.
+
+== Verification
+
+ifdef::single-page[]
+<<ver-spr-03,VER-SPR-03>> (pass).
+endif::single-page[]
+ifndef::single-page[]
+VER-SPR-03 (pass). See link:../VERIFICATION/README.adoc[Verification].
+endif::single-page[]

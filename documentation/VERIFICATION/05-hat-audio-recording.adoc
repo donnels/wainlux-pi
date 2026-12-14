@@ -1,0 +1,85 @@
+[[ver-05]]
+= 05: HAT, Audio and Run Recording
+
+*Domain:* Technology and Application. `hat-display` crate, `hat.rs`, `hat_recording.rs`, `audio-analysis` container.
+
+[[ver-hat-01]]
+== VER-HAT-01: Display Scenes and Status LED [PASS]
+
+* *REQ / ADR:* NFR-006, ADR-033.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* Running always shows the warning; idle and review screens show the access QR; diagnostics override the offline screen; the LED colour is unambiguous.
+* *Actual:* Passed (11 `hat-display` tests, `running_always_selects_the_warning_scene`, `hat_diagnostic_overrides_missing_laser_display`, `state_selects_unambiguous_status_led_color`).
+* *Verdict:* `PASS`
+
+[[ver-hat-02]]
+== VER-HAT-02: Display on the Pi [PASS]
+
+* *REQ / ADR:* NFR-006.
+* *Dependencies:* Pi Zero W with LAFVIN HAT.
+* *Expected:* Frames, access QR and warning render; LED shows red, green and blue.
+* *Actual:* Observed 2026-12-01. See Hardware Observations (Lab Notebook), LAFVIN HAT Display and Audio.
+* *Verdict:* `PASS`
+
+[[ver-hat-03]]
+== VER-HAT-03: Microphone Capture [PASS]
+
+* *REQ / ADR:* FR-017.
+* *Dependencies:* `./scripts/LASER_build.sh`; Pi with HAT for the physical check.
+* *Expected:* Both channels must carry signal; DC-only capture is rejected; the WAV header and downmix are correct.
+* *Actual:* Passed (`requires_every_microphone_channel_to_carry_acoustic_signal`, `browser_wav_rejects_dc_only_capture`, `downmix_averages_left_and_right_without_overflow`). Physical: both microphones respond after the INPUT1 route, 2026-12-05.
+* *Verdict:* `PASS`
+
+[[ver-hat-04]]
+== VER-HAT-04: Recording Slot and Capacity [PASS]
+
+* *REQ / ADR:* FR-017, ADR-028.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* One hour fits the analyzer upload limit; free space is checked; a recording is refused before any recorder starts when preconditions fail.
+* *Actual:* Passed (`one_hour_fits_the_analyzer_upload_limit`, `reads_available_space_via_statvfs`, `active_states_keep_the_slot_busy`, `hat_recording_is_rejected_before_any_recorder_starts`).
+* *Verdict:* `PASS`
+
+[[ver-hat-05]]
+== VER-HAT-05: Analyzer Alignment [PASS]
+
+* *REQ / ADR:* FR-017, ADR-028.
+* *Dependencies:* `./scripts/CONTAINER_update.sh audio-analysis` (tests run in the build stage).
+* *Expected:* HAT recordings align on the Pi clock; phone recordings align on the DTMF ID; every received byte is placed; an incomplete cue invents no ID.
+* *Actual:* Passed (11 analyzer tests, including `test_hat_recording_aligns_on_pi_clock_and_checks_cue`, `test_aligns_each_received_byte_and_decoded_frame`, `test_incomplete_sync_does_not_invent_decoded_id_or_digits`). 2026-12-14.
+* *Verdict:* `PASS`
+
+[[ver-hat-06]]
+== VER-HAT-06: Analyzer Upload Contract [PASS]
+
+* *REQ / ADR:* FR-017, ADR-028.
+* *Dependencies:* `./scripts/LASER_build.sh`, `./scripts/CONTAINER_update.sh audio-analysis`.
+* *Expected:* Only the matching completed Real run is accepted; only filtered events are forwarded; the bearer token is required; analysis does not hold the run open.
+* *Actual:* Passed (`audio_upload_forwards_only_matching_run_events_and_serves_report_same_origin`, `analysis_is_automatic_and_does_not_hold_run_completion_open`, `test_rejects_simulator_run`, `test_api_requires_configured_bearer_token`).
+* *Verdict:* `PASS`
+
+[[ver-hat-07]]
+== VER-HAT-07: Recording Deletion [PASS]
+
+* *REQ / ADR:* FR-017, NFR-005.
+* *Dependencies:* `./scripts/LASER_build.sh`, `./scripts/CONTAINER_update.sh audio-analysis`.
+* *Expected:* Deleting audio removes the recording and keeps the report; deleting the serial log removes the trace even without a report.
+* *Actual:* Passed (`redact_deletes_the_pi_trace_and_forwards_the_choice`, `delete_removes_the_pi_trace_even_without_an_analyzer_report`, `test_redact_audio_deletes_recording_and_keeps_report`, `test_redact_serial_rebuilds_report_without_trace`).
+* *Verdict:* `PASS`
+
+[[ver-hat-08]]
+== VER-HAT-08: HAT Recording of a Real Run [PASS]
+
+* *REQ / ADR:* FR-017, ADR-027.
+* *Dependencies:* Pi with HAT, K6, analyzer on the workstation, minimum-power audio profile.
+* *Expected:* The run is recorded, analyzed and the report is shown on the inspection panel; the end marker is visible in the trace.
+* *Actual:* Capture, upload and report worked. The `FF FF FF FF` marker led to the provisional 5 s completion rule (VER-K6-05).
+* *Verdict:* `PASS`
+
+[[ver-hat-09]]
+== VER-HAT-09: Speaker as Voice Prompt [SKIPPED]
+
+* *REQ / ADR:* NFR-006.
+* *Dependencies:* Voice prompts not implemented.
+* *Expected:* Spoken prompts are intelligible at the supported volume.
+* *Actual:* Only the alert warble is verified.
+* *Verdict:* `SKIPPED`

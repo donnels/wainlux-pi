@@ -20,3 +20,12 @@ ifndef::single-page[]
 Run results and selected measurements are summarized in link:{book-lab}#hardware-observations[Hardware Observations].
 The 0–12 acceptance ladder and recorded evidence are summarized there as well.
 endif::single-page[]
+
+== Verification
+
+ifdef::single-page[]
+<<ver-cmp-06,VER-CMP-06>> (pass), <<ver-k6-02,VER-K6-02>> (pass), <<ver-lad-01,VER-LAD-01>> (pass), <<ver-lad-02,VER-LAD-02>> (pass), <<ver-lad-03,VER-LAD-03>> (pass), <<ver-lad-04,VER-LAD-04>> (pass), <<ver-lad-05,VER-LAD-05>> (pass).
+endif::single-page[]
+ifndef::single-page[]
+VER-CMP-06 (pass), VER-K6-02 (pass), VER-LAD-01 (pass), VER-LAD-02 (pass), VER-LAD-03 (pass), VER-LAD-04 (pass), VER-LAD-05 (pass). See link:../VERIFICATION/README.adoc[Verification].
+endif::single-page[]

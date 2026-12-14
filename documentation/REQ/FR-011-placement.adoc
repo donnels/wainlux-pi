@@ -23,3 +23,12 @@ endif::single-page[]
 ifndef::single-page[]
 Placement modes are detailed in link:../laser-placement.adoc[Laser Placement Modes and Fixture Design], link:../ADR/ADR-025-placement.adoc[ADR-025], link:../ADR/ADR-037-jig-placement-and-calibration.adoc[ADR-037] and the service materials and jig files.
 endif::single-page[]
+
+== Verification
+
+ifdef::single-page[]
+<<ver-cmp-04,VER-CMP-04>> (pass), <<ver-cmp-05,VER-CMP-05>> (pass), <<ver-k6-03,VER-K6-03>> (pass), <<ver-phy-06,VER-PHY-06>> (skipped).
+endif::single-page[]
+ifndef::single-page[]
+VER-CMP-04 (pass), VER-CMP-05 (pass), VER-K6-03 (pass), VER-PHY-06 (skipped). See link:../VERIFICATION/README.adoc[Verification].
+endif::single-page[]

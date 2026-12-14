@@ -24,3 +24,12 @@ link:{book-lab}#hardware-observations[Hardware Observations].
 endif::single-page[]
 
 For background on QR structure, see link:https://noel-friedrich.github.io/read-qr-by-hand/?e=L&m=4&v=1[QR decoding by hand]. This is reference material, not a planned project task.
+
+== Verification
+
+ifdef::single-page[]
+<<ver-cmp-01,VER-CMP-01>> (pass), <<ver-cmp-02,VER-CMP-02>> (pass), <<ver-phy-05,VER-PHY-05>> (deviation).
+endif::single-page[]
+ifndef::single-page[]
+VER-CMP-01 (pass), VER-CMP-02 (pass), VER-PHY-05 (deviation). See link:../VERIFICATION/README.adoc[Verification].
+endif::single-page[]

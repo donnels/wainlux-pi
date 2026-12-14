@@ -1,0 +1,76 @@
+[[ver-10]]
+= 10: Physical and Attended Checks
+
+*Domain:* Physical. The K6, the Pi rig and the operator. Hazards are in the Hazard Log.
+
+[[ver-phy-01]]
+== VER-PHY-01: Real-Mode Confirmation [PASS]
+
+* *REQ / ADR:* FR-007, ADR-013.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* Real mode shows the laser symbol and ISO 7010 M004 and needs explicit confirmation.
+* *Actual:* Passed (`real_mode_safety_symbols_are_served`).
+* *Verdict:* `PASS`
+
+[[ver-phy-02]]
+== VER-PHY-02: UI STOP Stops a Machine-Started Repeat [PASS]
+
+* *REQ / ADR:* FR-007.
+* *Dependencies:* K6, attended, sacrificial stock, physical emergency control in reach.
+* *Expected:* The UI STOP stops a job repeated from the K6 middle button.
+* *Actual:* One trial on 2026-11-12 stopped. Latency and repetition were not recorded.
+* *Verdict:* `PASS`
+
+[[ver-phy-03]]
+== VER-PHY-03: K6 Switched Off [PASS]
+
+* *REQ / ADR:* NFR-006.
+* *Dependencies:* Pi, K6.
+* *Expected:* With the K6 off and USB connected the service reports `laser-unresponsive` and Real mode is unavailable.
+* *Actual:* Confirmed 2026-12-08; states alternate with operator power cycles, never during a job.
+* *Verdict:* `PASS`
+
+[[ver-phy-04]]
+== VER-PHY-04: Boot Without USB [PASS]
+
+* *REQ / ADR:* NFR-006.
+* *Dependencies:* Pi.
+* *Expected:* The service starts with the bridge absent and reports `usb-missing`.
+* *Actual:* Confirmed 2026-12-03 after the Compose `/dev` change.
+* *Verdict:* `PASS`
+
+[[ver-phy-05]]
+== VER-PHY-05: First Card [DEVIATION]
+
+* *REQ / ADR:* FR-002, FR-016.
+* *Dependencies:* K6, NFC card, phone.
+* *Expected:* Guide, QR and text are correct; the QR scans; the NFC chip still works.
+* *Actual:* Guide good, QR readable, NFC working. Text too small. Larger bold defaults are not yet tested on a card.
+* *Verdict:* `DEVIATION`
+
+[[ver-phy-06]]
+== VER-PHY-06: Centre-Placed Card on the New Mount [SKIPPED]
+
+* *REQ / ADR:* FR-011, ADR-037.
+* *Dependencies:* New laser mount.
+* *Expected:* A centred card burns inside its etch area.
+* *Actual:* Not run. Planned in Next Steps (Lab Notebook).
+* *Verdict:* `SKIPPED`
+
+[[ver-phy-07]]
+== VER-PHY-07: Deploy Rollback on the Pi [SKIPPED]
+
+* *REQ / ADR:* ADR-022.
+* *Dependencies:* Two deployments on the Pi.
+* *Expected:* `LASER_deploy.sh --rollback` restores `laser-app:previous` and the service returns idle.
+* *Actual:* Not run yet.
+* *Verdict:* `SKIPPED`
+
+[[ver-phy-08]]
+== VER-PHY-08: Non-Root laser-app on the Pi [SKIPPED]
+
+* *REQ / ADR:* ADR-029.
+* *Dependencies:* Pi with `dialout`, `audio`, `spi` and `gpio` groups.
+* *Expected:* The service, USB serial and HAT work with a non-root user.
+* *Actual:* Not run (VER-BLD-04).
+* *Verdict:* `SKIPPED`

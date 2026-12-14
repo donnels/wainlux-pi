@@ -1,0 +1,67 @@
+[[ver-06]]
+= 06: API, Web UI, Clients and MCP
+
+*Domain:* Application and Integration. HTTP API and OpenAPI contract, browser UI, CLI, MCP server.
+
+[[ver-api-01]]
+== VER-API-01: OpenAPI and Swagger Served Locally [PASS]
+
+* *REQ / ADR:* ADR-019.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* The Rust API serves its OpenAPI document; Swagger UI is bundled and has Try-it-out disabled for mutating calls.
+* *Actual:* Passed (`openapi_document_is_served_by_the_rust_api`, `swagger_ui_is_bundled_and_does_not_enable_mutating_try_it_out`, `standalone_web_app_manifest_is_served`).
+* *Verdict:* `PASS`
+
+[[ver-api-02]]
+== VER-API-02: Removed Routes and Request Shapes Stay Removed [PASS]
+
+* *REQ / ADR:* ADR-019.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* Old import routes and client shapes are refused with a reason.
+* *Actual:* Passed (`removed_card_import_route_is_not_registered`, `removed_client_request_shapes_are_rejected`, `bad_requests_are_refused_with_a_reason`).
+* *Verdict:* `PASS`
+
+[[ver-api-03]]
+== VER-API-03: Health Reports Version and Revision [PASS]
+
+* *REQ / ADR:* ADR-022.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* `GET /api/health` reports the package version and the image source revision.
+* *Actual:* Passed (`health_reports_missing_usb_without_stopping_the_service`). 2026-12-14.
+* *Verdict:* `PASS`
+
+[[ver-api-04]]
+== VER-API-04: Browser UI [PASS]
+
+* *REQ / ADR:* FR-015, FR-016.
+* *Dependencies:* `npm ci && npm test` in `docker/docker-wainlux-rs/docker/app/tests` (jsdom, locked).
+* *Expected:* Logo, theme preference, private fields, preview layers, jig mode, recording choice and refresh recovery behave as specified.
+* *Actual:* `UI checks passed`. 2026-12-14.
+* *Verdict:* `PASS`
+
+[[ver-api-05]]
+== VER-API-05: CLI Submits Reviews Only [PASS]
+
+* *REQ / ADR:* FR-001, ADR-019.
+* *Dependencies:* `cargo test --locked --manifest-path cli/Cargo.toml` (part of `./scripts/LASER_build.sh`).
+* *Expected:* The CLI creates reviews without planning, does not follow redirects and does not echo response errors.
+* *Actual:* Passed (`shipped_examples_and_text_files_create_reviews_without_planning`, `submits_only_review_and_does_not_echo_response_errors_or_follow_redirects`).
+* *Verdict:* `PASS`
+
+[[ver-api-06]]
+== VER-API-06: MCP Tools Are Bounded [PASS]
+
+* *REQ / ADR:* ADR-026, ADR-031.
+* *Dependencies:* `./scripts/CONTAINER_update.sh mcp` (tests run in the build stage).
+* *Expected:* Tools validate IDs and counts, strip pixels, enforce size limits, never start a burn and attach the bearer token when configured.
+* *Actual:* Passed (8 tests, including `test_preview_job_strips_pixels_and_enforces_size_limit`, `test_hat_diagnostics_are_bounded_and_delegate_safely`). Live `initialize` over HTTP succeeded after the mcp 2.3 migration. 2026-12-14.
+* *Verdict:* `PASS`
+
+[[ver-api-07]]
+== VER-API-07: Optional Integrations Absent [PASS]
+
+* *REQ / ADR:* NFR-006, ADR-033.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* Without analyzer, HAT or UPS the core still runs and each feature reports itself as unavailable.
+* *Actual:* Passed (`analysis_without_configured_container_is_optional`, `audio_analyzer_availability_is_optional_and_authenticated`, `power_status_is_explicit_until_ups_is_detected`, `hat_maintenance_and_led_tests_are_disabled_explicitly_without_display_hardware`).
+* *Verdict:* `PASS`

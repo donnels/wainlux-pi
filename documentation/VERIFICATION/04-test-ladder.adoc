@@ -1,0 +1,49 @@
+[[ver-04]]
+= 04: Test Ladder and Calibration Patterns
+
+*Domain:* Application. `ladder.rs` and `compose/src/pattern.rs`.
+
+[[ver-lad-01]]
+== VER-LAD-01: Every Step Has a Goal [PASS]
+
+* *REQ / ADR:* FR-009, FR-015, FR-013.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* Each step declares its goal; unknown settings are refused.
+* *Actual:* Passed (`every_step_has_a_goal`, `goal_refuses_unknown_setting`, `limit_goal_declares_homing_range_and_line_length`, `ladder_runs_on_the_simulator`).
+* *Verdict:* `PASS`
+
+[[ver-lad-02]]
+== VER-LAD-02: Pattern Geometry [PASS]
+
+* *REQ / ADR:* FR-009.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* Squares, stairs, gaps, corner frames, rulers and comparisons have exact edges and ink where intended.
+* *Actual:* Passed (11 `pattern.rs` tests, including `seven_squares_have_exact_edges_and_no_locator`, `corner_frame_has_four_squares_and_exact_centre_gaps`, `caliper_rulers_and_outline_box_have_ink_in_every_row`).
+* *Verdict:* `PASS`
+
+[[ver-lad-03]]
+== VER-LAD-03: Power Sweep and Audio Profiles [PASS]
+
+* *REQ / ADR:* FR-009, FR-017.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* Sweep levels come from the catalog and include both ends; the two audio profiles use the same pattern at fixed power and are separate Real-mode steps.
+* *Actual:* Passed (`power_sweep_levels_come_from_catalog_and_include_both_endpoints`, `audio_profiles_run_identical_box_and_nine_lines_at_fixed_power`, `audio_power_profiles_are_separate_real_mode_steps_with_identical_patterns`).
+* *Verdict:* `PASS`
+
+[[ver-lad-04]]
+== VER-LAD-04: Preview Matches Job Pixels [PASS]
+
+* *REQ / ADR:* FR-001, FR-009.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* The preview equals the job raster; oversized geometry is refused before allocation.
+* *Actual:* Passed (`sweep_preview_matches_job_pixels_at_offsets_and_variable_lengths`, `test_preview_returns_expected_pattern_or_no_pattern_note`, `oversized_test_geometry_is_refused_before_allocation`).
+* *Verdict:* `PASS`
+
+[[ver-lad-05]]
+== VER-LAD-05: Ladder on the K6 [PASS]
+
+* *REQ / ADR:* FR-009, FR-015.
+* *Dependencies:* K6, attended operation, sacrificial stock.
+* *Expected:* Each executed rung produces the expected marks or a recorded deviation.
+* *Actual:* Results per rung in Hardware Observations (Lab Notebook), Executed Rust Ladder Tests. Rung 8 needed the band-split workaround, now covered by VER-K6-02.
+* *Verdict:* `PASS`

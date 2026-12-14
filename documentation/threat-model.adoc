@@ -1,0 +1,61 @@
+[[threat-model]]
+= Threat Model
+ifndef::flag-book[]
+include::includes/include-standalone-header.adoc[]
+:imagesdir: images
+endif::flag-book[]
+
+STRIDE per trust boundary for the deployed Pi rig and the workstation services. Assumption: one owner on a protected home LAN, no port forwarding, physical access limited to the household. Laser hazards are in the Hazard Log; scored risks are in the Risk Log.
+
+.Trust boundaries
+image::sec-trust.png[Trust boundaries,align=center,width=700]
+
+== Boundaries and Assets
+
+[cols="1,3,3",options="header"]
+|===
+|Boundary |Interfaces |Assets
+|B1 LAN HTTP |Pi `:8081` UI and API, cleartext HTTP, no authentication in the deployed build |Laser start authority, card payloads (Wi-Fi passwords, contacts), run logs, recordings
+|B2 Workstation |MCP `:8082`, analyzer `:8090` with bearer token, CLI, browser, LLM client |Analyzer token, recordings, LLM tool authority
+|B3 Pi host |SSH, Docker, SPARE `:8093` on the Docker bridge, UART serial console on `/dev/ttyS0`, SD card |Root on the Pi, `.env` secrets, `DATA_DIR`
+|B4 Device edge |USB serial to the K6, HAT SPI/I2S/GPIO |Beam and motion; the K6 accepts any well-formed frame
+|B5 Room |HAT microphones, K6 buttons, display |Speech and calls in the room, physical start and jog
+|B6 Supply chain |Pinned base images, `Cargo.lock`, npm and pip locks, Dependabot, GitHub Actions, GHCR |Integrity of every built image
+|===
+
+== Personas
+
+* *P1 LAN device.* Any device on the home LAN, including a compromised phone or IoT device. Can reach `:8081`.
+* *P2 LLM client.* An LLM acting through MCP, including one steered by injected text in job content or logs.
+* *P3 Physical possessor.* Anyone at the rig: SD card, UART pins, K6 buttons.
+* *P4 Upstream supplier.* A compromised base image, crate, npm or pip package.
+
+== STRIDE
+
+[cols="3,1,3,1,1",options="header"]
+|===
+|Threat |STRIDE |Control |Disposition |Ref
+|P1 starts, stops or changes a job through the API |S / T / E |Review before plan, explicit start with a matching plan ID, Real mode needs confirmation; no identity |Accepted (protected LAN) |R-01, VER-SEC-03
+|P1 reads card payloads or recordings |I |Payloads redacted from logs; recordings deletable; no access control |Accepted (protected LAN) |R-01, R-07
+|P1 captures traffic, including future session cookies |I |None; cleartext HTTP |Planned: HTTPS |R-03
+|P1 floods the API or uploads large files |D |Upload cap 64 MiB, eight workers; no request timeout |Residual |R-15
+|Actions cannot be attributed to a person |R |Run log records events, not users |Planned: ADR-038 audit attribution |R-01
+|P2 starts a burn through MCP |E |MCP has no start or plan tool; HAT diagnostics are bounded |Control in place |VER-API-06
+|P2 is steered by injected text in returned data |T |Tools return bounded metadata, no pixels; no tool can burn |Control in place |VER-API-06
+|P3 logs in on the serial console |S / E |Deliberate back door during authentication work; disable procedure documented |Accepted |R-02
+|P3 copies the SD card (`.env`, `DATA_DIR`) |I |None; no disk encryption |Accepted |R-02
+|P3 starts or jogs the K6 from its buttons |T |Operator attendance; app cannot see these yet |Residual |H-08, VER-K6-08
+|A forged analyzer reply or upload |S |Bearer token on the analyzer; analyzer accepts only a matching completed Real attempt |Control in place |VER-HAT-06
+|Phone upload for another attempt |S |HMAC token bound to the attempt |Control in place |VER-SEC-02
+|SPARE shutdown triggered over the network |E |Actuation disabled; constant-time token compare; bridge-only port |Control in place |VER-SPR-02, VER-SEC-06
+|P4 ships a malicious image or package |T |Digest pins, locked dependencies, Trivy gate, Dependabot review; images unsigned |Residual |R-09
+|Room speech captured in a recording |I |Recording warning, None option, delete before and after analysis, 90-day retention |Accepted with controls |R-07
+|===
+
+== Security Roadmap
+
+. *Authentication.* Enable ADR-038 on the Pi (`AUTH_ENABLED=true`) after negative OIDC tests for signature, `iss`, `aud`, `exp`, `nonce` and roles. Local accounts with Argon2id work without an identity provider.
+. *QR login from the HAT display.* The display shows a short-lived single-use token in the URL fragment (`#token=`). The fragment is not sent in requests, `Referer` or server logs; the page exchanges it for a session. Seeing the display is the authorisation. The token grants at most the operator role; admin needs a password.
+. *HTTPS.* A certificate for the Pi from a homelab CA, with HTTP redirecting to HTTPS. Needed before sessions are worth protecting.
+. *Serial console.* Disable once authentication is deployed: remove `console=serial0,115200` from `/boot/firmware/cmdline.txt` and run `sudo systemctl disable --now serial-getty@ttyS0.service`.
+. *Signed images.* SBOM and provenance attestation on publish; cosign signature.

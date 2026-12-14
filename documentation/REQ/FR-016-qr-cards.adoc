@@ -20,3 +20,12 @@ endif::single-page[]
 ifndef::single-page[]
 See link:../ADR/ADR-019-http-review-boundary.adoc[ADR-019] for the trusted-LAN and authentication limits.
 endif::single-page[]
+
+== Verification
+
+ifdef::single-page[]
+<<ver-wf-01,VER-WF-01>> (pass), <<ver-wf-03,VER-WF-03>> (pass), <<ver-cmp-02,VER-CMP-02>> (pass), <<ver-cmp-03,VER-CMP-03>> (pass), <<ver-api-04,VER-API-04>> (pass), <<ver-phy-05,VER-PHY-05>> (deviation).
+endif::single-page[]
+ifndef::single-page[]
+VER-WF-01 (pass), VER-WF-03 (pass), VER-CMP-02 (pass), VER-CMP-03 (pass), VER-API-04 (pass), VER-PHY-05 (deviation). See link:../VERIFICATION/README.adoc[Verification].
+endif::single-page[]

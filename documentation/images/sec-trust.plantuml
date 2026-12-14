@@ -1,0 +1,54 @@
+@startuml
+!include style-plantuml.puml
+title Trust Boundaries
+
+actor "LAN device" as lan
+
+rectangle "B5 Room" as b5 {
+  actor "Operator" as op
+  actor "Person with\nphysical access" as phys
+  card "Speech, calls,\nbackground noise" as speech
+}
+
+rectangle "B1 LAN HTTP (no auth deployed)" as b1 {
+  rectangle "B3 Pi host" as b3 {
+    card "laser-app\n:8081 UI + API" as app <<system>>
+    card "pi-health (SPARE)\n:8093 bridge only" as spare
+    card "SSH, Docker" as ssh
+    card "UART serial console\n/dev/ttyS0 getty" as uart
+    card "DATA_DIR, .env\nSD card" as data
+  }
+  rectangle "B2 Workstation" as b2 {
+    card "Browser" as browser
+    card "CLI" as cli
+    card "MCP :8082" as mcp <<system>>
+    card "Audio analyzer :8090\nbearer token" as audio <<system>>
+    card "LLM client" as llm
+  }
+}
+
+rectangle "B4 Device edge" as b4 {
+  node "K6 laser\nUSB serial, no auth" as k6
+  card "LAFVIN HAT\nSPI, I2S, GPIO" as hat
+}
+
+rectangle "B6 Supply chain" as b6 {
+  card "Pinned images, Cargo.lock,\nDependabot, GitHub Actions" as sc
+}
+
+op --> browser
+op --> k6 : buttons
+lan --> app : HTTP
+phys --> uart
+phys --> data
+browser --> app : HTTP
+cli --> app : HTTP
+llm --> mcp : MCP
+mcp --> app : HTTP, bounded tools
+app --> audio : HTTP + token
+app --> spare
+app --> k6 : USB serial
+app --> hat
+speech ..> hat : microphones
+sc ..> app : build inputs
+@enduml

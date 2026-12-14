@@ -1,0 +1,67 @@
+[[ver-07]]
+= 07: Security and Data Lifecycle
+
+*Domain:* Security. Authentication, tokens, retention and redaction. Threats are in the Threat Model.
+
+[[ver-sec-01]]
+== VER-SEC-01: RBAC, Device Login and OIDC [PASS]
+
+* *REQ / ADR:* ADR-038.
+* *Dependencies:* `./scripts/LASER_build.sh` (`app/tests/auth.rs`).
+* *Expected:* Seven roles enforce their permissions; password change works; device login and OIDC PKCE with RS256 coexist with local break-glass; the stop policy can be restricted.
+* *Actual:* Passed (`standalone_rbac_all_seven_roles_and_password_change`, `stop_policy_can_be_restricted_and_device_login_works_end_to_end`, `oidc_pkce_rs256_and_local_break_glass_coexist`). 2026-12-14.
+* *Verdict:* `PASS`
+
+[[ver-sec-02]]
+== VER-SEC-02: Phone Upload Token [PASS]
+
+* *REQ / ADR:* ADR-038, FR-017.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* The phone upload QR carries an HMAC token bound to the attempt; a missing, tampered or other-attempt token is refused.
+* *Actual:* Passed (`phone_upload_qr_hmac_token_flow`).
+* *Verdict:* `PASS`
+
+[[ver-sec-03]]
+== VER-SEC-03: Authentication on the Deployed Service [DEVIATION]
+
+* *REQ / ADR:* ADR-038.
+* *Dependencies:* Pi deployment.
+* *Expected:* The running service requires a login for every state-changing call.
+* *Actual:* The deployed image predates the authentication code; the UI, API and MCP accept any LAN client. Accepted for a protected LAN only (risk R-01).
+* *Verdict:* `DEVIATION`
+
+[[ver-sec-04]]
+== VER-SEC-04: 90-Day Log Retention [PASS]
+
+* *REQ / ADR:* NFR-009, ADR-032.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* Entries and files older than 90 days are deleted at startup and hourly when idle; entries without a timestamp are kept.
+* *Actual:* Passed (`reads_every_timestamp_shape`, `prunes_only_expired_timestamped_lines`, `keeps_recent_job_dirs_and_recordings`, `startup_deletes_logs_older_than_the_retention_window`). 2026-12-14.
+* *Verdict:* `PASS`
+
+[[ver-sec-05]]
+== VER-SEC-05: Secrets Stay Out of Logs and Traces [PASS]
+
+* *REQ / ADR:* NFR-005.
+* *Dependencies:* `./scripts/LASER_build.sh`.
+* *Expected:* Wi-Fi passwords, QR payloads and outgoing raster bytes never reach logs or traces.
+* *Actual:* Passed (`redaction_hides_secrets`, `qr_step_does_not_log_payload`, `wifi_card_runs_stage_by_stage_and_logs_no_secrets`, `receive_trace_records_rx_bytes_and_decoded_completion_without_changing_result`).
+* *Verdict:* `PASS`
+
+[[ver-sec-06]]
+== VER-SEC-06: Constant-Time Token Comparison [PASS]
+
+* *REQ / ADR:* ADR-034.
+* *Dependencies:* `./scripts/SPARE_build.sh`.
+* *Expected:* The SPARE API compares tokens in constant time.
+* *Actual:* Passed (`constant_time_token_comparison`).
+* *Verdict:* `PASS`
+
+[[ver-sec-07]]
+== VER-SEC-07: No Secrets in the Repository [PASS]
+
+* *REQ / ADR:* ADR-029.
+* *Dependencies:* Trivy secret scanner over the working tree.
+* *Expected:* No credentials, keys or tokens are committed; `.env` files are ignored.
+* *Actual:* `trivy fs --scanners secret` over the working tree reported no secrets; `.env` files are gitignored. 2026-12-14.
+* *Verdict:* `PASS`

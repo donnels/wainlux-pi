@@ -1,7 +1,7 @@
 = NFR-006: Optional Peripherals and Mandatory Core
 
 == Status
-Accepted.
+Implemented. The service starts and reports each optional peripheral as unavailable when it is absent.
 
 == Requirement
 Keep the mandatory Pi UI/API/K6 service operable when optional peripherals or integrations are absent or unavailable.
@@ -17,3 +17,12 @@ Keep the mandatory Pi UI/API/K6 service operable when optional peripherals or in
 * Loss of power, service or hardware never triggers automatic job resumption.
 
 This requirement implements the ADR-033 mandatory-core decision listed in the ADR index.
+
+== Verification
+
+ifdef::single-page[]
+<<ver-k6-07,VER-K6-07>> (pass), <<ver-hat-01,VER-HAT-01>> (pass), <<ver-hat-02,VER-HAT-02>> (pass), <<ver-hat-09,VER-HAT-09>> (skipped), <<ver-api-07,VER-API-07>> (pass), <<ver-phy-03,VER-PHY-03>> (pass), <<ver-phy-04,VER-PHY-04>> (pass).
+endif::single-page[]
+ifndef::single-page[]
+VER-K6-07 (pass), VER-HAT-01 (pass), VER-HAT-02 (pass), VER-HAT-09 (skipped), VER-API-07 (pass), VER-PHY-03 (pass), VER-PHY-04 (pass). See link:../VERIFICATION/README.adoc[Verification].
+endif::single-page[]

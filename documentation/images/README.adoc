@@ -343,6 +343,11 @@ image::draft-pi-ups-cam-mount.png[Draft pi ups cam mount,align=center,width=80%]
 
 .Laser symbol
 image::laser-symbol.png[Laser symbol,align=center,width=80%]
+[[image-sec-trust]]
+=== Trust Boundaries
+
+.Trust Boundaries
+image::sec-trust.png[Trust Boundaries,align=center,width=80%]
 [[image-spare-power-bpmn]]
 === SPARE: BPMN-style power event and continuity process
 
