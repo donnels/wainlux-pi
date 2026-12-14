@@ -45,7 +45,7 @@ Every container image is built from a local Dockerfile in this directory. Each e
 |docker-audio-analysis
 |Audio and run analysis API
 |`localhost/wainlux-audio-analysis:local`
-|`docker.io/library/python@sha256:612257d84643cd0004760235eac1b33ca0b4b7d45910a9644033020e9a316487` (Python 3.14 Alpine)
+|`scratch` (shell-less; Python, FFmpeg and the analyzer copied from `docker.io/library/python@sha256:612257d84643cd0004760235eac1b33ca0b4b7d45910a9644033020e9a316487`, Python 3.14 Alpine)
 
 |docker-mcp
 |MCP API client
@@ -55,8 +55,28 @@ Every container image is built from a local Dockerfile in this directory. Each e
 |docker-bytefield
 |EDN packet renderer; exact npm dependency tree in `package-lock.json`
 |`localhost/wainlux-bytefield:locked`
-|`docker.io/library/node@sha256:a34ab6d7f6f4813f4d0c5469d74685604b962fbdbf5793a7bc7b4998ecb867c8`
+|`scratch` (shell-less; Node, Python and `rsvg-convert` copied from `docker.io/library/node@sha256:a34ab6d7f6f4813f4d0c5469d74685604b962fbdbf5793a7bc7b4998ecb867c8`)
 |===
+
+== Runtime Users and Shells
+
+[cols="2,2,2,4",options="header"]
+|===
+|Image |User |Shell |Notes
+
+|mcp, asciidoctor |Chainguard `65532` |None |Chainguard runtime. Scripts run asciidoctor as the invoking user.
+|audio-analysis |`65532` |None |`scratch` with a stripped Alpine root. Scripts and the Deck service run it as the owner of the data directory.
+|bytefield |`1000` |None |`scratch` with a stripped Alpine root; the wrapper is Python. Scripts run it as the invoking user.
+|laser-app |root |None |`scratch`. Non-root needs Pi device-group mapping and a data-directory ownership change (risk R-05).
+|plantuml |`appuser` |Yes |Upstream Debian Java image with Graphviz and fonts. No distroless Java base carries Graphviz; kept.
+|rust-toolchain |root |Yes |Build only. Cargo and build scripts need a shell; Cargo volumes are root-owned. Rootless Podman maps root to the host user.
+|trivy |root |Yes |Upstream scanner and trust root; not rebuilt.
+|ghidra-mcp |root |Yes |Upstream lab image, loopback only, risk accepted.
+|===
+
+Stripped images keep `/lib/apk/db`, so Trivy still reports every OS package, including the removed busybox and apk-tools. A build-stage step checks that no shell remains.
+
+Under rootless Podman, container root is the unprivileged host user. Scripts that write bind-mounted output call `container_user_args`, which adds `--userns=keep-id` on Podman and `--user UID:GID` on both engines.
 
 == Candidate Update Flow
 

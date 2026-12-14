@@ -1,6 +1,6 @@
 = Bytefield-SVG
 
-The container renders checked-in EDN packet specifications as SVG. Its pinned `librsvg` converter also creates PNG companions for every SVG in `documentation/images/`.
+The container renders checked-in EDN packet specifications as SVG. Its pinned `librsvg` converter also creates PNG companions for every SVG in `documentation/images/`. The runtime is shell-less `scratch` and runs as UID 1000; `bytefield_render.py` runs Bytefield-SVG and adds the background.
 
 From the repository root, run `./scripts/DOCS_diagrams_generate.sh`. It uses the selected local Bytefield and PlantUML images and regenerates both formats. To build or scan image updates, use `scripts/CONTAINER_update.sh`.
 

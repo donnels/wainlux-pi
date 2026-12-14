@@ -1,6 +1,6 @@
 = Audio Analysis
 
-Pinned Alpine Python and FFmpeg image for audio, report, and retained job-trace analysis. Run only on a trusted operator host; do not expose this service publicly.
+Pinned Python and FFmpeg image for audio, report, and retained job-trace analysis. The runtime is shell-less `scratch` built from Alpine and runs as UID 65532. Run only on a trusted operator host; do not expose this service publicly.
 
 ifndef::single-page[]
 == Build and Scan Evidence

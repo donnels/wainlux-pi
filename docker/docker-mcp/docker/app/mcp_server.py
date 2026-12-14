@@ -8,22 +8,27 @@ from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 API_BASE = os.environ.get("LASER_API_BASE_URL", "http://127.0.0.1:8081").rstrip("/")
+API_TOKEN = os.environ.get("LASER_API_TOKEN", "").strip()
 MCP_HOST = os.environ.get("MCP_HOST", "127.0.0.1")
 MCP_PORT = int(os.environ.get("MCP_PORT", "8082"))
 MAX_REQUEST_BYTES = 256_000
 MAX_TRACE_WINDOW = 100
-mcp = FastMCP("wainlux-k6-preview", host=MCP_HOST, port=MCP_PORT)
+mcp = MCPServer("wainlux-k6-preview")
 
 
 def api_request(path: str, payload: dict[str, Any] | None = None) -> Any:
     body = json.dumps(payload).encode("utf-8") if payload is not None else None
+    headers: dict[str, str] = {"Content-Type": "application/json"} if body is not None else {}
+    token = os.environ.get("LASER_API_TOKEN", API_TOKEN).strip()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
     request = Request(
         f"{API_BASE}{path}",
         data=body,
-        headers={"Content-Type": "application/json"} if body is not None else {},
+        headers=headers,
         method="POST" if body is not None else "GET",
     )
     try:
@@ -198,4 +203,4 @@ def get_hat_test_feedback() -> list[dict[str, Any]]:
 
 
 if __name__ == "__main__":
-    mcp.run(transport="streamable-http")
+    mcp.run(transport="streamable-http", host=MCP_HOST, port=MCP_PORT)

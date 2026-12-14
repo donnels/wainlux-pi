@@ -9,9 +9,9 @@ RUN gem install --no-document --install-dir /opt/gems \
     && rm -rf /opt/gems/cache/*.gem
 
 # Shell-less runtime (Wolfi / Chainguard Ruby, multi-arch amd64 + arm64).
-# USER 0 matches host bind-mount writes under CI Docker Engine and maps to the caller in rootless Podman.
+# Scripts run it as the invoking user so bind-mounted output stays user-owned.
 FROM cgr.dev/chainguard/ruby@sha256:445b090b2a71a2cd8fc1de203fb9bb131b834cc0d25c376f3aaaa019d3a14bf7
-USER 0
+USER 65532
 COPY --from=build /opt/gems /opt/gems
 ENV GEM_HOME="/opt/gems" \
     GEM_PATH="/opt/gems:/usr/lib/ruby/gems/4.0.0" \

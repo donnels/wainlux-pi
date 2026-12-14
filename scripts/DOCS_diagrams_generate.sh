@@ -18,6 +18,8 @@ PLANTUML_IMAGE="$(container_require_image plantuml)"
 # Seed the meta-diagram before PlantUML discovers all generated sources.
 python3 "$SCRIPT_DIR/DOCS_graph_check.py" --write-graph
 
+container_user_args
+
 # Generate diagrams from EDN specs in documentation/images/
 echo "Generating diagrams from EDN specs..."
 
@@ -26,7 +28,7 @@ for edn_file in "$IMAGES_DIR"/*.edn; do
         base_name=$(basename "$edn_file" .edn)
         echo "  $base_name.edn → $base_name.svg"
         
-        container_host run --rm \
+        container_host run --rm "${CONTAINER_USER_ARGS[@]}" \
             -v "$IMAGES_DIR:/diagrams" \
             "$BYTEFIELD_IMAGE" \
             "/diagrams/${base_name}.edn" \
@@ -58,7 +60,7 @@ for svg_file in "$IMAGES_DIR"/*.svg; do
     [[ -f "$svg_file" ]] || continue
     base_name="$(basename "$svg_file" .svg)"
     echo "  $base_name.svg → $base_name.png"
-    container_host run --rm \
+    container_host run --rm "${CONTAINER_USER_ARGS[@]}" \
         -v "$IMAGES_DIR:/diagrams" \
         --entrypoint rsvg-convert \
         "$BYTEFIELD_IMAGE" \
@@ -77,7 +79,7 @@ container_host run --rm "${PLANTUML_USERNS_ARGS[@]}" \
     -w /diagrams \
     "$PLANTUML_IMAGE" \
     -tsvg doc-structure.plantuml
-container_host run --rm \
+container_host run --rm "${CONTAINER_USER_ARGS[@]}" \
     -v "$IMAGES_DIR:/diagrams" \
     --entrypoint rsvg-convert \
     "$BYTEFIELD_IMAGE" \

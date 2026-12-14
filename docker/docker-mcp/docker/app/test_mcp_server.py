@@ -110,6 +110,21 @@ class McpReadOnlyTests(unittest.TestCase):
             ],
         )
 
+    def test_api_request_attaches_bearer_token_when_configured(self):
+        class FakeResp:
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self): return b'{"ok":true}'
+
+        captured = {}
+        def fake_urlopen(req, timeout=30):
+            captured["auth"] = req.get_header("Authorization")
+            return FakeResp()
+
+        with patch.dict("os.environ", {"LASER_API_TOKEN": "wlx_test_secret"}), patch.object(mcp_server, "urlopen", side_effect=fake_urlopen):
+            self.assertEqual(mcp_server.api_request("/api/health"), {"ok": True})
+        self.assertEqual(captured["auth"], "Bearer wlx_test_secret")
+
 
 if __name__ == "__main__":
     unittest.main()

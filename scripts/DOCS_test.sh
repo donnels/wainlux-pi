@@ -16,10 +16,11 @@ if ! container_engine; then
 fi
 
 DOCS_IMAGE="$(container_require_image asciidoctor)"
+container_user_args
 
 # Asciidoctor wrapper using container
 asciidoctor() {
-  container_host run --rm \
+  container_host run --rm "${CONTAINER_USER_ARGS[@]}" \
     -v "${PROJECT_ROOT}:${PROJECT_ROOT}" \
     -w "${PROJECT_ROOT}" \
     --entrypoint asciidoctor "$DOCS_IMAGE" \

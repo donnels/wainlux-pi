@@ -57,6 +57,16 @@ container_host() {
   host_command "$CONTAINER_ENGINE_SELECTED" "$@"
 }
 
+# Run a container as the invoking user so bind-mounted output stays user-owned.
+# Rootless Podman needs keep-id to map that UID back to the host user.
+container_user_args() {
+  container_engine || return
+  CONTAINER_USER_ARGS=(--user "$(id -u):$(id -g)")
+  if [[ "$CONTAINER_ENGINE_SELECTED" == "podman" ]]; then
+    CONTAINER_USER_ARGS=(--userns=keep-id "${CONTAINER_USER_ARGS[@]}")
+  fi
+}
+
 container_image_settings() {
   local wanted="$1" name
   CONTAINER_IMAGE_REF=""

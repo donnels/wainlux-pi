@@ -1,6 +1,6 @@
 "record","metric","value"
-"metadata","image_id","d73426d4d8d402c4a31ebb215db3b3074c26b78f275965e9c503a504787535d4"
-"metadata","scanned_utc","2026-12-10T20:35:11Z"
+"metadata","image_id","1b04228bfa9296a507720b797a38ebbdb0f418a0f758b33e7d794423b11dc9c5"
+"metadata","scanned_utc","2026-12-14T21:44:02Z"
 "count","vulnerability_critical","0"
 "count","vulnerability_high","0"
 "count","ignored_critical","0"

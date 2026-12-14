@@ -32,8 +32,9 @@ done
 
 container_engine
 IMAGE="$(container_require_image audio-analysis)"
+container_user_args
 
-CONTAINER_ARGS=(run --rm
+CONTAINER_ARGS=(run --rm "${CONTAINER_USER_ARGS[@]}"
   --mount "type=bind,source=$RECORDING_DIR,target=/recording,readonly"
   --mount "type=bind,source=$RECORDING_DIR,target=/report"
 )

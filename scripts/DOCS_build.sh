@@ -6,6 +6,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 source "$SCRIPT_DIR/lib/container.sh"
 container_engine
 IMAGE="$(container_require_image asciidoctor)"
+container_user_args
 
 mkdir -p "$REPO_ROOT/docs"
 cp "$REPO_ROOT/robots.txt" "$REPO_ROOT/docs/robots.txt"
@@ -13,7 +14,7 @@ cp "$REPO_ROOT/robots.txt" "$REPO_ROOT/docs/robots.txt"
 render() {
   local tool="$1" output="$2" source="$3"
   shift 3
-  container_host run --rm \
+  container_host run --rm "${CONTAINER_USER_ARGS[@]}" \
     -v "$REPO_ROOT:/repo" -w /repo \
     --entrypoint "$tool" "$IMAGE" \
     --failure-level=WARN \

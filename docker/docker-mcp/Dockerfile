@@ -6,6 +6,8 @@ COPY docker/requirements.txt .
 RUN python -m venv /opt/venv \
     && /opt/venv/bin/pip install --no-cache-dir --only-binary=:all: --require-hashes -r requirements.txt \
     && /opt/venv/bin/pip uninstall -y pip
+COPY docker/app/ /build/app/
+RUN cd /build/app && /opt/venv/bin/python -m unittest -q test_mcp_server
 
 # Shell-less, non-root runtime (Wolfi / Chainguard Python, multi-arch amd64 + arm64).
 FROM cgr.dev/chainguard/python@sha256:d8ff1d44bbfbff05a16cddf89034db28b13ad4a53ff9064b131f543970adec96

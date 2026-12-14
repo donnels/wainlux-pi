@@ -2,6 +2,8 @@ services:
   audio-analyzer:
     image: ${AUDIO_ANALYSIS_IMAGE:-localhost/wainlux-audio-analysis:local}
     entrypoint: ["python3", "/usr/local/bin/audio_api.py"]
+    # ./data must be writable by this UID:GID.
+    user: "${AUDIO_ANALYZER_USER:-1000:1000}"
     command: ["--listen", "0.0.0.0", "--port", "8090"]
     environment:
       PORT: "8090"
