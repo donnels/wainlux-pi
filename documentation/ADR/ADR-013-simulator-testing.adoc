@@ -8,6 +8,11 @@ Use the Rust simulator for API and workflow tests that must not access the K6. `
 
 This is simulation, not a real-device dry-run. Real mode can move and burn. A preview or simulator verdict is not evidence of physical completion.
 
+== Minimal Viable Alternatives
+
+* Test against the real K6 only. Not chosen: needs attendance, eye protection and stock for every change.
+* Mock at the HTTP layer. Not chosen: skips the driver and workflow code that most needs testing.
+
 == Consequences
 
 * Keep hardware-independent tests deterministic and explicit about their simulator driver.

@@ -6,6 +6,11 @@ Accepted; used by the K6 protocol reference.
 == Decision
 Keep packet layouts as EDN specifications with generated SVG and PNG views. The image build and regeneration instructions live in `docker/docker-bytefield/README.adoc` and `documentation/images/README-include.adoc`.
 
+== Minimal Viable Alternatives
+
+* Plain AsciiDoc tables for packet layouts. Not chosen: bit-level layouts are hard to read as tables; tables remain the text fallback.
+* Hand-drawn SVG. Not chosen: drifts from the protocol and cannot be regenerated.
+
 == Consequences
 
 * EDN is the editable source; SVG is the rendered documentation asset.

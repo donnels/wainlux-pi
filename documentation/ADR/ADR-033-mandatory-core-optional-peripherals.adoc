@@ -18,6 +18,11 @@ The service has acquired optional operator peripherals: the LAFVIN display/audio
 * MCP is a first-class integration with its own lifecycle and tools, but it is not required for browser/API/K6 operation. NeoCV and other producers are peers; they must use the same review/plan/run/verdict boundaries.
 * Power loss or hardware failure records an interrupted/unverified state. The service never resumes a failed or interrupted burn automatically.
 
+== Minimal Viable Alternatives
+
+* Make the HAT and UPS mandatory. Not chosen: a peripheral failure would stop burns.
+* One Compose file with every device. Not chosen: the service fails to start when an optional device is missing.
+
 == Consequences
 
 * A plain Pi plus K6 can start and operate without the HAT or UPS.

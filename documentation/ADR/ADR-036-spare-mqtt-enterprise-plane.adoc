@@ -27,6 +27,11 @@ Remote control is a materially greater risk than telemetry. An untrusted command
 * Reserve a retained “last will” for unexpected disconnect but do not claim orderly shutdown from it. Only a locally issued shutdown event is evidence of orderly intent.
 * Implement observability before write/control capability. MQTT release stages are: (1) schema and dry-run, (2) authenticated telemetry, (3) approved read-only fleet integration, (4) separately reviewed bounded control.
 
+== Minimal Viable Alternatives
+
+* Local SPARE only, no telemetry. The current state; enough for one rig.
+* HTTP polling by a central server. Not chosen: needs inbound access to each device.
+
 == Consequences
 
 * Fleet operations can correlate a cheap edge device with wider outages, battery health and application impact.

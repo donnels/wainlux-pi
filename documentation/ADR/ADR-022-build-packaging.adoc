@@ -10,6 +10,11 @@ Build the laser service for the original Raspberry Pi Zero W (`armv6l`) on a wor
 
 Use a multi-stage image: a digest-pinned cross-compiler builds the binary, and a minimal ARMv6 runtime image contains the binary and required configuration. Keep build and deployment separate. Deployment requires an explicit target and must not start a laser job.
 
+== Minimal Viable Alternatives
+
+* Compile on the Pi. Not chosen: hours per build on an ARMv6 single core and a full toolchain on the runtime host.
+* Copy a bare binary without a container. Not chosen: loses digest pins, the scan gate and Compose device mapping.
+
 == Consequences
 
 * The Pi is a runtime target, not a build host.

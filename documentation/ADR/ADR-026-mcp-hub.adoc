@@ -1,16 +1,23 @@
 = ADR-026: Network MCP Hub
 
 == Status
-Accepted by Sean Donnellan. The read-only Streamable HTTP service may run on the Pi or a trusted operator host; the current Deck-local instance calls the Pi API over Wi-Fi.
+Accepted by Sean Donnellan. The Streamable HTTP service may run on the Pi or a trusted operator host; the current Deck-local instance calls the Pi API over Wi-Fi.
 
 == Decision
 Run the MCP server as a separate Streamable HTTP process/container, not as part of the Rust app or a stdio child of the IDE. It is an HTTP client of the Rust service and never opens `/dev/ttyUSB0`. Hosting it beside the IDE allows loopback-only MCP binding while leaving the Pi API on the trusted LAN.
 
-The read-only tool slice provides machine/material/template discovery, non-mutating job preview, cursor-based run-log/state polling, and attempt-scoped audio timing/report metadata. It does not create or replace a retained review and has no plan, run, stop or verdict tools. Streamable HTTP push notifications are not implemented or relied upon; clients pass the returned cursor to fetch deltas. The operator UI remains the only supported path for inspecting exact raster pixels and starting work.
+The tool slice provides machine/material/template discovery, non-mutating job preview, cursor-based run-log/state polling, attempt-scoped audio timing/report metadata, and bounded HAT diagnostics: a four-second display pattern, a four-second LED colour, a three-second microphone capture and a short speaker tone. The Pi refuses HAT diagnostics while laser work is active. It does not create or replace a retained review and has no plan, run, stop or verdict tools. Streamable HTTP push notifications are not implemented or relied upon; clients pass the returned cursor to fetch deltas. The operator UI remains the only supported path for inspecting exact raster pixels and starting work.
+
+== Minimal Viable Alternatives
+
+* Embed MCP in the Rust service. Not chosen: adds a Python or MCP runtime to the Pi process that owns the laser.
+* A stdio MCP child of the IDE. Not chosen: one client only, and it dies with the editor.
+* No MCP; the LLM uses the HTTP API. Not chosen: exposes plan and run routes to the model.
 
 == Consequences
 
 * The MCP container's Rust API URL is configurable. The Deck-local instance reaches the Pi over Wi-Fi and exposes MCP only on Deck loopback port 8082.
 * Keep it on the private network and use firewall/TLS/access controls where available; the service API itself has no authentication.
 * The current MCP and laser APIs have no authentication. Do not expose either publicly.
-* Future mutating MCP tools require an explicit ADR and authorization design; do not add burn controls by implication.
+* HAT diagnostics change the display, LED, microphone and speaker briefly; they cannot move the head or switch the beam.
+* Further mutating MCP tools require an explicit ADR and authorization design; do not add burn controls by implication.

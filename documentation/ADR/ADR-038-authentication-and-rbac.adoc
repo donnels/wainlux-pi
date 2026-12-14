@@ -1,7 +1,7 @@
 = ADR-038: Authentication, OIDC SSO and Role-Based Access Control
 
 == Status
-Proposed.
+Accepted; implemented and tested in the working tree, not in the deployed release.
 
 == Context
 
@@ -71,6 +71,12 @@ Users and tokens may hold one or more roles. Roles are evaluated server-side on 
 * *Scoped API and service tokens.* Support `Authorization: Bearer <token>` (stored SHA-256 hashed at rest in `DATA_DIR/auth/tokens.json`) with explicit owner, label, role subset, and optional expiry. Covers headless CLI, read-only MCP (`status` or `status_secrets`), and SPARE (`service_drain`).
 * *Phone Voice Memo QR upload.* When an operator plans or finishes a recorded Real run, the upload QR (`/audio-upload/{attempt_id}?token=...`) carries a short-lived HMAC-signed token scoped strictly to uploading audio for that single `attempt_id`. No browser login is required on the phone.
 * *Audit attribution.* Record the authenticated `actor` (subject/username and auth source: `local`, `oidc`, `token`, or `upload_qr`) on every state-changing event in `runs.jsonl`.
+
+== Minimal Viable Alternatives
+
+* No authentication; protected LAN only. The deployed state (R-01); acceptable for one owner.
+* One shared password. Not chosen: no attribution and no role separation.
+* OIDC only. Not chosen: an identity-provider outage would lock the operator out of the Pi.
 
 == Consequences
 

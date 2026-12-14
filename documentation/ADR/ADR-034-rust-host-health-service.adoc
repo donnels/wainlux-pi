@@ -20,6 +20,11 @@ The temporary `pi_power_health.py` process proved that a Pi-host endpoint could 
 * Expose capabilities separately from current state so Atlas and operators can distinguish “configured,” “present,” “readable” and “actuating.”
 * Treat the host's legacy `ups-lite.service` as a conflicting actuator. Installation disables it while retaining its unit and script for audit.
 
+== Minimal Viable Alternatives
+
+* Shell scripts polling I2C. Not chosen: hard to test and to serve as an API.
+* A Python daemon. Not chosen: interpreter footprint on the Pi Zero W.
+
 == Consequences
 
 * On a Pi Zero W, measured Rust RSS is about 1.1 MiB versus 14.1 MiB for a conservative Python threaded-HTTP parity process.

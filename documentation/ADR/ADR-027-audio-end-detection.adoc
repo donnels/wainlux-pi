@@ -27,6 +27,11 @@ The M4A embedded creation time differed from the API marker wall clock by about 
 
 The adjacent X=20 power-block trace captured 1,024 raw bytes and 1,454 events, then marked truncation. Decoded progress/quiet events were present for all ten jobs; raw bytes were exhausted during job 1. Frame and first-row statuses reached 99%; remaining rows reported 0%. All jobs ended under the existing 90-second silence assumption. No distinct terminal event was established, so no production completion-policy change is justified.
 
+== Minimal Viable Alternatives
+
+* Rely on the 90-second assumed completion only. Not chosen: gives no evidence of physical end.
+* Detect the end on the Pi in real time. Not chosen: the Pi Zero W has no headroom during a burn.
+
 == Consequences
 
 * The run is reproducible with a compact audio code and the full attempt ID remains in the audit log.

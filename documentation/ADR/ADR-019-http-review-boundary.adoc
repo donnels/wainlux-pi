@@ -8,6 +8,11 @@ The Pi service is the single owner of the K6 serial port. A producer may submit 
 
 The API is for a trusted LAN. Producer and operator roles are not authenticated, and there is no per-client ownership lease. This boundary is workflow separation, not access control.
 
+== Minimal Viable Alternatives
+
+* Let each client open the serial port. Not chosen: one port cannot have several owners, and no review would precede a burn.
+* One submit-and-burn endpoint. Not chosen: removes the operator review between content and beam.
+
 == Consequences
 
 * Browser and external clients use the same HTTP contract; neither accesses serial directly.

@@ -6,6 +6,11 @@ Accepted; current.
 == Decision
 Use AsciiDoc for repository documentation, with PlantUML for process diagrams and Bytefield-SVG for packet layouts. Keep sources beside the documents that use them.
 
+== Minimal Viable Alternatives
+
+* Markdown. Not chosen: no includes, conditionals or multi-file books without extra tooling.
+* A wiki. Not chosen: not versioned with the code it describes.
+
 == Consequences
 
 * Documents and diagrams can be reviewed as source before publication.

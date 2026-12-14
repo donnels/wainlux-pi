@@ -6,6 +6,12 @@ Accepted; ongoing constraint.
 == Decision
 Describe observed bytes and device behavior, not vendor source structure or implementation. The current Rust service is independently implemented from observable protocol behavior. Decompiled material was used only as a verification aid; it is not included or translated into the service.
 
+== Minimal Viable Alternatives
+
+* Use the vendor app as supplied. Not chosen: it is the tool this project replaces.
+* Port decompiled vendor logic. Not chosen: copyright and licence risk, and the code would not be ours to publish.
+* A formal two-person clean room. Not chosen: one developer; tool mediation and byte-level documentation are the practical limit.
+
 == Consequences
 
 * Keep packet captures, hardware observations and uncertainty distinct from implementation claims.

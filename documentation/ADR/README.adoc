@@ -2,6 +2,8 @@
 
 Only decisions that remain in force for the Rust service are listed here. Sean Donnellan approved these project decisions; superseded implementation history was removed from the working docs, with provenance left to Git history.
 
+Each ADR has Status, Decision, Minimal Viable Alternatives and Consequences. An alternative names the simplest option that would have met the need and why it was not chosen.
+
 ifdef::single-page[]
 Clean-room methodology is summarized in <<clean-room-statement>>.
 

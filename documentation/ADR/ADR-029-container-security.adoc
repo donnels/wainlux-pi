@@ -17,7 +17,13 @@ The project relies on containers for builds, documentation, analysis, and local 
 * Keep image maintenance separate from task execution. Task scripts use selected local images and do not pull, rebuild, or scan implicitly.
 * Permit a finding exception only when it names the image and finding, limits use, states a reason, and expires. Scanner operational failures cannot be overridden.
 * Use the digest-pinned Trivy image as the scan trust root. Do not scan it with itself.
+* Run images shell-less (distroless or `scratch`) and as a non-root user where the workload allows. Keep the package database in stripped images so the scanner still sees every OS package.
 * Keep the image inventory and update procedure in `docker/IMAGES.adoc`; put scanner usage in `docker/docker-trivy/README.adoc` and image-specific scan evidence in each image README.
+
+== Minimal Viable Alternatives
+
+* Use upstream images unpinned. Not chosen: builds change without review.
+* Scan after deployment. Not chosen: a vulnerable image would already be running.
 
 == Consequences
 

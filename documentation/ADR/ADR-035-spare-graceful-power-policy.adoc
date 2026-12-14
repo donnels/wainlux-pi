@@ -31,6 +31,11 @@ Battery percentage is not universal. Different boards provide different gauges, 
 * The approved endpoint is automatic orderly shutdown. Operator intervention may accelerate or safely cancel only before the profile deadline; “no one logged in” is not a reason to leave the host alive until uncontrolled loss.
 * Keep `shutdown.enabled=false` in the current read-only release only because the application drain protocol and verified profile actuator are incomplete. A later enabled profile must be local and autonomous. It must not depend on MQTT, a broker, a cloud identity service or an operator session.
 
+== Minimal Viable Alternatives
+
+* Let the UPS cut power. Not chosen: risks SD card corruption and an unknown laser state.
+* Shut down immediately on battery. Not chosen: ends short outages that the battery could ride through.
+
 == Consequences
 
 * The target behavior protects applications before the host and then shuts the Pi down without requiring login when policy thresholds are crossed.

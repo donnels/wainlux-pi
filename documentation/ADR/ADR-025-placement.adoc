@@ -8,6 +8,11 @@ Placement uses millimetres and the machine's declared reach. The current K6 prof
 
 The optional guide is generated only on sides that fit wholly inside reach. For the default card placement it is an open-right U, with a 0.5 mm line 0.2 mm outside the piece. Items are positioned in the card coordinate frame and translated to bed coordinates. Any content outside the etch area is refused, not clipped.
 
+== Minimal Viable Alternatives
+
+* Clip content at the reach boundary. Not chosen: silently loses content; refusing makes the operator fix the layout.
+* Work in pixels instead of millimetres. Not chosen: cards, jigs and reach are measured in millimetres.
+
 == Consequences
 
 * Materials and per-machine settings are declared in `docker/docker-wainlux-rs/docker/materials.toml`.

@@ -22,6 +22,11 @@ Trace windows are bounded to 1..100 events. Callers find an attempt ID in the ta
 
 These tools inspect recorded data only. They do not run jobs, contact the laser, or change service state.
 
+== Minimal Viable Alternatives
+
+* Return the whole run log through MCP. Not chosen: large responses and card payload exposure to the model.
+* No job-history tools. Not chosen: the model cannot inspect evidence after a run.
+
 == Consequences
 
 === Positive

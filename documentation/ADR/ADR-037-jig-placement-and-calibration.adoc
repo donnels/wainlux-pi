@@ -34,6 +34,11 @@ image::test-caliper-vertical.png[Vertical caliper ruler measurement burn,align="
 .Horizontal caliper ruler measurement burn (top and bottom edges)
 image::test-caliper-horizontal.png[Horizontal caliper ruler measurement burn,align="center"]
 
+== Minimal Viable Alternatives
+
+* Offset the laser in software to fit a misprinted jig. Not chosen: hides jig errors; the jig is reprinted instead.
+* One file for all jigs. Not chosen: harder to ship a jig beside its `.scad` and `.stl` files.
+
 == Consequences
 
 * Jig keep-in boundaries are enforced identically in Simulator and Real modes before any pixels reach the K6.

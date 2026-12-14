@@ -29,6 +29,10 @@ Keep the latest ten completed job bundles on the Pi after successful analyzer de
 
 Use an idempotent per-attempt upload and a persistent retry queue. The Pi remains the capture source of truth. Do not block laser execution on report generation or network delivery. If the local spool cannot reserve space for the configured trace limit before a run, reject starting another run with a clear storage error. Never run a job while knowingly unable to retain its required trace.
 
+=== Pi Age Limit
+
+Delete Pi run-log entries, auth audit entries, job bundles and retained HAT recordings older than 90 days (`LOG_RETENTION_DAYS`), whether or not they were delivered. Check at startup and hourly while idle. The ten-bundle rotation still applies within that window.
+
 === Analyzer Retention
 
 Use a size-based policy. The analyzer data directory has a 4 GiB managed-artifact limit. Keep a rolling unpinned set within a 1 GiB budget. The pinned set has a separate 3 GiB ceiling. Count logs, traces, uploaded audio, reports, and temporary staged files against the relevant budget.
@@ -68,6 +72,11 @@ Bound the analyzer directory by bytes and evict the oldest unpinned attempts fir
 * Gives a hard upper bound on managed storage.
 * Handles mixed audio and log-only jobs better than a count limit.
 * Requires accurate accounting, upload reservations, and visible behavior when pinned data blocks new retention.
+
+== Minimal Viable Alternatives
+
+* Keep every artifact forever. Not chosen: fills the SD card and keeps personal data indefinitely.
+* No traces. Not chosen: protocol debugging depends on them.
 
 == Consequences
 

@@ -17,6 +17,11 @@ The service handles raster jobs. Each user stage requires a separate plan and ru
 
 Active review and attempt state are in process memory and disappear on restart. The service appends redacted run, stop, mode and verdict events to `DATA_DIR/runs.jsonl`. It does not persist submitted QR/text payloads or raster jobs. Public assets and TOML definitions are files, not user job state.
 
+== Minimal Viable Alternatives
+
+* Keep the retired Python service. Not chosen: higher memory and CPU on the Pi Zero W and weaker typing for protocol code.
+* One Rust crate. Not chosen: separate `compose` and `k6` crates are testable without HTTP or hardware.
+
 == Consequences
 
 * Protocol and hardware behavior stay in the K6 driver; composition is testable without a laser.

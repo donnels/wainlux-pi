@@ -8,6 +8,11 @@ The Rust `k6` crate owns all K6 protocol framing and communicates through the Li
 
 The `laser::Machine` contract keeps serial details out of composition and HTTP handling. Host tests use the simulator and do not require a serial device.
 
+== Minimal Viable Alternatives
+
+* Talk USB directly to the CP210x with libusb. Not chosen: the kernel driver already exposes a serial device, and direct USB adds code and permissions.
+* Keep the vendor desktop app on a PC. Not chosen: it ties the laser to a PC and cannot be scripted or reviewed.
+
 == Consequences
 
 * Only the K6 driver opens the serial port.
