@@ -4,6 +4,8 @@
 //!
 //! Complete method/path inventory: app/openapi.yaml and the API guide in app/api.adoc.
 
+pub mod auth;
+pub mod oidc;
 pub mod job;
 pub mod assets;
 pub mod jigs;
@@ -17,6 +19,7 @@ mod hat_recording;
 mod trace;
 mod workflow;
 mod prepared;
+mod retention;
 
 use job::JobReq;
 use base64::Engine;
@@ -65,6 +68,9 @@ pub struct Config {
     pub hat_display: bool,
     pub hat_display_url: Option<String>,
     pub hat_display_off_secs: u64,
+    /// Run logs, traces and retained recordings older than this are deleted.
+    pub log_retention_days: u64,
+    pub auth: auth::AuthConfig,
 }
 
 impl Config {
@@ -91,6 +97,8 @@ impl Config {
             hat_display: env("HAT_DISPLAY", "false").eq_ignore_ascii_case("true"),
             hat_display_url: std::env::var("HAT_DISPLAY_URL").ok().filter(|url| !url.trim().is_empty()),
             hat_display_off_secs: env("HAT_DISPLAY_OFF_SECS", "300").parse().unwrap_or(300),
+            log_retention_days: env("LOG_RETENTION_DAYS", "90").parse().unwrap_or(retention::DEFAULT_DAYS).max(1),
+            auth: auth::AuthConfig::from_env(),
         }
     }
 }
@@ -148,6 +156,7 @@ pub(crate) struct App {
     pub templates: Vec<templates::Template>,
     pub test_catalog: Vec<test_catalog::TestDefinition>,
     pub log_path: String,
+    pub log_retention_days: u64,
     pub jobs_dir: String,
     pub debug: bool,
     pub run_trace_max_bytes: usize,
@@ -170,9 +179,10 @@ pub(crate) struct App {
     pub device_probe_gate: Mutex<()>,
     /// The executor keeps the real K6 port open (exclusively) between runs.
     pub real_port_held: AtomicBool,
+    pub auth: auth::AuthManager,
 }
 
-pub(crate) enum DeviceCommand { Run(Attempt, Option<Arc<Mutex<TraceFileState>>>, bool), Reset(SyncSender<()>) }
+pub(crate) enum DeviceCommand { Run(Attempt, Option<Arc<Mutex<TraceFileState>>>, bool, Option<Value>), Reset(SyncSender<()>) }
 
 /// The only place that names a driver.
 fn driver_info(driver: &str) -> Result<Info, String> {
@@ -276,6 +286,7 @@ pub fn serve(cfg: Config) -> Result<SocketAddr, String> {
     let templates = templates::load(&cfg.templates_path)?;
     let test_catalog = test_catalog::load(&cfg.test_catalog_path, &info)?;
     std::fs::create_dir_all(&cfg.data_dir).map_err(|e| format!("{}: {e}", cfg.data_dir))?;
+    let auth = auth::AuthManager::init(&cfg.data_dir, cfg.auth)?;
     let server = Server::http(&cfg.listen).map_err(|e| format!("bind {}: {e}", cfg.listen))?;
     let addr = server.server_addr().to_ip().ok_or("not an IP listener")?;
     let (executor, commands) = sync_channel(4);
@@ -290,6 +301,7 @@ pub fn serve(cfg: Config) -> Result<SocketAddr, String> {
         driver: cfg.driver,
         port_path: cfg.port_path,
         log_path: format!("{}/runs.jsonl", cfg.data_dir),
+        log_retention_days: cfg.log_retention_days.max(1),
         jobs_dir: format!("{}/jobs", cfg.data_dir),
         debug: cfg.debug,
         run_trace_max_bytes: cfg.run_trace_max_bytes.max(1024),
@@ -311,6 +323,7 @@ pub fn serve(cfg: Config) -> Result<SocketAddr, String> {
         stopper: Mutex::new(None),
         device_probe_gate: Mutex::new(()),
         real_port_held: AtomicBool::new(false),
+        auth,
     });
     {
         let status = probe_device(&app);
@@ -333,7 +346,7 @@ pub fn serve(cfg: Config) -> Result<SocketAddr, String> {
                     worker_app.real_port_held.store(false, Ordering::SeqCst);
                     let _ = done.send(());
                 }
-                DeviceCommand::Run(attempt, trace_sink, trace_raster) => {
+                DeviceCommand::Run(attempt, trace_sink, trace_raster, actor_json) => {
                     let started = now();
                     let operation_started = Instant::now();
                     let _device_probe_guard = worker_app.device_probe_gate.lock()
@@ -363,7 +376,10 @@ pub fn serve(cfg: Config) -> Result<SocketAddr, String> {
                     }
                     let receive_trace = receive_trace;
                     let outcome = Outcome { ok:result.is_ok(), saw:match result { Ok(message) | Err(message) => message }, started, ended:now(), elapsed_ms:operation_started.elapsed().as_millis() as u64, band_timings:timings, receive_trace };
-                    let ran_event = json!({"event":"ran","attempt":attempt.record,"outcome":outcome});
+                    let mut ran_event = json!({"event":"ran","attempt":attempt.record,"outcome":outcome});
+                    if let Some(actor) = actor_json {
+                        ran_event["actor"] = actor;
+                    }
                     log(&worker_app, ran_event.clone());
                     let attempt_dir = format!("{}/{}", worker_app.jobs_dir, attempt.record.id);
                     let _ = std::fs::create_dir_all(&attempt_dir);
@@ -483,6 +499,7 @@ pub fn serve(cfg: Config) -> Result<SocketAddr, String> {
             app.hat_display_available.store(true, Ordering::SeqCst);
         }
     }
+    retention::start(&app);
     let retry_app = app.clone();
     std::thread::spawn(move || loop {
         std::thread::sleep(std::time::Duration::from_secs(30));
@@ -510,7 +527,7 @@ pub fn serve(cfg: Config) -> Result<SocketAddr, String> {
     Ok(addr)
 }
 
-fn read_body(req: &mut Request, max_bytes: usize) -> Result<String, (u16, &'static str)> {
+pub(crate) fn read_body(req: &mut Request, max_bytes: usize) -> Result<String, (u16, &'static str)> {
     let mut bytes = Vec::new();
     req.as_reader()
         .take((max_bytes + 1) as u64)
@@ -522,25 +539,107 @@ fn read_body(req: &mut Request, max_bytes: usize) -> Result<String, (u16, &'stat
     String::from_utf8(bytes).map_err(|_| (400, "request body must be valid UTF-8"))
 }
 
-fn handle(app: &Arc<App>, mut req: Request) {
-    if req.method() == &Method::Get && req.url() == "/api/hat/microphone-test.wav" {
+fn handle(app: &Arc<App>, req: Request) {
+    let resolved_actor = app.auth.authenticate_request(&req);
+    let mut req = match auth::try_handle_auth_route(app, req, resolved_actor.as_ref()) {
+        Ok(()) => return,
+        Err(req) => req,
+    };
+    let full_url = req.url().to_owned();
+    let (path, query) = full_url.split_once('?').unwrap_or((&full_url, ""));
+    let path = path.to_owned();
+    let query = query.to_owned();
+
+    // Scoped phone Voice Memo upload page: authenticated operator OR valid HMAC token for attempt_id.
+    if req.method() == &Method::Get {
+        if let Some(attempt_id) = path.strip_prefix("/audio-upload/") {
+            let token = auth::query_param(&query, "token");
+            if app.auth.enabled() {
+                let token_ok = token.as_deref().is_some_and(|t| app.auth.verify_upload_token(attempt_id, t));
+                let op_ok = resolved_actor.as_ref().is_some_and(|a| !a.must_change_password && a.has(auth::Role::Operator));
+                if !token_ok && !op_ok {
+                    respond_json(req, 401, json!({"error": "valid upload token or operator sign-in required"}));
+                    return;
+                }
+            }
+            audio::audio_upload_page(app, req, attempt_id.to_owned(), token);
+            return;
+        }
+    }
+
+    // Scoped phone Voice Memo upload POST: valid X-Upload-Token for X-Attempt-ID OR authenticated operator.
+    if req.method() == &Method::Post && path == "/api/audio-analyses" {
+        let upload_actor = if app.auth.enabled() {
+            let attempt_id = request_header(&req, "X-Attempt-ID").map(str::to_owned).filter(|id| valid_attempt_id(id));
+            let token = request_header(&req, "X-Upload-Token").map(str::to_owned);
+            if let (Some(aid), Some(tok)) = (attempt_id, token) {
+                if app.auth.verify_upload_token(&aid, &tok) {
+                    Some(auth::Actor {
+                        username: format!("upload_qr:{aid}"),
+                        source: "upload_qr",
+                        roles: vec![],
+                        must_change_password: false,
+                        token_id: None,
+                    })
+                } else {
+                    respond_json(req, 401, json!({"error": "invalid or expired upload token"}));
+                    return;
+                }
+            } else {
+                match resolved_actor {
+                    Some(ref a) => {
+                        if let Err((status, msg)) = app.auth.check_access(req.method(), &path, a) {
+                            respond_json(req, status, json!({"error": msg}));
+                            return;
+                        }
+                        Some(a.clone())
+                    }
+                    None => {
+                        respond_json(req, 401, json!({"error": "authentication required"}));
+                        return;
+                    }
+                }
+            }
+        } else {
+            Some(auth::Actor::anonymous())
+        };
+        audio::upload_audio(app, req, &upload_actor.unwrap());
+        return;
+    }
+
+    // Enforce authentication and RBAC on every non-public route when AUTH_ENABLED=true.
+    let actor = if app.auth.enabled() && !auth::is_public_route(req.method(), &path) {
+        let Some(actor) = resolved_actor else {
+            respond_json(req, 401, json!({"error": "authentication required"}));
+            return;
+        };
+        if let Err((status, msg)) = app.auth.check_access(req.method(), &path, &actor) {
+            respond_json(req, status, json!({"error": msg}));
+            return;
+        }
+        actor
+    } else {
+        resolved_actor.unwrap_or_else(auth::Actor::anonymous)
+    };
+
+    if req.method() == &Method::Get && path == "/api/hat/microphone-test.wav" {
         hat::microphone_recording(app, req);
         return;
     }
     if req.method() != &Method::Get
-        || (req.url() != "/api/state" && req.url() != "/api/health")
+        || (path != "/api/state" && path != "/api/health")
     {
         app.hat_display_activity_ms.store(now_ms(), Ordering::SeqCst);
     }
     if req.method() == &Method::Post {
-        if let Some(attempt_id) = req.url().strip_prefix("/api/audio-analyses/").and_then(|path| path.strip_suffix("/delete")).map(str::to_owned) {
+        if let Some(attempt_id) = path.strip_prefix("/api/audio-analyses/").and_then(|p| p.strip_suffix("/delete")).map(str::to_owned) {
             match audio::delete_analysis_artifacts(app, &attempt_id) {
                 Ok(value) => respond_json(req, 200, value),
                 Err((status, error)) => respond_json(req, status, json!({"error": error})),
             }
             return;
         }
-        if let Some(attempt_id) = req.url().strip_prefix("/api/audio-analyses/").and_then(|path| path.strip_suffix("/pin")).map(str::to_owned) {
+        if let Some(attempt_id) = path.strip_prefix("/api/audio-analyses/").and_then(|p| p.strip_suffix("/pin")).map(str::to_owned) {
             let body = match read_body(&mut req, MAX_JSON_BODY_BYTES) {
                 Ok(body) => body,
                 Err((status, error)) => { respond_json(req, status, json!({"error": error})); return; }
@@ -551,7 +650,7 @@ fn handle(app: &Arc<App>, mut req: Request) {
             }
             return;
         }
-        if let Some(attempt_id) = req.url().strip_prefix("/api/audio-analyses/").and_then(|path| path.strip_suffix("/redact")).map(str::to_owned) {
+        if let Some(attempt_id) = path.strip_prefix("/api/audio-analyses/").and_then(|p| p.strip_suffix("/redact")).map(str::to_owned) {
             let body = match read_body(&mut req, MAX_JSON_BODY_BYTES) {
                 Ok(body) => body,
                 Err((status, error)) => { respond_json(req, status, json!({"error": error})); return; }
@@ -562,7 +661,7 @@ fn handle(app: &Arc<App>, mut req: Request) {
             }
             return;
         }
-        if let Some(attempt_id) = req.url().strip_prefix("/api/audio-analyses/").and_then(|path| path.strip_suffix("/report")).map(str::to_owned) {
+        if let Some(attempt_id) = path.strip_prefix("/api/audio-analyses/").and_then(|p| p.strip_suffix("/report")).map(str::to_owned) {
             match audio::analyze_run_log(app, &attempt_id) {
                 Ok(result) => respond_json(req, 200, result),
                 Err((status, error)) => respond_json(req, status, json!({"error": error})),
@@ -570,29 +669,28 @@ fn handle(app: &Arc<App>, mut req: Request) {
             return;
         }
     }
-    if req.method() == &Method::Get && req.url() == "/api/audio-analyses/availability" {
+    if req.method() == &Method::Get && path == "/api/audio-analyses/availability" {
         audio::audio_analyzer_availability(app, req);
         return;
     }
-    if req.method() == &Method::Post && req.url() == "/api/audio-analyses" {
-        audio::upload_audio(app, req);
-        return;
-    }
     if req.method() == &Method::Get {
-        let url = req.url().to_string();
-        if url == "/api/audio-analyses/retention" {
+        if path == "/api/audio-analyses/retention" {
             match audio::analysis_storage_summary(app) {
                 Ok(value) => respond_json(req, 200, value),
                 Err((status, error)) => respond_json(req, status, json!({"error": error})),
             }
             return;
         }
-        if let Some(query) = url.strip_prefix("/api/jobs/toc") {
-            let limit = query.strip_prefix("?limit=").and_then(|value| value.parse::<usize>().ok()).unwrap_or(10).clamp(1, 50);
-            respond_json(req, 200, json!({"jobs": job_toc(app, limit)}));
+        if path == "/api/jobs/toc" {
+            let limit = auth::query_param(&query, "limit").and_then(|value| value.parse::<usize>().ok()).unwrap_or(10).clamp(1, 50);
+            let mut jobs = job_toc(app, limit);
+            if app.auth.enabled() && !actor.has_any(&[auth::Role::StatusSecrets, auth::Role::Operator]) {
+                jobs = auth::redact_toc_for_status(jobs);
+            }
+            respond_json(req, 200, json!({"jobs": jobs}));
             return;
         }
-        if let Some(query) = url.strip_prefix("/api/log?") {
+        if path == "/api/log" && !query.is_empty() {
             let cursor = query.split('&').find_map(|part| part.strip_prefix("cursor=").and_then(|value| value.parse::<usize>().ok())).unwrap_or(0);
             let limit = query.split('&').find_map(|part| part.strip_prefix("limit=").and_then(|value| value.parse::<usize>().ok())).unwrap_or(100).clamp(1, 500);
             let entries = read_log(app);
@@ -601,7 +699,7 @@ fn handle(app: &Arc<App>, mut req: Request) {
             respond_json(req, 200, json!({"events": &entries[start..end], "next_cursor": end, "has_more": end < entries.len()}));
             return;
         }
-        if let Some(attempt_id) = url.strip_prefix("/api/audio-analyses/").and_then(|path| path.strip_suffix("/metadata")) {
+        if let Some(attempt_id) = path.strip_prefix("/api/audio-analyses/").and_then(|p| p.strip_suffix("/metadata")) {
             if !valid_attempt_id(attempt_id) { respond_json(req, 400, json!({"error": "invalid attempt ID"})); return; }
             let entries = read_log(app);
             let start = entries.iter().rposition(|entry| entry["event"] == "artifact_deleted" && entry["attempt_id"] == attempt_id).map_or(0, |index| index + 1);
@@ -609,10 +707,9 @@ fn handle(app: &Arc<App>, mut req: Request) {
             respond_json(req, 200, json!({"attempt_id": attempt_id, "analysis": result}));
             return;
         }
-        if let Some((attempt_id, suffix)) = url.strip_prefix("/api/jobs/").and_then(|path| path.split_once("/trace/")) {
-            let (side, query) = suffix.split_once('?').map_or((suffix, ""), |(side, query)| (side, query));
+        if let Some((attempt_id, side)) = path.strip_prefix("/api/jobs/").and_then(|p| p.split_once("/trace/")) {
             if side == "head" || side == "tail" {
-                let count = query.strip_prefix("count=").and_then(|value| value.parse::<usize>().ok()).unwrap_or(30).clamp(1, 100);
+                let count = auth::query_param(&query, "count").and_then(|value| value.parse::<usize>().ok()).unwrap_or(30).clamp(1, 100);
                 match trace_window_file(app, attempt_id, count, side) {
                     Ok(value) => respond_json(req, 200, value),
                     Err((status, error)) => respond_json(req, status, json!({"error": error})),
@@ -620,22 +717,18 @@ fn handle(app: &Arc<App>, mut req: Request) {
                 return;
             }
         }
-        if let Some(attempt_id) = url.strip_prefix("/api/audio-analyses/").and_then(|path| path.strip_suffix("/retention")) {
+        if let Some(attempt_id) = path.strip_prefix("/api/audio-analyses/").and_then(|p| p.strip_suffix("/retention")) {
             match audio::analysis_retention(app, attempt_id) {
                 Ok(value) => respond_json(req, 200, value),
                 Err((status, error)) => respond_json(req, status, json!({"error": error})),
             }
             return;
         }
-        if let Some(attempt_id) = url.strip_prefix("/audio-upload/") {
-            audio::audio_upload_page(app, req, attempt_id.to_string());
-            return;
-        }
-        if let Some(attempt_id) = url.strip_prefix("/api/audio-analyses/").and_then(|path| path.strip_suffix("/upload-qr.svg")) {
+        if let Some(attempt_id) = path.strip_prefix("/api/audio-analyses/").and_then(|p| p.strip_suffix("/upload-qr.svg")) {
             audio::audio_upload_qr(app, req, attempt_id.to_string());
             return;
         }
-        if let Some(attempt_id) = url.strip_prefix("/api/audio-analyses/").and_then(|path| path.strip_suffix("/report")) {
+        if let Some(attempt_id) = path.strip_prefix("/api/audio-analyses/").and_then(|p| p.strip_suffix("/report")) {
             audio::get_audio_report(app, req, attempt_id.to_string());
             return;
         }
@@ -644,7 +737,7 @@ fn handle(app: &Arc<App>, mut req: Request) {
         Ok(body) => body,
         Err((status, error)) => { respond_json(req, status, json!({"error": error})); return; }
     };
-    let (code, out) = match (req.method(), req.url()) {
+    let (code, out) = match (req.method(), path.as_str()) {
         (Method::Get, "/examples/audio-analysis") => {
             let html = Header::from_bytes("Content-Type", "text/html; charset=utf-8").unwrap();
             let cache = Header::from_bytes("Cache-Control", "public, max-age=3600").unwrap();
@@ -725,7 +818,7 @@ fn handle(app: &Arc<App>, mut req: Request) {
             let _ = req.respond(Response::from_string(include_str!("../manifest.webmanifest")).with_header(content_type));
             return;
         }
-        (Method::Get, "/") => {
+        (Method::Get, "/") | (Method::Get, "/login") => {
             let html = Header::from_bytes("Content-Type", "text/html; charset=utf-8").unwrap();
             let _ = req.respond(Response::from_string(include_str!("ui.html")).with_header(html));
             return;
@@ -733,11 +826,11 @@ fn handle(app: &Arc<App>, mut req: Request) {
         (Method::Get, "/api/machine") => (200, machine(&app.info)),
         (Method::Get, "/api/health") => (200, health(app)),
         (Method::Get, "/api/power") => (200, app.state.lock().unwrap_or_else(|error| error.into_inner()).power.clone().unwrap_or(json!({"available":false,"battery_percent":null,"battery_voltage_v":null,"external_power":null,"reason":"power probe has not completed"}))),
-        (Method::Get, "/api/config") => (200, json!({"debug":app.debug,"hat_display":app.hat_display_available.load(Ordering::SeqCst),"hat_display_configured":app.hat_display,"hat_audio_input":app.hat_audio_input,"hat_audio_output":app.hat_audio_output})),
+        (Method::Get, "/api/config") => (200, json!({"debug":app.debug,"auth_enabled":app.auth.enabled(),"hat_display":app.hat_display_available.load(Ordering::SeqCst),"hat_display_configured":app.hat_display,"hat_audio_input":app.hat_audio_input,"hat_audio_output":app.hat_audio_output})),
         (Method::Get, "/api/hat/audio-volume") => hat::get_audio_volume(app),
         (Method::Post, "/api/hat/audio-volume") => hat::set_audio_volume(app, &body),
         (Method::Get, "/api/mode") => (200, mode(app)),
-        (Method::Post, "/api/mode") => set_mode(app, &body),
+        (Method::Post, "/api/mode") => set_mode(app, &body, &actor),
         (Method::Post, "/api/hat/audio-test") => hat::run_audio_test(app),
         (Method::Post, "/api/hat/display-test") => hat::run_display_test(app),
         (Method::Post, "/api/hat/led-test") => hat::run_led_test(app, &body),
@@ -757,8 +850,14 @@ fn handle(app: &Arc<App>, mut req: Request) {
             return;
         }
         (Method::Get, "/api/steps") => (200, steps(app)),
-        (Method::Get, "/api/state") => (200, state(app)),
-        (Method::Delete, "/api/state") => clear_state(app),
+        (Method::Get, "/api/state") => {
+            let mut val = state(app);
+            if app.auth.enabled() && !actor.has_any(&[auth::Role::StatusSecrets, auth::Role::Operator, auth::Role::JobEdit]) {
+                val = auth::redact_state_for_status(val);
+            }
+            (200, val)
+        }
+        (Method::Delete, "/api/state") => clear_state(app, &actor),
         (Method::Get, "/api/attempt/preview") => active_preview(app),
         (Method::Get, "/api/log") => (200, json!(read_log(app))),
         (Method::Get, "/api/pending-verdicts") => (200, json!(pending_verdicts(app))),
@@ -769,9 +868,9 @@ fn handle(app: &Arc<App>, mut req: Request) {
         (Method::Delete, "/api/jobs/review") => discard_review(app),
         (Method::Post, "/api/tests/preview") => test_preview(app, &body),
         (Method::Post, "/api/plan") => plan(app, &body),
-        (Method::Post, "/api/run") => run(app, &body),
-        (Method::Post, "/api/verdict") => verdict(app, &body),
-        (Method::Post, "/api/stop") => stop(app),
+        (Method::Post, "/api/run") => run(app, &body, &actor),
+        (Method::Post, "/api/verdict") => verdict(app, &body, &actor),
+        (Method::Post, "/api/stop") => stop(app, &actor),
         _ => (404, json!({"error": "not found"})),
     };
     let ct = Header::from_bytes("Content-Type", "application/json").unwrap();
@@ -817,6 +916,8 @@ fn health(app: &App) -> Value {
     json!({
         "status": if device.state == "ready" || device.state == "simulator" { "healthy" } else { "degraded" },
         "timestamp": now(),
+        "version": env!("CARGO_PKG_VERSION"),
+        "revision": std::env::var("SOURCE_REVISION").unwrap_or_else(|_| "unknown".into()),
         "model": app.info.model,
         "driver": app.driver,
         "simulated": app.simulated.load(Ordering::SeqCst),
@@ -887,7 +988,7 @@ fn state(app: &App) -> Value {
     json!({"phase":s.workflow.phase(), "attempt": s.workflow.attempt().map(Attempt::view), "running": s.workflow.running(), "progress": s.progress.map(progress_json), "band_timings": s.band_timings.iter().copied().map(progress_json).collect::<Vec<_>>(), "receive_trace": s.receive_trace, "outcome": s.workflow.outcome(), "mode": mode_with_device(app, &s.device), "device": s.device, "review_id":s.review.as_ref().map(|review| &review.id), "accepted_stages":s.review.as_ref().map(|review| &review.accepted), "hat_audio_test":s.hat_audio_test, "hat_microphone_test":s.hat_microphone_test, "hat_microphone_recording":s.hat_microphone_recording, "hat_microphone_result":s.hat_microphone_result, "hat_microphone_playback":s.hat_microphone_wav.is_some() && s.hat_microphone_wav_at.is_some_and(|at| now().saturating_sub(at) < 60), "hat_display_test":s.hat_display_test, "hat_maintenance":s.hat_diagnostics_active_until_ms.is_some_and(|expires| now_ms() < expires), "hat_led_test":s.hat_led_test.map(|rgb| json!({"red":rgb.red,"green":rgb.green,"blue":rgb.blue})), "hat_recording":app.hat_recording.lock().unwrap_or_else(|error| error.into_inner()).status()})
 }
 
-fn clear_state(app: &App) -> (u16, Value) {
+fn clear_state(app: &App, actor: &auth::Actor) -> (u16, Value) {
     let mut state = app.state.lock().unwrap();
     if state.workflow.running() {
         return (409, json!({"error":"cannot clear Pi state while an attempt is running"}));
@@ -899,7 +1000,9 @@ fn clear_state(app: &App) -> (u16, Value) {
     state.device = device;
     app.cancel_requested.store(false, Ordering::SeqCst);
     drop(state);
-    log(app, json!({"event":"clear","attempt_id":attempt_id,"at":now()}));
+    let mut ev = json!({"event":"clear","attempt_id":attempt_id,"at":now()});
+    if app.auth.enabled() { ev["actor"] = actor.audit_json(); }
+    log(app, ev);
     (200, json!({"cleared":true,"run_log_retained":true}))
 }
 
@@ -930,7 +1033,7 @@ fn mode_with_device(app: &App, device: &DeviceHealth) -> Value {
 #[serde(deny_unknown_fields)]
 struct ModeReq { real: bool }
 
-fn set_mode(app: &App, body: &str) -> (u16, Value) {
+fn set_mode(app: &App, body: &str, actor: &auth::Actor) -> (u16, Value) {
     let req: ModeReq = match serde_json::from_str(body) {
         Ok(req) => req,
         Err(error) => return (400, json!({"error": error.to_string()})),
@@ -966,7 +1069,9 @@ fn set_mode(app: &App, body: &str) -> (u16, Value) {
         log(app, json!({"event":"clear","attempt_id":id,"reason":"mode change","at":now()}));
         result["discarded_attempt_id"] = json!(id);
     }
-    log(app, json!({"event": "mode", "mode": result["mode"], "at": now()}));
+    let mut ev = json!({"event": "mode", "mode": result["mode"], "at": now()});
+    if app.auth.enabled() { ev["actor"] = actor.audit_json(); }
+    log(app, ev);
     (200, result)
 }
 
@@ -1300,7 +1405,7 @@ struct RunReq {
     raster_trace: bool,
 }
 
-fn run(app: &Arc<App>, body: &str) -> (u16, Value) {
+fn run(app: &Arc<App>, body: &str, actor: &auth::Actor) -> (u16, Value) {
     let req: RunReq = if body.trim().is_empty() {
         RunReq::default()
     } else {
@@ -1423,7 +1528,8 @@ fn run(app: &Arc<App>, body: &str) -> (u16, Value) {
         marker["at_ms"] = json!(at_ms);
         log(app, marker);
     }
-    if app.executor.try_send(DeviceCommand::Run(attempt, trace_state, req.raster_trace)).is_err() {
+    let actor_json = app.auth.enabled().then(|| actor.audit_json());
+    if app.executor.try_send(DeviceCommand::Run(attempt, trace_state, req.raster_trace, actor_json)).is_err() {
         let outcome = Outcome { ok:false, saw:"device executor is unavailable".into(), started:now(), ended:now(), elapsed_ms:0, band_timings:vec![], receive_trace:None };
         let _ = app.state.lock().unwrap().workflow.finish(&attempt_id, outcome);
         discard_hat("device executor is unavailable");
@@ -1508,7 +1614,7 @@ struct VerdictReq {
     comment: String,
 }
 
-fn verdict(app: &App, body: &str) -> (u16, Value) {
+fn verdict(app: &App, body: &str, actor: &auth::Actor) -> (u16, Value) {
     let req: VerdictReq = match serde_json::from_str(body) {
         Ok(r) => r,
         Err(e) => return (400, json!({"error": e.to_string()})),
@@ -1530,7 +1636,8 @@ fn verdict(app: &App, body: &str) -> (u16, Value) {
             if status == VerdictStatus::Skipped {
                 return (409, json!({"error": "the test ran; record OK or Deviation, not Skipped"}));
             }
-            let entry = json!({"event": "verdict", "id": id, "material": ran["attempt"]["material"], "goal": ran["attempt"]["goal"], "status": status, "comment": req.comment, "at": now()});
+            let mut entry = json!({"event": "verdict", "id": id, "material": ran["attempt"]["material"], "goal": ran["attempt"]["goal"], "status": status, "comment": req.comment, "at": now()});
+            if app.auth.enabled() { entry["actor"] = actor.audit_json(); }
             log(app, entry.clone());
             return (200, entry);
         }
@@ -1542,7 +1649,8 @@ fn verdict(app: &App, body: &str) -> (u16, Value) {
             if let Some(review) = s.review.as_mut().filter(|review| review.id == *review_id) { review.accepted.push(*stage); }
         }
     }
-    let entry = json!({"event": "verdict", "id": a.id, "material": a.material(), "goal": a.goal, "status": status, "comment": req.comment, "at": now()});
+    let mut entry = json!({"event": "verdict", "id": a.id, "material": a.material(), "goal": a.goal, "status": status, "comment": req.comment, "at": now()});
+    if app.auth.enabled() { entry["actor"] = actor.audit_json(); }
     s.progress = None;
     drop(s);
     log(app, entry.clone());
@@ -1550,7 +1658,7 @@ fn verdict(app: &App, body: &str) -> (u16, Value) {
 }
 
 /// Works mid-burn: uses the stop handle, not the machine lock.
-fn stop(app: &App) -> (u16, Value) {
+fn stop(app: &App, actor: &auth::Actor) -> (u16, Value) {
     let state = app.state.lock().unwrap();
     app.cancel_requested.store(true, Ordering::SeqCst);
     let sent = match app.stopper.lock().unwrap().as_mut() {
@@ -1564,6 +1672,8 @@ fn stop(app: &App) -> (u16, Value) {
         let _ = app.executor.try_send(DeviceCommand::Reset(done));
     }
     drop(state);
-    log(app, json!({"event": "stop", "sent": sent, "cancel_requested": cancel_requested, "at": now()}));
+    let mut ev = json!({"event": "stop", "sent": sent, "cancel_requested": cancel_requested, "at": now()});
+    if app.auth.enabled() { ev["actor"] = actor.audit_json(); }
+    log(app, ev);
     (200, json!({"sent": sent, "cancel_requested": cancel_requested}))
 }

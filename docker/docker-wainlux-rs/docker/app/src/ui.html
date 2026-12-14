@@ -232,6 +232,25 @@
   details { margin-top:20px; } .hidden,[hidden] { display:none !important; }
   @media(max-width:760px) { header { padding:calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 10px calc(16px + env(safe-area-inset-left)); gap:10px; } main { padding:0 16px calc(16px + env(safe-area-inset-bottom)); } .brand-copy { flex-basis:calc(100% - 76px); } .brand-name { font-size:10px; } .header-actions { width:100%; margin-left:0; flex-wrap:wrap; } .status-card { flex:1 1 142px; min-width:min(142px,calc(50% - 5px)); } .mode-toggle { margin-right:auto; } #fullscreen { display:inline-block; } .settings-menu { right:0; top:calc(100% + 8px); width:min(290px,calc(100vw - 32px)); } #clear-pi { font-size:12px; padding:8px; } .workspace { grid-template-columns:minmax(0,1fr); gap:20px; } #card-scene { max-height:330px; } .workflow ol { gap:12px; } .workflow li { font-size:11px; gap:5px; } .workflow li::before { width:20px; height:20px; } .workflow { gap:8px; } .spacer { display:none; } .review-surface,#planned,#running,#judge { scroll-margin-top:180px; } }
   @media(max-width:390px) { .workflow ol { gap:9px; } .brand-name { max-width:245px; } }
+  .auth-overlay { position:fixed; inset:0; z-index:100; display:grid; place-items:center; padding:16px; background:color-mix(in srgb,var(--paper) 92%,#0008); }
+  .auth-overlay[hidden] { display:none; }
+  .auth-card { width:min(420px,100%); padding:22px; background:var(--panel); border:1px solid var(--line); border-radius:10px; box-shadow:0 12px 32px #0004; }
+  .auth-card h2 { margin:0 0 10px; }
+  .auth-card label { display:block; margin:10px 0 4px; font-size:13px; }
+  .auth-card input { width:100%; }
+  .auth-divider { display:flex; align-items:center; gap:10px; margin:14px 0; color:var(--muted); font-size:12px; }
+  .auth-divider::before, .auth-divider::after { content:""; flex:1; border-top:1px solid var(--line); }
+  .auth-btn-link { display:block; width:100%; text-align:center; padding:10px 14px; border-radius:4px; background:var(--accent); color:var(--on-accent); text-decoration:none; font-weight:bold; }
+  .auth-chip { min-height:44px; padding:6px 12px; font-size:12px; border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--ink); cursor:pointer; white-space:nowrap; }
+  .auth-chip small { display:block; color:var(--muted); font-size:10px; }
+  .auth-banner { margin:8px 0 0; padding:6px 10px; font-size:12px; border-left:3px solid var(--focus); background:var(--panel); color:var(--muted); }
+  #account-dialog { width:min(760px,calc(100vw - 24px)); max-height:90vh; overflow:auto; padding:20px; border:1px solid var(--line); border-radius:10px; background:var(--panel); color:var(--ink); }
+  .auth-section { margin:16px 0; padding-top:14px; border-top:1px solid var(--line); }
+  .auth-table { width:100%; border-collapse:collapse; font-size:12px; margin:8px 0; }
+  .auth-table th, .auth-table td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .role-checks { display:flex; flex-wrap:wrap; gap:8px 14px; margin:8px 0; font-size:12px; }
+  .role-checks label { display:inline-flex; align-items:center; gap:4px; margin:0; }
+  .token-reveal { margin:10px 0; padding:10px; border:1px solid var(--accent); border-radius:6px; background:var(--paper); word-break:break-all; font-family:monospace; font-size:12px; }
 </style>
 </head>
 <body>
@@ -242,6 +261,7 @@
     <span id="device-status" class="status-card"><span class="status-indicator" aria-hidden="true"></span><span class="status-copy"><strong>K6 ?</strong>checking</span></span>
     <span id="power-status" class="status-card"><span class="status-indicator" aria-hidden="true"></span><span class="status-copy"><strong>UPS ?</strong>checking</span></span>
     <label id="mode-control" class="mode-toggle" data-real="false"><span class="switch"><input id="real-laser-switch" type="checkbox" onchange="changeMachineMode(this.checked)" aria-label="Real laser"><span class="switch-track"></span></span><span><small>REAL LASER</small><strong id="mode-label">OFF</strong></span></label>
+    <button id="auth-user-btn" class="auth-chip" type="button" onclick="openAccountDialog()" hidden><strong id="auth-user-name">User</strong><small id="auth-user-roles"></small></button>
     <div class="settings-wrap">
       <button id="settings-button" class="menu-button" type="button" aria-label="Settings" aria-expanded="false" aria-controls="settings-menu" onclick="toggleSettingsMenu()">☰</button>
       <section id="settings-menu" class="settings-menu" aria-label="Settings" hidden>
@@ -273,7 +293,76 @@
     <div class="dialog-actions"><button value="cancel" type="submit">Keep laser OFF</button><button value="enable" type="submit" class="danger-confirm">Enable Real laser</button></div>
   </form>
 </dialog>
+<div id="auth-overlay" class="auth-overlay" hidden>
+  <section class="auth-card" aria-labelledby="auth-title">
+    <h2 id="auth-title">Sign in to Wainlux</h2>
+    <p id="auth-error" class="meta" style="color:var(--danger)" hidden></p>
+    <div id="auth-login-pane">
+      <div id="auth-oidc-wrap" hidden>
+        <a id="oidc-login-btn" class="auth-btn-link" href="/auth/oidc/login">Sign in with SSO</a>
+        <div class="auth-divider">or local break-glass sign in</div>
+      </div>
+      <form id="local-login-form" onsubmit="submitLocalLogin(event)">
+        <label for="login-user">Username</label>
+        <input id="login-user" autocomplete="username" required>
+        <label for="login-pass">Password</label>
+        <input id="login-pass" type="password" autocomplete="current-password" required>
+        <div class="actions" style="margin-top:14px"><button class="primary" type="submit">Sign in</button></div>
+      </form>
+    </div>
+    <form id="force-password-form" onsubmit="submitForcePassword(event)" hidden>
+      <p class="meta">You must change your initial password before using the laser service.</p>
+      <label for="fp-cur">Current password</label>
+      <input id="fp-cur" type="password" autocomplete="current-password" required>
+      <label for="fp-new">New password (min 8 characters)</label>
+      <input id="fp-new" type="password" autocomplete="new-password" minlength="8" required>
+      <div class="actions" style="margin-top:14px"><button class="primary" type="submit">Change password</button><button type="button" onclick="signOut()">Sign out</button></div>
+    </form>
+  </section>
+</div>
+<dialog id="account-dialog" aria-labelledby="account-title">
+  <div class="section-heading"><h2 id="account-title">Account &amp; Access</h2><button type="button" onclick="$('account-dialog').close()">Close</button></div>
+  <p id="account-summary" class="meta"></p>
+  <p id="account-msg" class="meta"></p>
+  <div class="actions"><button type="button" onclick="signOut()">Sign out</button></div>
+  <section id="account-password-section" class="auth-section" hidden>
+    <h3>Change Password</h3>
+    <form onsubmit="submitAccountPassword(event)">
+      <div class="row"><label>Current password <input id="acct-cur-pw" type="password" required></label><label>New password <input id="acct-new-pw" type="password" minlength="8" required></label></div>
+      <button type="submit">Update password</button>
+    </form>
+  </section>
+  <section class="auth-section">
+    <h3>My API / CLI Tokens</h3>
+    <form onsubmit="createMyToken(event)">
+      <label>Label <input id="my-tok-label" placeholder="e.g. laptop-cli" required></label>
+      <div id="my-tok-roles" class="role-checks"></div>
+      <button type="submit">Create token</button>
+    </form>
+    <div id="my-tok-reveal" class="token-reveal" hidden></div>
+    <table class="auth-table"><thead><tr><th>Label</th><th>Roles</th><th>Status</th><th></th></tr></thead><tbody id="my-tok-list"></tbody></table>
+  </section>
+  <section id="admin-section" class="auth-section" hidden>
+    <h3>Administration: Local Users</h3>
+    <form onsubmit="adminCreateUser(event)">
+      <div class="row"><label>Username <input id="adm-user" required></label><label>Password <input id="adm-pass" type="password" minlength="8" required></label></div>
+      <div id="adm-user-roles" class="role-checks"></div>
+      <label><input id="adm-must-change" type="checkbox" checked> Require password change on first sign-in</label>
+      <div class="actions"><button type="submit">Create user</button></div>
+    </form>
+    <table class="auth-table"><thead><tr><th>User</th><th>Roles</th><th>State</th><th>Actions</th></tr></thead><tbody id="adm-users-list"></tbody></table>
+    <h3>Administration: Service &amp; User Tokens</h3>
+    <form onsubmit="adminCreateToken(event)">
+      <div class="row"><label>Owner <input id="adm-tok-owner" placeholder="e.g. mcp or spare" required></label><label>Label <input id="adm-tok-label" placeholder="e.g. mcp-readonly" required></label></div>
+      <div id="adm-tok-roles" class="role-checks"></div>
+      <button type="submit">Create service token</button>
+    </form>
+    <div id="adm-tok-reveal" class="token-reveal" hidden></div>
+    <table class="auth-table"><thead><tr><th>Owner</th><th>Label</th><th>Roles</th><th>Status</th><th></th></tr></thead><tbody id="adm-tok-list"></tbody></table>
+  </section>
+</dialog>
 <main>
+<div id="auth-disabled-banner" class="auth-banner" hidden>Authentication is disabled (<code>AUTH_ENABLED=false</code>). Suitable only for an isolated trusted LAN.</div>
 <div class="workflow" aria-label="Operator workflow"><ol><li data-workflow-step="0" aria-current="step">Prepare</li><li data-workflow-step="1">Review &amp; place</li><li data-workflow-step="2">Run</li><li data-workflow-step="3">Inspect</li></ol><span id="machine-mode" class="mode-badge">Connecting</span></div>
 <div id="status" role="status" aria-live="polite">Connecting...</div>
 <nav class="tabs" role="tablist" aria-label="Workspace">
@@ -1731,9 +1820,205 @@ async function poll() {
   }
   controls();
 }
-async function refreshLog() { const log = await api("/api/log"); $("log").textContent = log.slice(-10).reverse().map(entry => JSON.stringify(entry)).join("\n"); }
+async function refreshLog() {
+  if (authState.enabled && !hasRole("status_secrets") && !hasRole("operator")) { $("log").textContent = "Run log requires status_secrets or operator role."; return; }
+  const log = await api("/api/log"); $("log").textContent = log.slice(-10).reverse().map(entry => JSON.stringify(entry)).join("\n");
+}
+const ALL_ROLES = ["status", "status_secrets", "job_submit", "job_edit", "operator", "admin", "service_drain"];
+let authState = { enabled: false, authenticated: false, stop_any_user: true, oidc_enabled: false, oidc_name: null, user: null };
+function hasRole(role) { return !authState.enabled || Boolean(authState.user?.roles?.includes(role)); }
+function renderRoleChecks(container, allowedRoles, defaultRoles) {
+  container.replaceChildren();
+  for (const r of allowedRoles) {
+    const lbl = document.createElement("label");
+    const cb = document.createElement("input");
+    cb.type = "checkbox"; cb.value = r; cb.checked = defaultRoles.includes(r);
+    lbl.append(cb, r);
+    container.append(lbl);
+  }
+}
+function selectedRoles(container) { return [...container.querySelectorAll("input:checked")].map(cb => cb.value); }
+function showAuthError(msg) { const el = $("auth-error"); el.textContent = msg || ""; el.hidden = !msg; }
+function updateAuthChrome() {
+  const banner = $("auth-disabled-banner");
+  if (banner) banner.hidden = authState.enabled !== false || !authState._checked;
+  const chip = $("auth-user-btn");
+  if (authState.enabled && authState.authenticated && authState.user) {
+    chip.hidden = false;
+    $("auth-user-name").textContent = authState.user.username;
+    $("auth-user-roles").textContent = authState.user.roles.join(", ");
+  } else {
+    chip.hidden = true;
+  }
+  if (authState.enabled) {
+    const canOperate = hasRole("operator");
+    const canStop = authState.stop_any_user || canOperate || hasRole("service_drain");
+    $("real-laser-switch").disabled = !canOperate;
+    $("stop").disabled = !canStop;
+    $("tab-tests").hidden = !canOperate;
+  }
+}
+async function checkAuthGate() {
+  try {
+    const res = await fetch("/api/auth/status", { cache: "no-store" });
+    if (!res.ok) return true;
+    authState = { ...(await res.json()), _checked: true };
+  } catch {
+    return true;
+  }
+  updateAuthChrome();
+  const urlErr = new URLSearchParams(location.search).get("auth_error");
+  if (urlErr) showAuthError(urlErr);
+  if (!authState.enabled) return true;
+  if (!authState.authenticated) {
+    $("auth-oidc-wrap").hidden = !authState.oidc_enabled;
+    if (authState.oidc_name) $("oidc-login-btn").textContent = `Sign in with ${authState.oidc_name}`;
+    $("auth-login-pane").hidden = false;
+    $("force-password-form").hidden = true;
+    $("auth-overlay").hidden = false;
+    return false;
+  }
+  if (authState.user?.must_change_password) {
+    $("auth-login-pane").hidden = true;
+    $("force-password-form").hidden = false;
+    $("auth-overlay").hidden = false;
+    return false;
+  }
+  $("auth-overlay").hidden = true;
+  return true;
+}
+async function submitLocalLogin(event) {
+  event.preventDefault(); showAuthError("");
+  try {
+    await api("/api/auth/login", { username: $("login-user").value, password: $("login-pass").value });
+    $("login-pass").value = "";
+    if (await checkAuthGate()) { history.replaceState({}, "", "/"); await initWorkspace(); }
+  } catch (e) { showAuthError(e.message); }
+}
+async function submitForcePassword(event) {
+  event.preventDefault(); showAuthError("");
+  try {
+    await api("/api/auth/password", { current_password: $("fp-cur").value, new_password: $("fp-new").value });
+    $("fp-cur").value = ""; $("fp-new").value = "";
+    if (await checkAuthGate()) await initWorkspace();
+  } catch (e) { showAuthError(e.message); }
+}
+async function signOut() {
+  try { await api("/api/auth/logout", {}); } catch {}
+  location.href = "/";
+}
+async function openAccountDialog() {
+  if (!authState.user) return;
+  $("account-msg").textContent = "";
+  $("my-tok-reveal").hidden = true; $("adm-tok-reveal").hidden = true;
+  $("account-summary").textContent = `Signed in as ${authState.user.username} (${authState.user.source}) — roles: ${authState.user.roles.join(", ")}`;
+  $("account-password-section").hidden = authState.user.source !== "local";
+  renderRoleChecks($("my-tok-roles"), authState.user.roles, authState.user.roles);
+  await refreshMyTokens();
+  const isAdmin = hasRole("admin");
+  $("admin-section").hidden = !isAdmin;
+  if (isAdmin) {
+    renderRoleChecks($("adm-user-roles"), ALL_ROLES, ["status"]);
+    renderRoleChecks($("adm-tok-roles"), ALL_ROLES, ["status"]);
+    await refreshAdminLists();
+  }
+  $("account-dialog").showModal();
+}
+async function submitAccountPassword(event) {
+  event.preventDefault();
+  try {
+    await api("/api/auth/password", { current_password: $("acct-cur-pw").value, new_password: $("acct-new-pw").value });
+    $("acct-cur-pw").value = ""; $("acct-new-pw").value = "";
+    $("account-msg").textContent = "Password updated.";
+  } catch (e) { $("account-msg").textContent = `Error: ${e.message}`; }
+}
+async function refreshMyTokens() {
+  const data = await api("/api/auth/my-tokens");
+  const tbody = $("my-tok-list"); tbody.replaceChildren();
+  for (const t of data.tokens || []) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td></td><td></td><td></td><td></td>`;
+    tr.children[0].textContent = t.label;
+    tr.children[1].textContent = (t.roles || []).join(", ");
+    tr.children[2].textContent = t.revoked ? "revoked" : "active";
+    if (!t.revoked) {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = "Revoke";
+      b.onclick = async () => { await api(`/api/auth/my-tokens/${encodeURIComponent(t.id)}`, undefined, "DELETE"); await refreshMyTokens(); };
+      tr.children[3].append(b);
+    }
+    tbody.append(tr);
+  }
+}
+async function createMyToken(event) {
+  event.preventDefault();
+  try {
+    const res = await api("/api/auth/my-tokens", { label: $("my-tok-label").value, roles: selectedRoles($("my-tok-roles")) });
+    $("my-tok-label").value = "";
+    $("my-tok-reveal").textContent = `Copy token now (shown once): ${res.token}`;
+    $("my-tok-reveal").hidden = false;
+    await refreshMyTokens();
+  } catch (e) { $("account-msg").textContent = `Error: ${e.message}`; }
+}
+async function refreshAdminLists() {
+  const [uData, tData] = await Promise.all([api("/api/auth/users"), api("/api/auth/tokens")]);
+  const ub = $("adm-users-list"); ub.replaceChildren();
+  for (const u of uData.users || []) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td></td><td></td><td></td><td></td>`;
+    tr.children[0].textContent = u.username;
+    tr.children[1].textContent = (u.roles || []).join(", ");
+    tr.children[2].textContent = u.disabled ? "disabled" : (u.must_change_password ? "must change pw" : "active");
+    const toggle = document.createElement("button"); toggle.type = "button"; toggle.textContent = u.disabled ? "Enable" : "Disable";
+    toggle.onclick = async () => { try { await api(`/api/auth/users/${encodeURIComponent(u.username)}`, { disabled: !u.disabled }, "PATCH"); await refreshAdminLists(); } catch (e) { $("account-msg").textContent = e.message; } };
+    const del = document.createElement("button"); del.type = "button"; del.textContent = "Delete";
+    del.onclick = async () => { if (!confirm(`Delete user ${u.username}?`)) return; try { await api(`/api/auth/users/${encodeURIComponent(u.username)}`, undefined, "DELETE"); await refreshAdminLists(); } catch (e) { $("account-msg").textContent = e.message; } };
+    tr.children[3].append(toggle, " ", del);
+    ub.append(tr);
+  }
+  const tb = $("adm-tok-list"); tb.replaceChildren();
+  for (const t of tData.tokens || []) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td></td><td></td><td></td><td></td><td></td>`;
+    tr.children[0].textContent = t.owner;
+    tr.children[1].textContent = t.label;
+    tr.children[2].textContent = (t.roles || []).join(", ");
+    tr.children[3].textContent = t.revoked ? "revoked" : "active";
+    if (!t.revoked) {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = "Revoke";
+      b.onclick = async () => { await api(`/api/auth/tokens/${encodeURIComponent(t.id)}`, undefined, "DELETE"); await refreshAdminLists(); };
+      tr.children[4].append(b);
+    }
+    tb.append(tr);
+  }
+}
+async function adminCreateUser(event) {
+  event.preventDefault();
+  try {
+    await api("/api/auth/users", { username: $("adm-user").value, password: $("adm-pass").value, roles: selectedRoles($("adm-user-roles")), must_change_password: $("adm-must-change").checked });
+    $("adm-user").value = ""; $("adm-pass").value = "";
+    $("account-msg").textContent = "User created.";
+    await refreshAdminLists();
+  } catch (e) { $("account-msg").textContent = `Error: ${e.message}`; }
+}
+async function adminCreateToken(event) {
+  event.preventDefault();
+  try {
+    const res = await api("/api/auth/tokens", { owner: $("adm-tok-owner").value, label: $("adm-tok-label").value, roles: selectedRoles($("adm-tok-roles")) });
+    $("adm-tok-owner").value = ""; $("adm-tok-label").value = "";
+    $("adm-tok-reveal").textContent = `Copy token now (shown once): ${res.token}`;
+    $("adm-tok-reveal").hidden = false;
+    await refreshAdminLists();
+  } catch (e) { $("account-msg").textContent = `Error: ${e.message}`; }
+}
+let workspaceInitialized = false;
 async function init() {
   updateFullscreenControl();
+  if (!(await checkAuthGate())) return;
+  await initWorkspace();
+}
+async function initWorkspace() {
+  if (workspaceInitialized) return;
+  workspaceInitialized = true;
   const config = await api("/api/config");
   debugEnabled = config?.debug !== false;
   $("debug-capture").hidden = !debugEnabled;
@@ -1797,7 +2082,7 @@ async function init() {
     }
     updateJigNote();
   });
-  await updateTestPreview();
+  if (hasRole("operator")) await updateTestPreview();
   templates = await api("/api/templates");
   for (const template of templates) $("template").add(new Option(template.name, template.id));
   for (const entry of materials) $(entry.material.role === "piece" ? "piece" : "backing").add(new Option(entry.material.name, entry.material.id));

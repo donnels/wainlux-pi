@@ -162,8 +162,12 @@ pub(crate) fn rotate_delivered_jobs(app: &App) {
     }
 }
 
+/// Serialises appends with retention rewrites of the same JSON-lines files.
+pub(crate) static LOG_LOCK: Mutex<()> = Mutex::new(());
+
 pub(crate) fn log(app: &App, entry: Value) {
     let line = format!("{entry}\n");
+    let _guard = LOG_LOCK.lock().unwrap_or_else(|error| error.into_inner());
     let file = OpenOptions::new().create(true).append(true).open(&app.log_path);
     if let Err(e) = file.and_then(|mut f| f.write_all(line.as_bytes())) {
         eprintln!("log write failed: {e}: {line}");

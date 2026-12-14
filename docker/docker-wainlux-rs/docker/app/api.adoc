@@ -20,7 +20,7 @@ Audio reports use a shared clock for the signed waveform and separate Laser RX, 
 
 `DEBUG` defaults to `true`. In this mode, every Real run streams a protocol trace to `/data/jobs/{attempt_id}/trace.jsonl` (received bytes, command boundaries, non-raster TX bytes, acknowledgements, status frames, job spans, errors, and timing; out-of-band STOP and direct-write paths are omitted) while the run outcome stores a compact trace summary. In-memory fallback capture remains bounded at 1,024 RX bytes and 2,048 events. Default traces omit raster `DATA` payloads; the UI offers an explicit per-run opt-in with confirmation because raster bytes can reveal the burned image or QR data. `DEBUG=false` disables serial tracing and hides the raster option. `RUN_TRACE_MAX_BYTES` defaults to 4 MiB; reaching the limit stops capture, keeps earlier events intact, and marks the trace incomplete. Before a Real run, the service checks free space for `RUN_TRACE_MAX_BYTES` plus 1 MiB. Use the bounded head/tail API or MCP tools to read trace windows.
 
-When an analysis URL and token are configured, every completed run is delivered in the background, including simulator runs. Delivery uses one attempt bundle, not the full audit history. The Pi keeps the latest ten successfully delivered job folders and all pending deliveries. Retries resume from the local run log and delivery state. Device completion and later operator actions do not wait for analyzer delivery.
+When an analysis URL and token are configured, every completed run is delivered in the background, including simulator runs. Delivery uses one attempt bundle, not the full audit history. The Pi keeps the latest ten successfully delivered job folders and all pending deliveries. Independently, `LOG_RETENTION_DAYS` (default 90) deletes `runs.jsonl` entries, the auth audit log entries, job folders and retained HAT recordings older than that many days, including undelivered ones. The check runs at startup and hourly while no run or HAT recording is active, and logs a `retention` event when it removes anything. Retries resume from the local run log and delivery state. Device completion and later operator actions do not wait for analyzer delivery.
 
 The audio analyzer accepts `application/json` at `/api/analyze` with one `attempt_id`, its completed `run_log` record, and optional trace data. It persists a timing report without FFmpeg or audio. It reports recorded events and band timings, and marks audio absent. It never infers physical completion. A later recording upload adds audio analysis to the same attempt.
 
@@ -93,6 +93,8 @@ This inventory is extracted from the current `docker/docker-wainlux-rs/docker/ap
 | GET | `/audio-upload/{attempt_id}` | iPhone-friendly Voice Memo file picker for a completed marked Real attempt
 | GET | `/api/audio-analyses/{attempt_id}/upload-qr.svg` | QR code linking to that attempt's phone upload page
 |===
+
+`GET /api/health` also reports `version` and the source `revision` of the running image (`-dirty` when built from uncommitted changes).
 
 `GET /api/health` and `GET /api/state` expose separate USB and laser health:
 
@@ -190,3 +192,14 @@ Power and audio sweep previews composite the same positioned job rasters used fo
 
 `cargo test --workspace` includes real-HTTP simulator tests for both new types, asset retrieval, front/back separation, stale review handling and manual flip gating.
 `docker/docker-wainlux-rs/docker/app/tests/ui.cjs` exercises the generic template editor and side controls using synthetic data. Safari/Firefox rendering still needs separate checks.
+
+== Authentication and RBAC (ADR-038)
+
+Authentication is opt-in via `AUTH_ENABLED=true` (defaults to `false` for simulator tests and single-user isolated LANs). Standalone local Argon2id accounts and OIDC/Authentik SSO run simultaneously so local break-glass stays available during OIDC outages.
+
+* *Public endpoints:* `GET /api/auth/status`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /auth/oidc/login`, `GET /auth/oidc/callback`, `GET /auth/device`, `POST /api/auth/device/start`, `POST /api/auth/device/poll`.
+* *Self-service (any signed-in user):* `GET /api/auth/me`, `POST /api/auth/password`, `POST /api/auth/device/approve`, `GET|POST|DELETE /api/auth/my-tokens`.
+* *Admin (`admin` role):* `GET|POST /api/auth/users`, `PATCH|DELETE /api/auth/users/{username}`, `POST /api/auth/users/{username}/reset-password`, `GET|POST|DELETE /api/auth/tokens`, `GET /api/auth/audit`.
+* *Roles:* `status` (read-only redacted state), `status_secrets` (full state, logs, traces, reports), `job_submit`, `job_edit`, `operator` (mode, burns, tests, HAT, audio), `admin` (users/tokens only; must also hold `operator` to fire the laser), `service_drain` (SPARE stop/status).
+* *Emergency STOP:* `POST /api/stop` allows any authenticated user by default (`AUTH_STOP_ANY_USER=true`); set `AUTH_STOP_ANY_USER=false` to restrict `STOP` to `operator` and `service_drain`.
+* *Phone upload QR:* `GET /api/audio-analyses/{attempt_id}/upload-qr.svg` embeds a short-lived HMAC token scoped strictly to `GET /audio-upload/{attempt_id}` and `POST /api/audio-analyses` (`X-Upload-Token`) for that single `attempt_id`.

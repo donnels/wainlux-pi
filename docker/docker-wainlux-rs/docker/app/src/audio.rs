@@ -248,12 +248,13 @@ fn audio_upload_events(app: &App, attempt_id: &str) -> Option<(String, Value)> {
     Some((expected_id, json!([marker, ran])))
 }
 
-pub(crate) fn audio_upload_page(app: &App, req: Request, attempt_id: String) {
+pub(crate) fn audio_upload_page(app: &App, req: Request, attempt_id: String, upload_token: Option<String>) {
     if !valid_attempt_id(&attempt_id) || audio_upload_events(app, &attempt_id).is_none() {
         respond_json(req, 404, json!({"error": "upload link is not valid for a completed Real attempt"}));
         return;
     }
     let attempt_json = serde_json::to_string(&attempt_id).unwrap();
+    let token_json = serde_json::to_string(&upload_token).unwrap();
     let html = format!(r#"<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Upload Voice Memo</title>
@@ -271,9 +272,9 @@ h1{{font-size:24px}} label{{display:block;margin:20px 0}} input,button{{font:inh
 <a id="report" hidden>Open run analysis</a>
 </main>
 <script>
-const attemptId={attempt_json}, input=document.getElementById('recording'), button=document.getElementById('upload'), status=document.getElementById('status'), report=document.getElementById('report');
+const attemptId={attempt_json}, uploadToken={token_json}, input=document.getElementById('recording'), button=document.getElementById('upload'), status=document.getElementById('status'), report=document.getElementById('report');
 input.addEventListener('change',()=>{{button.disabled=!input.files||!input.files.length;}});
-button.addEventListener('click',async()=>{{const file=input.files&&input.files[0];if(!file)return;if(file.size>64*1024*1024){{status.textContent='Recording exceeds the 64 MiB limit.';return;}}const type=file.type||(file.name.toLowerCase().endsWith('.wav')?'audio/wav':'audio/mp4');button.disabled=true;status.textContent='Uploading and analyzing…';try{{const response=await fetch('/api/audio-analyses',{{method:'POST',headers:{{'Content-Type':type,'X-Attempt-ID':attemptId}},body:file}});const result=await response.json();if(!response.ok)throw new Error(result.error||('HTTP '+response.status));status.textContent='Upload complete. The annotated run report is ready.';report.href=result.report_url;report.hidden=false;}}catch(error){{status.textContent='Upload failed: '+error.message;button.disabled=false;}}}});
+button.addEventListener('click',async()=>{{const file=input.files&&input.files[0];if(!file)return;if(file.size>64*1024*1024){{status.textContent='Recording exceeds the 64 MiB limit.';return;}}const type=file.type||(file.name.toLowerCase().endsWith('.wav')?'audio/wav':'audio/mp4');button.disabled=true;status.textContent='Uploading and analyzing…';try{{const headers={{'Content-Type':type,'X-Attempt-ID':attemptId}};if(uploadToken)headers['X-Upload-Token']=uploadToken;const response=await fetch('/api/audio-analyses',{{method:'POST',headers,body:file}});const result=await response.json();if(!response.ok)throw new Error(result.error||('HTTP '+response.status));status.textContent='Upload complete. The annotated run report is ready.';report.href=result.report_url;report.hidden=false;}}catch(error){{status.textContent='Upload failed: '+error.message;button.disabled=false;}}}});
 </script></html>"#);
     let content_type = Header::from_bytes("Content-Type", "text/html; charset=utf-8").unwrap();
     let cache = Header::from_bytes("Cache-Control", "no-store").unwrap();
@@ -291,7 +292,13 @@ pub(crate) fn audio_upload_qr(app: &App, req: Request, attempt_id: String) {
         respond_json(req, 400, json!({"error": "invalid request host"}));
         return;
     }
-    let upload_url = format!("http://{host}/audio-upload/{attempt_id}");
+    let scheme = request_header(&req, "X-Forwarded-Proto").unwrap_or("http");
+    let upload_url = if app.auth.enabled() {
+        let token = app.auth.mint_upload_token(&attempt_id);
+        format!("{scheme}://{host}/audio-upload/{attempt_id}?token={token}")
+    } else {
+        format!("{scheme}://{host}/audio-upload/{attempt_id}")
+    };
     let raster = match compose::qr::qr(&upload_url, 800) {
         Ok(raster) => raster,
         Err(_) => {
@@ -355,7 +362,7 @@ pub(crate) fn forward_recording(app: &App, attempt_id: &str, audio: impl Read, a
     Ok((format!("/api/audio-analyses/{attempt_id}/report"), timing))
 }
 
-pub(crate) fn upload_audio(app: &Arc<App>, mut req: Request) {
+pub(crate) fn upload_audio(app: &Arc<App>, mut req: Request, actor: &crate::auth::Actor) {
     let pi_total_started = Instant::now();
     let attempt_id = request_header(&req, "X-Attempt-ID").map(str::to_owned).filter(|id| valid_attempt_id(id));
     let Some(attempt_id) = attempt_id else {
@@ -405,7 +412,11 @@ pub(crate) fn upload_audio(app: &Arc<App>, mut req: Request) {
     analyzer_timing["pi_receive_ms"] = json!(pi_receive_ms);
     analyzer_timing["pi_prepare_ms"] = json!((pi_prepare_started.elapsed().as_millis() as u64).saturating_sub(analyzer_http_ms));
     analyzer_timing["pi_total_ms"] = json!(pi_total_started.elapsed().as_millis() as u64);
-    log(app, json!({"event": "audio_analysis", "attempt_id": attempt_id, "report_url": report_url, "has_audio": true, "source": "upload", "timing": analyzer_timing.clone(), "at": now()}));
+    let mut event = json!({"event": "audio_analysis", "attempt_id": attempt_id, "report_url": report_url, "has_audio": true, "source": "upload", "timing": analyzer_timing.clone(), "at": now()});
+    if app.auth.enabled() {
+        event["actor"] = actor.audit_json();
+    }
+    log(app, event);
     respond_json(req, 200, json!({"report_url": report_url, "timing": analyzer_timing}));
 }
 

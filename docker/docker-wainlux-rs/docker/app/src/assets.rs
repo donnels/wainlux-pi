@@ -14,7 +14,7 @@ pub fn raster(id: &str, width: u32, height: u32) -> Result<Raster, String> {
     let mut reader = png::Decoder::new(std::io::Cursor::new(bytes)).read_info().map_err(|error| error.to_string())?;
     if reader.info().bit_depth != png::BitDepth::One || reader.info().color_type != png::ColorType::Grayscale { return Err("asset must be a prepared 1-bit grayscale PNG".into()); }
     let (source_width, source_height) = (reader.info().width, reader.info().height);
-    let mut pixels = vec![0; reader.output_buffer_size()];
+    let mut pixels = vec![0; reader.output_buffer_size().ok_or("asset is too large")?];
     reader.next_frame(&mut pixels).map_err(|error| error.to_string())?;
     let scale = (width as f64 / source_width as f64).min(height as f64 / source_height as f64);
     let (width, height) = ((source_width as f64 * scale).floor() as u32, (source_height as f64 * scale).floor() as u32);

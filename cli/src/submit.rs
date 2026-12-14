@@ -37,17 +37,21 @@ pub fn run(server: &str, path: &Path, text_files: &[String]) -> Result<Receipt, 
 
 fn send(server: &str, request: Value) -> Result<Receipt, String> {
     let started = Instant::now();
-    let response = ureq::AgentBuilder::new().redirects(0).timeout(Duration::from_secs(30)).build()
-        .post(&format!("{}/api/jobs/review", server.trim_end_matches('/')))
+    let agent: ureq::Agent = ureq::Agent::config_builder().max_redirects(0).timeout_global(Some(Duration::from_secs(30))).build().into();
+    let mut req = agent.post(&format!("{}/api/jobs/review", server.trim_end_matches('/')));
+    if let Some(token) = crate::auth::resolve_token(server) {
+        req = req.header("Authorization", &format!("Bearer {token}"));
+    }
+    let response = req
         .send_json(request)
         .map_err(|error| match error {
-            ureq::Error::Status(status, _) => format!("Review refused (HTTP {status}); inspect the operator UI. Response content withheld."),
+            ureq::Error::StatusCode(status) => format!("Review refused (HTTP {status}); inspect the operator UI. Response content withheld."),
             _ => "Cannot submit review; check the explicit server URL and connection.".into(),
         })?;
     if response.status() != 200 {
         return Err(format!("Unexpected review response (HTTP {}). No redirect was followed.", response.status()));
     }
-    let response: Value = response.into_json().map_err(|_| "Invalid review response.".to_owned())?;
+    let response: Value = response.into_body().read_json().map_err(|_| "Invalid review response.".to_owned())?;
     let review_id = response["review_id"].as_str().map(str::to_owned).ok_or("Review response has no ID.".to_owned())?;
     Ok(Receipt {
         review_id,
@@ -88,6 +92,8 @@ mod tests {
             hat_display: false,
             hat_display_url: None,
             hat_display_off_secs: 300,
+            log_retention_days: 90,
+            auth: app::auth::AuthConfig::default(),
         }).unwrap();
         let url = format!("http://{addr}");
         for (example, element, filename, field, sides) in [
@@ -98,7 +104,7 @@ mod tests {
             let file = client.join("inputs").join(filename);
             let replacements = if element.is_empty() { vec![] } else { vec![format!("{element}={}", file.display())] };
             let receipt = run(&url, &client.join(format!("inputs/{example}.json")), &replacements).unwrap();
-            let review: Value = ureq::get(&format!("{url}/api/jobs/review")).call().unwrap().into_json().unwrap();
+            let review: Value = ureq::get(&format!("{url}/api/jobs/review")).call().unwrap().into_body().read_json().unwrap();
             assert_eq!(review["review_id"], receipt.review_id);
             assert_eq!(review["timing"]["raster_generation_ms"].as_u64(), Some(receipt.raster_generation_ms));
             assert!(review["timing"]["preview_encoding_ms"].as_u64().is_some());
@@ -107,7 +113,7 @@ mod tests {
             if !field.is_empty() {
                 assert_eq!(review["fields"][field]["value"], read_text(&file).unwrap());
             }
-            let state: Value = ureq::get(&format!("{url}/api/state")).call().unwrap().into_json().unwrap();
+            let state: Value = ureq::get(&format!("{url}/api/state")).call().unwrap().into_body().read_json().unwrap();
             assert_eq!(state["running"], false);
             assert!(state["attempt"].is_null());
         }

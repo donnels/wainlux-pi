@@ -300,6 +300,97 @@ paths:
                 items:
                   type: object
                   additionalProperties: true
+  /api/auth/status:
+    get:
+      operationId: getAuthStatus
+      summary: Public authentication status and OIDC configuration metadata (ADR-038)
+      responses:
+        '200': {description: Auth mode, OIDC status, and current user if authenticated}
+  /api/auth/login:
+    post:
+      operationId: loginLocal
+      summary: Sign in with a local Argon2id account and receive an HttpOnly session cookie
+      responses:
+        '200': {description: Authenticated user}
+        '401': {$ref: '#/components/responses/Problem'}
+  /api/auth/logout:
+    post:
+      operationId: logoutSession
+      summary: End the current browser session and clear the session cookie
+      responses:
+        '200': {description: Logged out}
+  /api/auth/me:
+    get:
+      operationId: getCurrentUser
+      summary: Return the authenticated actor and additive roles
+      responses:
+        '200': {description: Current actor}
+        '401': {$ref: '#/components/responses/Problem'}
+  /api/auth/password:
+    post:
+      operationId: changeOwnPassword
+      summary: Change the signed-in local user's password
+      responses:
+        '200': {description: Password updated}
+        '401': {$ref: '#/components/responses/Problem'}
+  /api/auth/device/start:
+    post:
+      operationId: startDeviceLogin
+      summary: Start an interactive CLI device-code login flow (az login style)
+      responses:
+        '200': {description: Device code and browser verification URI}
+  /api/auth/device/approve:
+    post:
+      operationId: approveDeviceLogin
+      summary: Approve or deny a pending CLI device code from an authenticated browser session
+      responses:
+        '200': {description: Approval recorded}
+        '403': {$ref: '#/components/responses/Problem'}
+  /api/auth/device/poll:
+    post:
+      operationId: pollDeviceLogin
+      summary: Poll for CLI device-code approval and receive a revocable personal token once
+      responses:
+        '200': {description: Pending or approved token}
+  /api/auth/my-tokens:
+    get:
+      operationId: listMyTokens
+      summary: List personal API and CLI tokens owned by the signed-in user
+      responses:
+        '200': {description: Token metadata list}
+    post:
+      operationId: createMyToken
+      summary: Mint a personal bearer token carrying a subset of the caller's roles
+      responses:
+        '201': {description: Created token (plaintext shown once)}
+  /api/auth/users:
+    get:
+      operationId: adminListUsers
+      summary: List local accounts (admin role)
+      responses:
+        '200': {description: Local user list}
+    post:
+      operationId: adminCreateUser
+      summary: Create a local account with assigned roles (admin role)
+      responses:
+        '201': {description: User created}
+  /api/auth/tokens:
+    get:
+      operationId: adminListTokens
+      summary: List all user and service tokens (admin role)
+      responses:
+        '200': {description: Token list}
+    post:
+      operationId: adminCreateToken
+      summary: Mint a scoped API or service token (e.g. MCP or SPARE service_drain; admin role)
+      responses:
+        '201': {description: Created token (plaintext shown once)}
+  /api/auth/audit:
+    get:
+      operationId: adminListAuthAudit
+      summary: Read recent authentication and RBAC audit events (admin role)
+      responses:
+        '200': {description: Audit events}
   /api/jigs:
     get:
       operationId: listJigs
@@ -1026,10 +1117,12 @@ components:
           items: {type: object, additionalProperties: true}
     Health:
       type: object
-      required: [status, timestamp, model, driver, simulated, port_path, device]
+      required: [status, timestamp, version, revision, model, driver, simulated, port_path, device]
       properties:
         status: {type: string, enum: [healthy, degraded]}
         timestamp: {type: integer, description: Unix timestamp in seconds}
+        version: {type: string, description: Service package version}
+        revision: {type: string, description: Source commit the image was built from; "-dirty" marks uncommitted changes; "unknown" outside the image build}
         model: {type: string}
         driver: {type: string}
         simulated: {type: boolean}
@@ -1196,6 +1289,14 @@ components:
       properties:
         sent: {type: boolean}
         cancel_requested: {type: boolean}
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: wainlux_session
+    bearerToken:
+      type: http
+      scheme: bearer
   responses:
     Problem:
       description: Request refused or conflicting with current state

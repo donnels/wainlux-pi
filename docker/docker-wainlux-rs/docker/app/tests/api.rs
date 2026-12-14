@@ -39,6 +39,8 @@ fn test_config(data: &std::path::Path, driver: &str, port_path: &str, templates_
         hat_display: false,
         hat_display_url: None,
         hat_display_off_secs: 300,
+        log_retention_days: 90,
+        auth: app::auth::AuthConfig::default(),
     }
 }
 
@@ -71,6 +73,25 @@ fn start_with_analyzer(driver: &str, url: String, token: &str) -> (SocketAddr, S
 }
 
 #[test]
+fn startup_deletes_logs_older_than_the_retention_window() {
+    let data = std::env::temp_dir().join(format!("laser-api-retention-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&data);
+    std::fs::create_dir_all(data.join("jobs/old-attempt")).unwrap();
+    std::fs::write(data.join("jobs/old-attempt/trace.jsonl"), "{}").unwrap();
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs();
+    let old = now - 91 * 86_400;
+    std::fs::write(data.join("runs.jsonl"), format!("{{\"event\":\"verdict\",\"id\":\"old\",\"at\":{old}}}\n{{\"event\":\"verdict\",\"id\":\"new\",\"at\":{now}}}\n")).unwrap();
+    let mut config = test_config(&data, "sim", "", concat!(env!("CARGO_MANIFEST_DIR"), "/../use-cases").into());
+    config.log_retention_days = 90;
+    app::serve(config).unwrap();
+    let log = std::fs::read_to_string(data.join("runs.jsonl")).unwrap();
+    assert!(!log.contains("\"old\""), "{log}");
+    assert!(log.contains("\"new\""), "{log}");
+    assert!(log.contains("\"event\":\"retention\""), "{log}");
+    assert!(data.join("jobs/old-attempt").exists(), "a fresh trace directory is younger than the window");
+}
+
+#[test]
 fn hat_audio_test_is_disabled_explicitly_by_default() {
     let (addr, _) = start_with_template("sim", None);
     let (code, response) = call(addr, "POST", "/api/hat/audio-test", Some(json!({})));
@@ -95,6 +116,8 @@ fn health_reports_missing_usb_without_stopping_the_service() {
     let (code, body) = call(addr, "GET", "/api/health", None);
     assert_eq!(code, 200);
     assert_eq!(body["status"], "degraded");
+    assert_eq!(body["version"], env!("CARGO_PKG_VERSION"));
+    assert!(body["revision"].is_string());
     assert_eq!(body["device"]["usb_present"], false);
     assert_eq!(body["device"]["laser_detected"], false);
     assert_eq!(body["device"]["state"], "usb-missing");
@@ -960,7 +983,7 @@ fn submitted_review_returns_one_bit_png_and_never_starts_the_laser() {
     assert_eq!(reader.info().color_type, png::ColorType::Grayscale);
     assert_eq!(reader.info().width as u64, burn["width_px"].as_u64().unwrap());
     assert_eq!(reader.info().height as u64, burn["height_px"].as_u64().unwrap());
-    let mut pixels = vec![0; reader.output_buffer_size()];
+    let mut pixels = vec![0; reader.output_buffer_size().unwrap()];
     reader.next_frame(&mut pixels).unwrap();
     assert_eq!(pixels[0] & 128, 0, "connected guide top-left is a black burn pixel");
     let stride = (reader.info().width as usize + 7) / 8;
